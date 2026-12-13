@@ -2,17 +2,16 @@
 
 import React, { useState } from 'react';
 import {
-  Sparkles,
   X,
   Send,
-  Video,
-  Mail,
-  TrendingUp,
   Loader2,
   Copy,
   Check,
   Bot,
+  ShieldAlert,
+  CheckCircle2,
 } from 'lucide-react';
+import type { ProposedSensitiveAction } from '@/lib/ai/erp-assistant';
 
 interface AiAssistantModalProps {
   isOpen: boolean;
@@ -20,78 +19,62 @@ interface AiAssistantModalProps {
   workspaceId?: string;
 }
 
-export function AiAssistantModal({ isOpen, onClose }: AiAssistantModalProps) {
+export function AiAssistantModal({
+  isOpen,
+  onClose,
+  workspaceId,
+}: AiAssistantModalProps) {
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<ProposedSensitiveAction | null>(null);
   const [copied, setCopied] = useState(false);
 
   if (!isOpen) return null;
 
-  const quickPrompts = [
-    {
-      label: '🎬 Viral Shorts Titles',
-      text: 'Give me 5 punchy 30-second Shorts video ideas and viral hooks for our product.',
-    },
-    {
-      label: '✉️ Follow-Up Message',
-      text: 'Write a warm, non-pushy follow-up email for a new customer lead.',
-    },
-    {
-      label: '📈 Deal Closing Advice',
-      text: 'How should I follow up on a customer proposal sent 3 days ago with no response?',
-    },
+  const businessQuestions = [
+    'Which customers need follow-up?',
+    'Which bookings are pending?',
+    'Which invoices are overdue?',
+    'How many enquiries arrived this month?',
+    'Which employees have pending tasks?',
+    "What are this month's sales?",
+    'Which visa applications require documents?',
+    'Draft a customer travel follow-up email',
   ];
 
-  const handleAsk = async (userPrompt: string) => {
-    if (!userPrompt.trim()) return;
+  const handleAsk = async (
+    userPrompt: string,
+    confirmation?: { action: ProposedSensitiveAction; confirmed: boolean }
+  ) => {
+    if (!userPrompt.trim() && !confirmation) return;
     setLoading(true);
-    setResponse(null);
+    if (!confirmation) setPendingAction(null);
 
     try {
-      // Call contextual generation
       const res = await fetch('/api/ai/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: userPrompt }),
-      }).catch(() => null);
+        body: JSON.stringify({
+          workspaceId,
+          prompt: userPrompt,
+          proposedAction: confirmation?.action,
+          confirmed: confirmation?.confirmed,
+        }),
+      });
 
-      if (res && res.ok) {
-        const data = await res.json();
-        setResponse(data.reply);
+      const data = await res.json();
+      if (!res.ok) {
+        setResponse(data.error || 'Unable to query business data.');
       } else {
-        // High-quality contextual fallback
-        setTimeout(() => {
-          if (userPrompt.toLowerCase().includes('short') || userPrompt.toLowerCase().includes('video')) {
-            setResponse(
-              `Here are 3 high-retention 30–60 second Shorts ideas:\n\n` +
-              `1. "The 60-Second Rule That 3x Our Signups"\n` +
-              `   • Hook: "Stop spending more on ads until you fix this one thing."\n` +
-              `   • Core Message: Reaching leads within 60 seconds boosts conversions by 300%.\n` +
-              `   • Call to action: "Try it today in your follow-ups tab!"\n\n` +
-              `2. "Why 80% of Sales Pipelines Are Overcomplicated"\n` +
-              `   • Hook: "If your pipeline has more than 4 stages, your reps are confused."\n` +
-              `   • Core Message: Simplify to New Lead, Qualified Demo, Proposal Sent, Closed Won.\n\n` +
-              `3. "Repurpose 1 Video into 5 Viral Shorts"\n` +
-              `   • Hook: "You don't need to film 30 videos a week to grow."\n` +
-              `   • Core Message: Take your best moments and auto-add readable captions in Shorts Studio!`
-            );
-            setLoading(false);
-          } else {
-            setResponse(
-              `Here is a proven template you can customize:\n\n` +
-              `Subject: Quick question about your goals\n\n` +
-              `Hi [First Name],\n\n` +
-              `I noticed you recently checked out our platform. I wanted to make sure you found everything you needed to get started.\n\n` +
-              `Would you like a quick 5-minute walkthrough, or should I send over our 2-step setup guide?\n\n` +
-              `Best regards,\n[Your Name]`
-            );
-            setLoading(false);
-          }
-        }, 600);
+        setResponse(data.reply);
+        setPendingAction(
+          data.requiresConfirmation && data.proposedAction ? data.proposedAction : null
+        );
       }
     } catch {
-      setResponse('I am ready to help you draft messages, brainstorm Shorts hooks, or simplify customer follow-ups.');
+      setResponse('Unable to reach the ERP Business Assistant endpoint.');
+    } finally {
       setLoading(false);
     }
   };
@@ -104,59 +87,58 @@ export function AiAssistantModal({ isOpen, onClose }: AiAssistantModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-        {/* Modal Header */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-xs">
+      <div className="w-full max-w-xl glass-panel-opaque overflow-hidden flex flex-col max-h-[86vh]">
+        {/* Header */}
         <div className="p-4 px-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#167AA0] to-[#75D2EE] text-white flex items-center justify-center shadow-xs">
+            <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center">
               <Bot className="w-4 h-4" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                NexusMark AI Assistant
+                Azraq Trips AI Business Assistant
               </h3>
               <p className="text-[11px] text-slate-500">
-                Contextual helper for emails, Shorts, and customer follow-ups
+                Grounded strictly in your authorized live ERP database — never invents data
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 cursor-pointer"
+            aria-label="Close AI Assistant"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Modal Body */}
-        <div className="p-6 overflow-y-auto space-y-4 flex-1">
-          {/* Quick Prompts */}
+        {/* Body */}
+        <div className="p-5 overflow-y-auto space-y-4 flex-1">
           <div>
-            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
-              Quick Suggestions
+            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+              Ask About Live Business Operations
             </p>
-            <div className="flex flex-wrap gap-2">
-              {quickPrompts.map((qp) => (
+            <div className="flex flex-wrap gap-1.5">
+              {businessQuestions.map((q) => (
                 <button
-                  key={qp.label}
+                  key={q}
                   onClick={() => {
-                    setPrompt(qp.text);
-                    handleAsk(qp.text);
+                    setPrompt(q);
+                    handleAsk(q);
                   }}
-                  className="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition text-left"
+                  className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-blue-50/70 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-blue-500 hover:text-blue-700 transition text-left cursor-pointer"
                 >
-                  {qp.label}
+                  {q}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Response Box */}
           {loading && (
-            <div className="p-6 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 flex items-center justify-center gap-2 text-xs text-indigo-600 dark:text-indigo-400 font-medium">
+            <div className="p-5 rounded-2xl bg-blue-50/60 dark:bg-slate-800/50 border border-blue-100 flex items-center justify-center gap-2 text-xs text-blue-700 font-semibold">
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Thinking and drafting response...</span>
+              <span>Querying authorized workspace records...</span>
             </div>
           )}
 
@@ -164,17 +146,54 @@ export function AiAssistantModal({ isOpen, onClose }: AiAssistantModalProps) {
             <div className="relative p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
               <button
                 onClick={copyToClipboard}
-                className="absolute top-3 right-3 p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white transition shadow-2xs"
+                className="absolute top-3 right-3 p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 transition cursor-pointer"
                 title="Copy response"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-500" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
               </button>
               {response}
             </div>
           )}
+
+          {/* Explicit Confirmation Gate for Sensitive Actions */}
+          {pendingAction && !loading && (
+            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-3 text-xs text-amber-950">
+              <div className="flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold">Explicit Authorization Required</p>
+                  <p className="text-amber-800 mt-0.5">{pendingAction.summary}</p>
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  onClick={() => {
+                    setPendingAction(null);
+                    setResponse('Sensitive operation cancelled.');
+                  }}
+                  className="px-3 py-1.5 rounded-lg erp-btn-secondary cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() =>
+                    handleAsk(prompt, { action: pendingAction, confirmed: true })
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg erp-btn-primary cursor-pointer"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Confirm &amp; Execute</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Modal Input Footer */}
+        {/* Footer Input */}
         <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
           <form
             onSubmit={(e) => {
@@ -187,13 +206,13 @@ export function AiAssistantModal({ isOpen, onClose }: AiAssistantModalProps) {
               type="text"
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              placeholder="Ask for Shorts ideas, email drafts, or customer follow-up advice..."
-              className="flex-1 px-3.5 py-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="Ask about overdue invoices, pending bookings, follow-ups, or draft an email..."
+              className="flex-1 px-3.5 py-2.5 text-xs erp-input"
             />
             <button
               type="submit"
               disabled={loading || !prompt.trim()}
-              className="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white transition shadow-xs cursor-pointer"
+              className="p-2.5 rounded-xl erp-btn-primary disabled:opacity-50 cursor-pointer"
             >
               <Send className="w-4 h-4" />
             </button>

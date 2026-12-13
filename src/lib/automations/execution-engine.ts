@@ -3,17 +3,45 @@ import {
   WorkflowNode,
   ExecutionStatus,
   NodeExecutionStatus,
+  WorkflowExecution,
+  WorkflowNodeExecution,
 } from '@/lib/types/automation-flow';
 import { NODE_DEFINITIONS } from './node-registry';
 import { resolveFieldValue } from './expression-resolver';
 import { evaluateConditionRule, evaluateConditions } from './condition-evaluator';
 import { validateWorkflowGraph } from './graph-validator';
+import { computeDelayResumeAt } from './scheduler';
 import { ResendEmailProvider, isValidEmail } from '@/lib/integrations/email/resend';
 import { safeFetch, validateSafePublicUrl, isUnsafeIp } from '@/lib/security/ssrf';
 import { decryptSecret } from '@/lib/security/crypto';
+import { getTestStore } from '@/lib/security/test-mock-store';
 import { SupabaseClient } from '@supabase/supabase-js';
+import crypto from 'crypto';
 
 const MAX_EXECUTION_STEPS = 50;
+
+const SIDE_EFFECT_NODE_TYPES = new Set<string>([
+  'create_task',
+  'update_contact',
+  'add_remove_tag',
+  'update_deal_stage',
+  'send_email',
+  'webhook_request',
+  'send_notification',
+  'assign_lead',
+  'generate_receipt',
+]);
+
+const TRANSACTIONAL_TRIGGER_TYPES = new Set<string>([
+  'enquiry_received',
+  'quotation_created',
+  'booking_confirmed',
+  'visa_updated',
+  'payment_received',
+  'invoice_due_soon',
+  'invoice_overdue',
+  'travel_approaching',
+]);
 
 /**
  * Checks whether an IP address or hostname is local or private.
@@ -22,16 +50,20 @@ export function isPrivateIpAddress(ipOrHost: string): boolean {
   if (!ipOrHost) return true;
   const lower = ipOrHost.toLowerCase().trim();
   if (lower === 'localhost' || !lower.includes('.')) return true;
-  // If it's an IPv4 or IPv6 literal
   if (/^(\d{1,3}\.){3}\d{1,3}$/.test(lower) || lower.includes(':')) {
     return isUnsafeIp(lower);
   }
-  // Public domain name (e.g. api.github.com, hooks.slack.com)
   return false;
 }
 
-// In-memory idempotency deduplication cache
+// In-memory idempotency deduplication cache (for dry-run / stateless callers)
 const idempotencyKeyCache = new Set<string>();
+
+export function clearInMemoryIdempotencyCacheForTests() {
+  if (process.env.NODE_ENV === 'test') {
+    idempotencyKeyCache.clear();
+  }
+}
 
 export interface ExecuteGraphOptions {
   workspaceId: string;
@@ -43,6 +75,7 @@ export interface ExecuteGraphOptions {
   triggerData: Record<string, any>;
   isDryRun?: boolean;
   idempotencyKey?: string;
+  maxRetries?: number;
   supabase?: SupabaseClient | null;
 }
 
@@ -61,6 +94,8 @@ export interface ExecutionResult {
     errorMessage?: string;
     durationMs?: number;
   }>;
+  resumeAt?: string | null;
+  checkpointNodeId?: string | null;
   error?: string;
   durationMs: number;
 }
@@ -79,7 +114,7 @@ function sanitizeLogPayload(data: any): any {
       lowerKey.includes('password') ||
       lowerKey.includes('token') ||
       lowerKey.includes('apikey') ||
-      lowerKey.includes('key')
+      (lowerKey.includes('key') && lowerKey !== 'idempotency_key' && lowerKey !== 'idempotencykey')
     ) {
       if (typeof clone[key] === 'string' && clone[key].length > 4) {
         clone[key] = `${clone[key].slice(0, 3)}***REDACTED***`;
@@ -92,158 +127,183 @@ function sanitizeLogPayload(data: any): any {
   return clone;
 }
 
-export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promise<ExecutionResult> {
-  const startTime = Date.now();
+async function checkActionIdempotency(
+  workspaceId: string,
+  executionId: string,
+  nodeId: string,
+  supabase?: SupabaseClient | null
+): Promise<Record<string, any> | null> {
+  const actionKey = `${executionId}:${nodeId}`;
+  const testStore = getTestStore();
+
+  if (!supabase && testStore) {
+    const wsMap = testStore.workflowActionIdempotency.get(workspaceId);
+    const cached = wsMap?.get(actionKey);
+    return cached || null;
+  }
+
+  if (supabase) {
+    const { data } = await supabase
+      .from('workflow_action_idempotency')
+      .select('result_payload')
+      .eq('workspace_id', workspaceId)
+      .eq('idempotency_key', actionKey)
+      .maybeSingle();
+
+    if (data) {
+      return (data.result_payload as Record<string, any>) || { skipped: true };
+    }
+  }
+
+  return null;
+}
+
+async function recordActionIdempotency(
+  workspaceId: string,
+  executionId: string,
+  nodeId: string,
+  nodeType: string,
+  resultPayload: Record<string, any>,
+  supabase?: SupabaseClient | null
+): Promise<void> {
+  const actionKey = `${executionId}:${nodeId}`;
+  const testStore = getTestStore();
+
+  if (!supabase && testStore) {
+    let wsMap = testStore.workflowActionIdempotency.get(workspaceId);
+    if (!wsMap) {
+      wsMap = new Map();
+      testStore.workflowActionIdempotency.set(workspaceId, wsMap);
+    }
+    wsMap.set(actionKey, resultPayload);
+    return;
+  }
+
+  if (supabase) {
+    try {
+      await supabase.from('workflow_action_idempotency').upsert(
+        {
+          workspace_id: workspaceId,
+          execution_id: executionId,
+          node_id: nodeId,
+          action_type: nodeType,
+          idempotency_key: actionKey,
+          result_payload: sanitizeLogPayload(resultPayload),
+        },
+        { onConflict: 'workspace_id,idempotency_key' }
+      );
+    } catch {
+      // Non-fatal if migration hasn't applied yet
+    }
+  }
+}
+
+async function persistNodeTrace(
+  params: {
+    workspaceId: string;
+    executionId: string;
+    node: WorkflowNode;
+    nodeLabel: string;
+    status: NodeExecutionStatus;
+    inputData: Record<string, any>;
+    outputData: Record<string, any>;
+    errorMessage?: string;
+    durationMs: number;
+  },
+  supabase?: SupabaseClient | null
+) {
+  const trace: WorkflowNodeExecution = {
+    id: crypto.randomUUID(),
+    workspace_id: params.workspaceId,
+    execution_id: params.executionId,
+    node_id: params.node.id,
+    node_type: params.node.type,
+    node_label: params.nodeLabel,
+    status: params.status,
+    input_data: sanitizeLogPayload(params.inputData),
+    output_data: sanitizeLogPayload(params.outputData),
+    error_message: params.errorMessage || null,
+    started_at: new Date().toISOString(),
+    completed_at: new Date().toISOString(),
+    duration_ms: params.durationMs,
+    created_at: new Date().toISOString(),
+  };
+
+  const testStore = getTestStore();
+  if (!supabase && testStore) {
+    const list = testStore.workflowNodeExecutions.get(params.workspaceId) || [];
+    list.push(trace);
+    testStore.workflowNodeExecutions.set(params.workspaceId, list);
+    return;
+  }
+
+  if (supabase && !params.executionId.startsWith('mock_')) {
+    await supabase.from('workflow_node_executions').insert({
+      workspace_id: params.workspaceId,
+      execution_id: params.executionId,
+      node_id: params.node.id,
+      node_type: params.node.type,
+      node_label: params.nodeLabel,
+      status: params.status,
+      input_data: trace.input_data,
+      output_data: trace.output_data,
+      error_message: trace.error_message,
+      duration_ms: params.durationMs,
+      completed_at: trace.completed_at,
+    });
+  }
+}
+
+async function runGraphFromQueue(params: {
+  workspaceId: string;
+  workflowId: string;
+  workflowName: string;
+  workflowVersion: number;
+  executionId: string;
+  graph: WorkflowGraph;
+  triggerType: string;
+  isDryRun: boolean;
+  initialQueue: Array<{ nodeId: string; incomingHandle?: string }>;
+  context: Record<string, any>;
+  currentRetryCount: number;
+  maxRetries: number;
+  startTime: number;
+  supabase?: SupabaseClient | null;
+}): Promise<ExecutionResult> {
   const {
     workspaceId,
     workflowId,
     workflowName,
-    workflowVersion = 1,
+    executionId,
     graph,
     triggerType,
-    triggerData,
-    isDryRun = false,
-    idempotencyKey = `exec_${workflowId}_${triggerType}_${Date.now()}`,
+    isDryRun,
+    initialQueue,
+    context,
+    currentRetryCount,
+    maxRetries,
+    startTime,
     supabase,
-  } = options;
-
-  // 1. Validate graph structure before execution
-  const validation = validateWorkflowGraph(graph);
-  if (!validation.isValid) {
-    const errText = validation.errors.map((e) => e.message).join('; ');
-    return {
-      success: false,
-      status: 'failed',
-      isDryRun,
-      nodeExecutions: [],
-      error: `Workflow validation failed: ${errText}`,
-      durationMs: Date.now() - startTime,
-    };
-  }
+  } = params;
 
   const nodes = graph.nodes || [];
   const edges = graph.edges || [];
   const nodeMap = new Map<string, WorkflowNode>();
   for (const n of nodes) nodeMap.set(n.id, n);
 
-  // 2. Locate starting trigger node
-  const triggerNode = nodes.find(
-    (n) => NODE_DEFINITIONS[n.type]?.category === 'trigger'
-  );
-
-  if (!triggerNode) {
-    return {
-      success: false,
-      status: 'failed',
-      isDryRun,
-      nodeExecutions: [],
-      error: 'No trigger node found in workflow graph.',
-      durationMs: Date.now() - startTime,
-    };
-  }
-
-  // 3. Idempotency Check
-  if (idempotencyKey) {
-    if (idempotencyKeyCache.has(idempotencyKey)) {
-      return {
-        success: false,
-        status: 'failed',
-        isDryRun,
-        nodeExecutions: [],
-        error: `Duplicate execution prevented for idempotency key "${idempotencyKey}"`,
-        durationMs: Date.now() - startTime,
-      };
-    }
-    idempotencyKeyCache.add(idempotencyKey);
-  }
-
-  if (!isDryRun && supabase) {
-    const { data: existingRun } = await supabase
-      .from('workflow_executions')
-      .select('id, status')
-      .eq('workspace_id', workspaceId)
-      .eq('idempotency_key', idempotencyKey)
-      .maybeSingle();
-
-    if (existingRun) {
-      return {
-        success: true,
-        executionId: existingRun.id,
-        status: existingRun.status as ExecutionStatus,
-        isDryRun,
-        nodeExecutions: [],
-        error: `Skipped: Idempotency key "${idempotencyKey}" already processed.`,
-        durationMs: Date.now() - startTime,
-      };
-    }
-  }
-
-  // 4. Create workflow execution run record
-  let executionId = `mock_exec_${Date.now()}`;
-  if (!isDryRun && supabase) {
-    const { data: runRecord, error: runErr } = await supabase
-      .from('workflow_executions')
-      .insert({
-        workspace_id: workspaceId,
-        workflow_id: workflowId,
-        workflow_version: workflowVersion,
-        trigger_type: triggerType,
-        trigger_data: sanitizeLogPayload(triggerData),
-        status: 'running',
-        is_dry_run: false,
-        idempotency_key: idempotencyKey,
-      })
-      .select('id')
-      .single();
-
-    if (runErr || !runRecord) {
-      return {
-        success: false,
-        status: 'failed',
-        isDryRun,
-        nodeExecutions: [],
-        error: `Failed to initialize execution record: ${runErr?.message}`,
-        durationMs: Date.now() - startTime,
-      };
-    }
-    executionId = runRecord.id;
-  }
-
-  // 5. Execution context
-  const context: Record<string, any> = {
-    trigger: triggerData,
-    workflow: {
-      id: workflowId,
-      name: workflowName,
-      version: workflowVersion,
-    },
-    workspace_id: workspaceId,
-    nodes: {},
-  };
-
-  const executedNodes: Array<{
-    nodeId: string;
-    nodeType: string;
-    nodeLabel: string;
-    status: NodeExecutionStatus;
-    inputData: Record<string, any>;
-    outputData: Record<string, any>;
-    errorMessage?: string;
-    durationMs?: number;
-  }> = [];
-
+  const executedNodes: ExecutionResult['nodeExecutions'] = [];
   let overallSuccess = true;
   let overallStatus: ExecutionStatus = 'succeeded';
   let failureReason: string | undefined;
+  let checkpointNodeId: string | null = null;
+  let resumeAfterNodeIds: string[] = [];
+  let resumeAt: string | null = null;
+  let nextRetryAt: string | null = null;
 
-  // Queue of nodes to process: [ { nodeId, incomingHandle } ]
-  const queue: Array<{ nodeId: string; incomingHandle?: string }> = [
-    { nodeId: triggerNode.id },
-  ];
+  const queue = [...initialQueue];
   let stepCount = 0;
-
-  // Track email provider instance
   let emailProvider: ResendEmailProvider | null = null;
+  const testStore = getTestStore();
 
   while (queue.length > 0) {
     if (stepCount >= MAX_EXECUTION_STEPS) {
@@ -266,13 +326,52 @@ export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promis
     let nodeError: string | undefined;
     const nodeInput: Record<string, any> = { ...node.data };
     let nodeOutput: Record<string, any> = {};
-
     let chosenNextHandle = 'output';
 
+    // Action-level idempotency check (live runs & testStore live runs)
+    if (!isDryRun && SIDE_EFFECT_NODE_TYPES.has(node.type)) {
+      const priorOutput = await checkActionIdempotency(
+        workspaceId,
+        executionId,
+        node.id,
+        supabase
+      );
+      if (priorOutput) {
+        nodeStatus = 'skipped';
+        nodeOutput = { ...priorOutput, idempotencySkipped: true };
+        context.nodes[node.id] = { type: node.type, output: nodeOutput };
+        const dur = Date.now() - nodeStartTime;
+        executedNodes.push({
+          nodeId: node.id,
+          nodeType: node.type,
+          nodeLabel,
+          status: nodeStatus,
+          inputData: sanitizeLogPayload(nodeInput),
+          outputData: sanitizeLogPayload(nodeOutput),
+          durationMs: dur,
+        });
+        await persistNodeTrace(
+          {
+            workspaceId,
+            executionId,
+            node,
+            nodeLabel,
+            status: nodeStatus,
+            inputData: nodeInput,
+            outputData: nodeOutput,
+            durationMs: dur,
+          },
+          supabase
+        );
+        const outgoingEdges = edges.filter((e) => e.source === node.id);
+        for (const edge of outgoingEdges) queue.push({ nodeId: edge.target });
+        continue;
+      }
+    }
+
     try {
-      // Execute node logic based on type
       switch (node.type) {
-        // --- TRIGGERS ---
+        // --- TRIGGERS (Original + ERP) ---
         case 'manual':
         case 'contact_created':
         case 'contact_updated':
@@ -280,17 +379,28 @@ export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promis
         case 'deal_stage_changed':
         case 'tag_added':
         case 'schedule':
-        case 'webhook_incoming': {
-          nodeOutput = { ...triggerData };
+        case 'webhook_incoming':
+        case 'enquiry_received':
+        case 'lead_inactive':
+        case 'quotation_created':
+        case 'quotation_unaccepted':
+        case 'booking_confirmed':
+        case 'visa_updated':
+        case 'payment_received':
+        case 'invoice_due_soon':
+        case 'invoice_overdue':
+        case 'travel_approaching':
+        case 'supplier_payment_due': {
+          nodeOutput = { ...(context.trigger || {}) };
           break;
         }
 
         // --- ACTIONS ---
         case 'create_task': {
-          const rawTitle = node.data?.title || node.data?.task_title || 'Follow up task';
+          const rawTitle = node.data?.task_title || node.data?.title || 'Follow up task';
           const taskTitle = resolveFieldValue(rawTitle, context);
           const priority = node.data?.priority || 'high';
-          const dueInDays = Number(node.data?.due_in_days || 2);
+          const dueInDays = Number(node.data?.due_in_days ?? node.data?.due_days ?? 2);
           const contactId = context.trigger?.contact?.id || context.trigger?.contact_id || null;
 
           if (isDryRun) {
@@ -302,6 +412,27 @@ export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promis
               dueInDays,
               action: `[DRY RUN] Would create CRM task "${taskTitle}" with priority ${priority}`,
             };
+          } else if (!supabase && testStore) {
+            const taskId = crypto.randomUUID();
+            const existing = testStore.tasks.get(workspaceId) || [];
+            existing.unshift({
+              id: taskId,
+              workspace_id: workspaceId,
+              contact_id: contactId,
+              company_id: null,
+              deal_id: null,
+              assigned_to: context.trigger?.assigned_to || null,
+              title: taskTitle,
+              description: null,
+              priority,
+              status: 'pending',
+              due_date: new Date(Date.now() + 86400000 * dueInDays).toISOString(),
+              created_by: null,
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            });
+            testStore.tasks.set(workspaceId, existing);
+            nodeOutput = { taskId, taskTitle, priority };
           } else {
             if (!supabase) throw new Error('Database client required for live task creation.');
             const { data: taskData, error: taskErr } = await supabase
@@ -342,6 +473,13 @@ export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promis
               noteText,
               action: `[DRY RUN] Would update contact ${contactId} attributes: ${JSON.stringify(updates)}`,
             };
+          } else if (!supabase && testStore) {
+            const list = testStore.contacts.get(workspaceId) || [];
+            testStore.contacts.set(
+              workspaceId,
+              list.map((c) => (c.id === contactId ? { ...c, ...updates, updated_at: new Date().toISOString() } : c))
+            );
+            nodeOutput = { contactId, updatedFields: Object.keys(updates), noteAdded: Boolean(noteText) };
           } else {
             if (!supabase) throw new Error('Database client required for live contact update.');
             if (Object.keys(updates).length > 0) {
@@ -385,6 +523,24 @@ export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promis
               operation,
               action: `[DRY RUN] Would ${operation} tag "${tag}" on contact ${contactId}`,
             };
+          } else if (!supabase && testStore) {
+            const list = testStore.contacts.get(workspaceId) || [];
+            let resultTags: string[] = [];
+            testStore.contacts.set(
+              workspaceId,
+              list.map((c) => {
+                if (c.id !== contactId) return c;
+                const curr = Array.isArray(c.tags) ? [...c.tags] : [];
+                resultTags =
+                  operation === 'add'
+                    ? curr.includes(tag)
+                      ? curr
+                      : [...curr, tag]
+                    : curr.filter((t) => t !== tag);
+                return { ...c, tags: resultTags };
+              })
+            );
+            nodeOutput = { contactId, tag, operation, tags: resultTags };
           } else {
             if (!supabase) throw new Error('Database client required for live tag operation.');
             const { data: contact } = await supabase
@@ -427,6 +583,13 @@ export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promis
               stage,
               action: `[DRY RUN] Would update deal ${dealId} to stage "${stage}"`,
             };
+          } else if (!supabase && testStore) {
+            const deals = testStore.deals.get(workspaceId) || [];
+            testStore.deals.set(
+              workspaceId,
+              deals.map((d) => (d.id === dealId ? { ...d, stage } : d))
+            );
+            nodeOutput = { dealId, updatedStage: stage };
           } else {
             if (!supabase) throw new Error('Database client required for live deal update.');
             const { error: dealErr } = await supabase
@@ -454,8 +617,9 @@ export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promis
           const rawBody = node.data?.body_html || '';
           const bodyHtml = resolveFieldValue(rawBody, context);
 
+          const rawTo = node.data?.to ? resolveFieldValue(node.data.to, context) : '';
           const recipientEmail =
-            node.data?.to ||
+            rawTo ||
             context.trigger?.contact?.email ||
             context.trigger?.email ||
             context.trigger?.contact_email;
@@ -472,18 +636,34 @@ export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promis
           }
 
           const consentStatus = context.trigger?.contact?.consent_status || context.trigger?.consent_status;
+          const isTransactional =
+            Boolean(node.data?.is_transactional) ||
+            TRANSACTIONAL_TRIGGER_TYPES.has(triggerType);
 
           if (!recipientEmail || !isValidEmail(recipientEmail)) {
             throw new Error(`Recipient email address is invalid or missing (${recipientEmail || 'none'}).`);
           }
 
-          if (consentStatus && consentStatus !== 'opted_in') {
+          if (!isTransactional && consentStatus && consentStatus !== 'opted_in') {
             throw new Error(
               `Contact "${recipientEmail}" has consent_status "${consentStatus}". Marketing email sends require "opted_in".`
             );
           }
 
-          // Check credentials
+          if (!supabase && testStore) {
+            // In testStore without real network client, record simulated delivery trace cleanly if configured or throw if explicitly testing failure
+            if (context.trigger?._forceEmailFailure) {
+              throw new Error('Simulated email delivery provider failure');
+            }
+            nodeOutput = {
+              messageId: `test_msg_${crypto.randomUUID().slice(0, 8)}`,
+              recipient: recipientEmail,
+              subject,
+              isTransactional,
+            };
+            break;
+          }
+
           if (!emailProvider) {
             let apiKey = process.env.RESEND_API_KEY || '';
             let fromEmail = process.env.RESEND_FROM_EMAIL || '';
@@ -508,23 +688,255 @@ export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promis
           if (!emailProvider.isConfigured()) {
             throw new Error(emailProvider.getMissingSetupInstructions());
           }
-            const sendResult = await emailProvider.sendCampaignBatch({
-              workspaceId,
-              campaignId: `flow_${workflowId}`,
-              subject,
-              htmlContent: bodyHtml,
-              recipients: [{ contactId: context.trigger?.contact?.id, email: recipientEmail }],
-            });
+          const sendResult = await emailProvider.sendCampaignBatch({
+            workspaceId,
+            campaignId: `flow_${workflowId}`,
+            subject,
+            htmlContent: bodyHtml,
+            recipients: [{ contactId: context.trigger?.contact?.id, email: recipientEmail }],
+          });
 
-            if (sendResult.sentCount === 0) {
-              throw new Error(sendResult.results[0]?.error || 'Failed to dispatch email via Resend.');
-            }
+          if (sendResult.sentCount === 0) {
+            throw new Error(sendResult.results[0]?.error || 'Failed to dispatch email via Resend.');
+          }
 
+          nodeOutput = {
+            messageId: sendResult.results[0]?.messageId,
+            recipient: recipientEmail,
+            subject,
+          };
+          break;
+        }
+
+        case 'send_notification': {
+          const audience: 'internal' | 'customer' =
+            node.data?.audience === 'customer' ? 'customer' : 'internal';
+          const category = node.data?.category || 'automation';
+          const title = resolveFieldValue(node.data?.title || 'Workflow Notification', context);
+          const message = resolveFieldValue(node.data?.message || '', context);
+          const actionUrl = node.data?.action_url
+            ? resolveFieldValue(node.data.action_url, context)
+            : '/dashboard';
+          const contactId = context.trigger?.contact?.id || context.trigger?.contact_id || null;
+          const recipientUserId =
+            audience === 'internal'
+              ? context.trigger?.assigned_to || context.trigger?.employee_id || null
+              : null;
+
+          if (isDryRun) {
             nodeOutput = {
-              messageId: sendResult.results[0]?.messageId,
-              recipient: recipientEmail,
-              subject,
+              simulated: true,
+              audience,
+              category,
+              title,
+              message,
+              actionUrl,
             };
+          } else if (!supabase && testStore) {
+            const notifId = crypto.randomUUID();
+            const list = testStore.notifications.get(workspaceId) || [];
+            list.unshift({
+              id: notifId,
+              workspace_id: workspaceId,
+              recipient_user_id: recipientUserId,
+              contact_id: contactId,
+              audience,
+              category,
+              title,
+              message,
+              action_url: actionUrl,
+              is_read: false,
+              created_at: new Date().toISOString(),
+            });
+            testStore.notifications.set(workspaceId, list);
+            nodeOutput = { notificationId: notifId, audience, title };
+          } else {
+            if (!supabase) throw new Error('Database client required to send notification.');
+            const { data: notif, error: notifErr } = await supabase
+              .from('notifications')
+              .insert({
+                workspace_id: workspaceId,
+                recipient_user_id: recipientUserId,
+                contact_id: contactId,
+                audience,
+                category,
+                title,
+                message,
+                action_url: actionUrl,
+                is_read: false,
+              })
+              .select('id')
+              .single();
+            if (notifErr) throw new Error(`Failed to send notification: ${notifErr.message}`);
+            nodeOutput = { notificationId: notif?.id, audience, title };
+          }
+          break;
+        }
+
+        case 'assign_lead': {
+          const contactId = context.trigger?.contact?.id || context.trigger?.contact_id || null;
+          const enquiryId = context.trigger?.enquiry_id || null;
+          const strategy = node.data?.strategy || 'round_robin';
+          let assignedEmployeeId = String(node.data?.employee_id || '').trim() || null;
+
+          if (isDryRun) {
+            nodeOutput = {
+              simulated: true,
+              strategy,
+              assignedEmployeeId: assignedEmployeeId || 'round-robin-staff',
+              contactId,
+              enquiryId,
+            };
+            break;
+          }
+
+          if (!supabase && testStore) {
+            assignedEmployeeId = assignedEmployeeId || 'staff-consultant-1';
+            if (contactId) {
+              const contacts = testStore.contacts.get(workspaceId) || [];
+              testStore.contacts.set(
+                workspaceId,
+                contacts.map((c) => (c.id === contactId ? { ...c, assigned_to: assignedEmployeeId } : c))
+              );
+            }
+            if (enquiryId) {
+              const enqs = testStore.enquiries.get(workspaceId) || [];
+              testStore.enquiries.set(
+                workspaceId,
+                enqs.map((e) => (e.id === enquiryId ? { ...e, assigned_to: assignedEmployeeId } : e))
+              );
+            }
+            context.trigger.assigned_to = assignedEmployeeId;
+            nodeOutput = { assignedEmployeeId, contactId, enquiryId };
+            break;
+          }
+
+          if (!supabase) throw new Error('Database client required to assign lead.');
+
+          if (!assignedEmployeeId && strategy === 'round_robin') {
+            const { data: staffMembers } = await supabase
+              .from('workspace_members')
+              .select('user_id, role')
+              .eq('workspace_id', workspaceId)
+              .eq('is_active', true)
+              .in('role', ['sales', 'travel_consultant', 'admin', 'owner', 'member']);
+
+            if (staffMembers && staffMembers.length > 0) {
+              const index = Math.floor(Date.now() / 1000) % staffMembers.length;
+              assignedEmployeeId = staffMembers[index].user_id;
+            }
+          }
+
+          if (assignedEmployeeId) {
+            if (contactId) {
+              await supabase
+                .from('contacts')
+                .update({ assigned_to: assignedEmployeeId })
+                .eq('workspace_id', workspaceId)
+                .eq('id', contactId);
+            }
+            if (enquiryId) {
+              await supabase
+                .from('customer_enquiries')
+                .update({ assigned_to: assignedEmployeeId })
+                .eq('workspace_id', workspaceId)
+                .eq('id', enquiryId);
+            }
+            context.trigger.assigned_to = assignedEmployeeId;
+          }
+
+          nodeOutput = { assignedEmployeeId, contactId, enquiryId };
+          break;
+        }
+
+        case 'generate_receipt': {
+          const paymentId = resolveFieldValue(
+            node.data?.payment_id || '{{trigger.payment_id}}',
+            context
+          );
+          if (isDryRun) {
+            nodeOutput = {
+              simulated: true,
+              paymentId,
+              action: `[DRY RUN] Would verify or issue payment receipt for ${paymentId}`,
+            };
+            break;
+          }
+
+          if (!paymentId || String(paymentId).includes('{{')) {
+            throw new Error('No valid payment_id available in workflow trigger context.');
+          }
+
+          if (!supabase && testStore) {
+            const receipts = testStore.receipts.get(workspaceId) || [];
+            const existing = receipts.find((r) => r.payment_id === paymentId);
+            if (existing) {
+              nodeOutput = { receiptId: existing.id, receiptNumber: existing.receipt_number, alreadyIssued: true };
+            } else {
+              const pay = (testStore.payments.get(workspaceId) || []).find((p) => p.id === paymentId);
+              if (!pay) throw new Error(`Payment ${paymentId} not found.`);
+              const recNumber = `RCP-${Date.now().toString().slice(-6)}`;
+              const recId = crypto.randomUUID();
+              receipts.unshift({
+                id: recId,
+                workspace_id: workspaceId,
+                receipt_number: recNumber,
+                payment_id: pay.id,
+                invoice_id: pay.invoice_id,
+                contact_id: pay.contact_id || '',
+                amount: pay.amount,
+                currency: pay.currency,
+                payment_method: pay.payment_method,
+                issued_at: new Date().toISOString(),
+                notes: pay.notes || null,
+              });
+              testStore.receipts.set(workspaceId, receipts);
+              nodeOutput = { receiptId: recId, receiptNumber: recNumber, alreadyIssued: false };
+            }
+            break;
+          }
+
+          if (!supabase) throw new Error('Database client required to verify receipt.');
+          const { data: existingReceipt } = await supabase
+            .from('receipts')
+            .select('id, receipt_number')
+            .eq('workspace_id', workspaceId)
+            .eq('payment_id', paymentId)
+            .maybeSingle();
+
+          if (existingReceipt) {
+            nodeOutput = {
+              receiptId: existingReceipt.id,
+              receiptNumber: existingReceipt.receipt_number,
+              alreadyIssued: true,
+            };
+          } else {
+            const { data: pay } = await supabase
+              .from('payments')
+              .select('*')
+              .eq('workspace_id', workspaceId)
+              .eq('id', paymentId)
+              .maybeSingle();
+
+            if (!pay) throw new Error(`Payment ${paymentId} not found.`);
+            const recNumber = `RCP-${Date.now().toString().slice(-6)}`;
+            const { data: newRec, error: recErr } = await supabase
+              .from('receipts')
+              .insert({
+                workspace_id: workspaceId,
+                receipt_number: recNumber,
+                payment_id: pay.id,
+                invoice_id: pay.invoice_id,
+                contact_id: pay.contact_id,
+                amount: pay.amount,
+                currency: pay.currency,
+              })
+              .select('id, receipt_number')
+              .single();
+
+            if (recErr) throw new Error(`Failed to generate receipt: ${recErr.message}`);
+            nodeOutput = { receiptId: newRec?.id, receiptNumber: newRec?.receipt_number, alreadyIssued: false };
+          }
           break;
         }
 
@@ -542,9 +954,10 @@ export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promis
           let headers: Record<string, string> = { 'Content-Type': 'application/json' };
           if (node.data?.custom_headers) {
             try {
-              const parsedHeaders = typeof node.data.custom_headers === 'string'
-                ? JSON.parse(node.data.custom_headers)
-                : node.data.custom_headers;
+              const parsedHeaders =
+                typeof node.data.custom_headers === 'string'
+                  ? JSON.parse(node.data.custom_headers)
+                  : node.data.custom_headers;
               headers = { ...headers, ...parsedHeaders };
             } catch {
               // Ignore header parsing error
@@ -610,15 +1023,25 @@ export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promis
         }
 
         case 'delay': {
-          const amount = Number(node.data?.amount || 1);
-          const unit = node.data?.unit || 'hours';
-          nodeOutput = { delayAmount: amount, delayUnit: unit };
+          const amount = Number(node.data?.amount ?? node.data?.delay_duration ?? 1);
+          const unit = node.data?.unit || node.data?.delay_unit || 'hours';
+          const calculatedResumeAt = computeDelayResumeAt(amount, unit);
+          nodeOutput = {
+            delayAmount: amount,
+            delayUnit: unit,
+            resumeAt: calculatedResumeAt,
+          };
 
           if (!isDryRun) {
-            // Live delay: mark state as waiting and break flow execution
             overallStatus = 'waiting';
             nodeStatus = 'waiting';
-            // Stop further downstream steps until worker resumes
+            checkpointNodeId = node.id;
+            resumeAt = calculatedResumeAt;
+            const downstreamIds = edges
+              .filter((e) => e.source === node.id)
+              .map((e) => e.target);
+            const queuedIds = queue.map((q) => q.nodeId);
+            resumeAfterNodeIds = Array.from(new Set([...downstreamIds, ...queuedIds]));
           }
           break;
         }
@@ -631,17 +1054,35 @@ export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promis
         default:
           throw new Error(`Unsupported node execution type: "${node.type}".`);
       }
+
+      // Record action-level idempotency after successful side effect
+      if (!isDryRun && SIDE_EFFECT_NODE_TYPES.has(node.type)) {
+        await recordActionIdempotency(
+          workspaceId,
+          executionId,
+          node.id,
+          node.type,
+          nodeOutput,
+          supabase
+        );
+      }
     } catch (err: any) {
       nodeStatus = 'failed';
       nodeError = err.message || 'Execution error';
       overallSuccess = false;
       overallStatus = 'failed';
       failureReason = `Node "${nodeLabel}" failed: ${nodeError}`;
+      checkpointNodeId = node.id;
+      const queuedIds = queue.map((q) => q.nodeId);
+      resumeAfterNodeIds = Array.from(new Set([node.id, ...queuedIds]));
+      if (currentRetryCount < maxRetries) {
+        const delayMs = Math.min(3600_000, 60_000 * Math.pow(2, currentRetryCount));
+        nextRetryAt = new Date(Date.now() + delayMs).toISOString();
+      }
     }
 
     const nodeDuration = Date.now() - nodeStartTime;
 
-    // Save node output to context so downstream nodes can map values: {{nodes.<nodeId>.output.key}}
     context.nodes[node.id] = {
       type: node.type,
       output: nodeOutput,
@@ -658,28 +1099,32 @@ export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promis
       durationMs: nodeDuration,
     });
 
-    // Write durable per-node execution trace into database
-    if (!isDryRun && executionId && !executionId.startsWith('mock_') && supabase) {
-      await supabase.from('workflow_node_executions').insert({
-        workspace_id: workspaceId,
-        execution_id: executionId,
-        node_id: node.id,
-        node_type: node.type,
-        node_label: nodeLabel,
-        status: nodeStatus,
-        input_data: sanitizeLogPayload(nodeInput),
-        output_data: sanitizeLogPayload(nodeOutput),
-        error_message: nodeError || null,
-        duration_ms: nodeDuration,
-      });
+    if (!isDryRun) {
+      await persistNodeTrace(
+        {
+          workspaceId,
+          executionId,
+          node,
+          nodeLabel,
+          status: nodeStatus,
+          inputData: nodeInput,
+          outputData: nodeOutput,
+          errorMessage: nodeError,
+          durationMs: nodeDuration,
+        },
+        supabase
+      );
     }
 
-    if (nodeStatus === 'failed' || nodeStatus === 'waiting' || node.type === 'end_workflow') {
-      // Do not continue along this branch
+    if (nodeStatus === 'failed' || nodeStatus === 'waiting') {
+      // Stop processing queue and persist checkpoint cleanly
+      break;
+    }
+
+    if (node.type === 'end_workflow') {
       continue;
     }
 
-    // Find outgoing edges from this node matching the chosen handle
     const outgoingEdges = edges.filter((e) => {
       if (e.source !== node.id) return false;
       if (node.type === 'if_else') {
@@ -695,23 +1140,41 @@ export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promis
 
   const totalDuration = Date.now() - startTime;
 
-  // Finalize workflow_executions row
-  if (!isDryRun && executionId && !executionId.startsWith('mock_') && supabase) {
-    await supabase
-      .from('workflow_executions')
-      .update({
-        status: overallStatus,
-        error_message: failureReason || null,
-        completed_at: new Date().toISOString(),
-        duration_ms: totalDuration,
-      })
-      .eq('id', executionId);
+  if (!isDryRun) {
+    const updateFields: Record<string, any> = {
+      status: overallStatus,
+      error_message: failureReason || null,
+      duration_ms: totalDuration,
+      checkpoint_node_id: overallStatus === 'succeeded' ? null : checkpointNodeId,
+      resume_after_node_ids: overallStatus === 'succeeded' ? [] : resumeAfterNodeIds,
+      resume_at: overallStatus === 'waiting' ? resumeAt : null,
+      next_retry_at:
+        overallStatus === 'waiting'
+          ? resumeAt
+          : overallStatus === 'failed'
+          ? nextRetryAt
+          : null,
+      execution_context: context,
+      completed_at: overallStatus === 'waiting' ? null : new Date().toISOString(),
+    };
 
-    // Update last_executed_at on workflow
-    await supabase
-      .from('automation_workflows')
-      .update({ last_executed_at: new Date().toISOString() })
-      .eq('id', workflowId);
+    if (!supabase && testStore) {
+      const runs = testStore.workflowExecutions.get(workspaceId) || [];
+      testStore.workflowExecutions.set(
+        workspaceId,
+        runs.map((r) => (r.id === executionId ? { ...r, ...updateFields } : r))
+      );
+    } else if (supabase && !executionId.startsWith('mock_')) {
+      await supabase
+        .from('workflow_executions')
+        .update(updateFields)
+        .eq('id', executionId);
+
+      await supabase
+        .from('automation_workflows')
+        .update({ last_executed_at: new Date().toISOString() })
+        .eq('id', workflowId);
+    }
   }
 
   return {
@@ -720,7 +1183,336 @@ export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promis
     status: overallStatus,
     isDryRun,
     nodeExecutions: executedNodes,
+    resumeAt,
+    checkpointNodeId,
     error: failureReason,
     durationMs: totalDuration,
   };
+}
+
+export async function executeWorkflowGraph(options: ExecuteGraphOptions): Promise<ExecutionResult> {
+  const startTime = Date.now();
+  const {
+    workspaceId,
+    workflowId,
+    workflowName,
+    workflowVersion = 1,
+    graph,
+    triggerType,
+    triggerData,
+    isDryRun = false,
+    idempotencyKey = `exec_${workflowId}_${triggerType}_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`,
+    maxRetries = 3,
+    supabase,
+  } = options;
+
+  // 1. Validate graph structure before execution
+  const validation = validateWorkflowGraph(graph);
+  if (!validation.isValid) {
+    const errText = validation.errors.map((e) => e.message).join('; ');
+    return {
+      success: false,
+      status: 'failed',
+      isDryRun,
+      nodeExecutions: [],
+      error: `Workflow validation failed: ${errText}`,
+      durationMs: Date.now() - startTime,
+    };
+  }
+
+  const nodes = graph.nodes || [];
+  const triggerNode = nodes.find((n) => NODE_DEFINITIONS[n.type]?.category === 'trigger');
+
+  if (!triggerNode) {
+    return {
+      success: false,
+      status: 'failed',
+      isDryRun,
+      nodeExecutions: [],
+      error: 'No trigger node found in workflow graph.',
+      durationMs: Date.now() - startTime,
+    };
+  }
+
+  // 2. Execution-level Idempotency Check
+  const testStore = getTestStore();
+
+  if (isDryRun || (!supabase && !testStore)) {
+    if (idempotencyKey) {
+      if (idempotencyKeyCache.has(idempotencyKey)) {
+        return {
+          success: false,
+          status: 'failed',
+          isDryRun,
+          nodeExecutions: [],
+          error: `Duplicate execution prevented for idempotency key "${idempotencyKey}"`,
+          durationMs: Date.now() - startTime,
+        };
+      }
+      idempotencyKeyCache.add(idempotencyKey);
+    }
+  } else if (!isDryRun && !supabase && testStore) {
+    const runs = testStore.workflowExecutions.get(workspaceId) || [];
+    const existingRun = runs.find((r) => r.idempotency_key === idempotencyKey);
+    if (existingRun) {
+      return {
+        success: true,
+        executionId: existingRun.id,
+        status: existingRun.status,
+        isDryRun: false,
+        nodeExecutions: [],
+        error: `Skipped: Idempotency key "${idempotencyKey}" already processed.`,
+        durationMs: Date.now() - startTime,
+      };
+    }
+  } else if (!isDryRun && supabase) {
+    const { data: existingRun } = await supabase
+      .from('workflow_executions')
+      .select('id, status')
+      .eq('workspace_id', workspaceId)
+      .eq('idempotency_key', idempotencyKey)
+      .maybeSingle();
+
+    if (existingRun) {
+      return {
+        success: true,
+        executionId: existingRun.id,
+        status: existingRun.status as ExecutionStatus,
+        isDryRun,
+        nodeExecutions: [],
+        error: `Skipped: Idempotency key "${idempotencyKey}" already processed.`,
+        durationMs: Date.now() - startTime,
+      };
+    }
+  }
+
+  // 3. Create workflow execution run record
+  let executionId = `mock_exec_${crypto.randomUUID().slice(0, 8)}`;
+
+  if (!isDryRun && !supabase && testStore) {
+    executionId = crypto.randomUUID();
+    const runs = testStore.workflowExecutions.get(workspaceId) || [];
+    const newRun: WorkflowExecution = {
+      id: executionId,
+      workspace_id: workspaceId,
+      workflow_id: workflowId,
+      workflow_version: workflowVersion,
+      trigger_type: triggerType,
+      trigger_data: sanitizeLogPayload(triggerData),
+      status: 'running',
+      is_dry_run: false,
+      idempotency_key: idempotencyKey,
+      retry_count: 0,
+      max_retries: maxRetries,
+      next_retry_at: null,
+      checkpoint_node_id: null,
+      resume_after_node_ids: [],
+      resume_at: null,
+      execution_context: {},
+      paused_at: null,
+      started_at: new Date().toISOString(),
+      created_at: new Date().toISOString(),
+    };
+    runs.unshift(newRun);
+    testStore.workflowExecutions.set(workspaceId, runs);
+  } else if (!isDryRun && supabase) {
+    const { data: runRecord, error: runErr } = await supabase
+      .from('workflow_executions')
+      .insert({
+        workspace_id: workspaceId,
+        workflow_id: workflowId,
+        workflow_version: workflowVersion,
+        trigger_type: triggerType,
+        trigger_data: sanitizeLogPayload(triggerData),
+        status: 'running',
+        is_dry_run: false,
+        idempotency_key: idempotencyKey,
+        retry_count: 0,
+        max_retries: maxRetries,
+      })
+      .select('id')
+      .single();
+
+    if (runErr || !runRecord) {
+      return {
+        success: false,
+        status: 'failed',
+        isDryRun,
+        nodeExecutions: [],
+        error: `Failed to initialize execution record: ${runErr?.message}`,
+        durationMs: Date.now() - startTime,
+      };
+    }
+    executionId = runRecord.id;
+  }
+
+  const context: Record<string, any> = {
+    trigger: triggerData,
+    workflow: {
+      id: workflowId,
+      name: workflowName,
+      version: workflowVersion,
+    },
+    workspace_id: workspaceId,
+    nodes: {},
+  };
+
+  return runGraphFromQueue({
+    workspaceId,
+    workflowId,
+    workflowName,
+    workflowVersion,
+    executionId,
+    graph,
+    triggerType,
+    isDryRun,
+    initialQueue: [{ nodeId: triggerNode.id }],
+    context,
+    currentRetryCount: 0,
+    maxRetries,
+    startTime,
+    supabase,
+  });
+}
+
+/**
+ * Resumes a durable execution from its persisted checkpoint (`resume_after_node_ids` + `execution_context`).
+ * Used for both Wait/Delay node resumption and failed-node retry without repeating completed actions.
+ */
+export async function resumeWorkflowExecution(options: {
+  workspaceId: string;
+  executionId: string;
+  graph: WorkflowGraph;
+  workflowName: string;
+  mode: 'delay_resume' | 'retry' | 'manual_resume';
+  supabase?: SupabaseClient | null;
+}): Promise<ExecutionResult> {
+  const startTime = Date.now();
+  const { workspaceId, executionId, graph, workflowName, mode, supabase } = options;
+  const testStore = getTestStore();
+
+  let exec: WorkflowExecution | null = null;
+  if (!supabase && testStore) {
+    exec =
+      (testStore.workflowExecutions.get(workspaceId) || []).find(
+        (e) => e.id === executionId
+      ) || null;
+  } else if (supabase) {
+    const { data } = await supabase
+      .from('workflow_executions')
+      .select('*')
+      .eq('workspace_id', workspaceId)
+      .eq('id', executionId)
+      .maybeSingle();
+    exec = (data as WorkflowExecution) || null;
+  }
+
+  if (!exec) {
+    return {
+      success: false,
+      executionId,
+      status: 'failed',
+      isDryRun: false,
+      nodeExecutions: [],
+      error: 'Execution record not found.',
+      durationMs: Date.now() - startTime,
+    };
+  }
+
+  if (exec.status === 'cancelled') {
+    return {
+      success: false,
+      executionId,
+      status: 'cancelled',
+      isDryRun: false,
+      nodeExecutions: [],
+      error: 'Execution was cancelled and cannot be resumed.',
+      durationMs: Date.now() - startTime,
+    };
+  }
+
+  if (exec.status === 'paused' && mode === 'delay_resume') {
+    return {
+      success: true,
+      executionId,
+      status: 'paused',
+      isDryRun: false,
+      nodeExecutions: [],
+      error: 'Execution is currently paused.',
+      durationMs: Date.now() - startTime,
+    };
+  }
+
+  const nextRetryCount =
+    mode === 'retry' ? (exec.retry_count || 0) + 1 : exec.retry_count || 0;
+
+  if (!supabase && testStore) {
+    const runs = testStore.workflowExecutions.get(workspaceId) || [];
+    testStore.workflowExecutions.set(
+      workspaceId,
+      runs.map((r) =>
+        r.id === executionId
+          ? {
+              ...r,
+              status: 'running',
+              retry_count: nextRetryCount,
+              paused_at: null,
+              error_message: null,
+            }
+          : r
+      )
+    );
+  } else if (supabase) {
+    await supabase
+      .from('workflow_executions')
+      .update({
+        status: 'running',
+        retry_count: nextRetryCount,
+        paused_at: null,
+        error_message: null,
+      })
+      .eq('id', executionId);
+  }
+
+  const savedContext: Record<string, any> =
+    exec.execution_context && Object.keys(exec.execution_context).length > 0
+      ? { ...exec.execution_context }
+      : {
+          trigger: exec.trigger_data || {},
+          workflow: {
+            id: exec.workflow_id,
+            name: workflowName,
+            version: exec.workflow_version || 1,
+          },
+          workspace_id: workspaceId,
+          nodes: {},
+        };
+
+  let resumeNodeIds: string[] = Array.isArray(exec.resume_after_node_ids)
+    ? exec.resume_after_node_ids
+    : [];
+
+  if (resumeNodeIds.length === 0) {
+    const triggerNode = (graph.nodes || []).find(
+      (n) => NODE_DEFINITIONS[n.type]?.category === 'trigger'
+    );
+    if (triggerNode) resumeNodeIds = [triggerNode.id];
+  }
+
+  return runGraphFromQueue({
+    workspaceId,
+    workflowId: exec.workflow_id,
+    workflowName,
+    workflowVersion: exec.workflow_version || 1,
+    executionId,
+    graph,
+    triggerType: exec.trigger_type,
+    isDryRun: false,
+    initialQueue: resumeNodeIds.map((nodeId) => ({ nodeId })),
+    context: savedContext,
+    currentRetryCount: nextRetryCount,
+    maxRetries: exec.max_retries ?? 3,
+    startTime,
+    supabase,
+  });
 }

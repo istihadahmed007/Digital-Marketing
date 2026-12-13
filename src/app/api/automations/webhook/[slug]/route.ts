@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { executeWorkflowGraph } from '@/lib/automations/execution-engine';
+import { verifySecretToken } from '@/lib/automations/worker-auth';
 import { WorkflowGraph } from '@/lib/types/automation-flow';
+import crypto from 'crypto';
 
 export async function POST(
   request: NextRequest,
@@ -38,22 +40,29 @@ export async function POST(
     );
   }
 
-  // 2. Authenticate token
+  // 2. Strict header-only constant-time token verification (never accept ?token= query param)
   const expectedToken = workflow.webhook_token;
-  if (expectedToken) {
-    const headerToken = request.headers.get('x-nexus-token') || request.headers.get('authorization')?.replace('Bearer ', '');
-    const queryToken = request.nextUrl.searchParams.get('token');
-    const providedToken = headerToken || queryToken;
-
-    if (!providedToken || providedToken !== expectedToken) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized: Invalid or missing webhook authentication token' },
-        { status: 401 }
-      );
-    }
+  if (!expectedToken) {
+    return NextResponse.json(
+      { success: false, error: 'Webhook endpoint has no secret token configured' },
+      { status: 403 }
+    );
   }
 
-  // 3. Parse incoming payload
+  const customHeaderName = workflow.trigger_config?.auth_header || 'x-nexus-token';
+  const headerToken =
+    request.headers.get(customHeaderName) ||
+    request.headers.get('x-nexus-token') ||
+    request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+
+  if (!verifySecretToken(headerToken, expectedToken)) {
+    return NextResponse.json(
+      { success: false, error: 'Unauthorized: Invalid or missing webhook authentication header' },
+      { status: 401 }
+    );
+  }
+
+  // 3. Parse incoming payload safely
   let payload: Record<string, any> = {};
   try {
     payload = await request.json();
@@ -61,13 +70,25 @@ export async function POST(
     payload = { raw: 'Non-JSON payload received' };
   }
 
-  // 4. Execute workflow graph
+  // 4. Execute workflow graph with optional caller idempotency header
   const graph: WorkflowGraph = {
     nodes: workflow.nodes || [],
     edges: workflow.edges || [],
   };
 
-  const idempotencyKey = `wh_${workflow.id}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+  const callerKey = request.headers.get('x-idempotency-key')?.trim();
+  const idempotencyKey = callerKey
+    ? `wh_${workflow.id}_${callerKey}`
+    : `wh_${workflow.id}_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
+
+  const sanitizedHeaders = Object.fromEntries(
+    Array.from(request.headers.entries()).filter(
+      ([k]) =>
+        !['authorization', 'x-nexus-token', customHeaderName.toLowerCase(), 'cookie'].includes(
+          k.toLowerCase()
+        )
+    )
+  );
 
   const result = await executeWorkflowGraph({
     workspaceId: workflow.workspace_id,
@@ -77,9 +98,8 @@ export async function POST(
     graph,
     triggerType: 'webhook_incoming',
     triggerData: {
-      headers: Object.fromEntries(request.headers.entries()),
+      headers: sanitizedHeaders,
       body: payload,
-      url: request.url,
       receivedAt: new Date().toISOString(),
     },
     isDryRun: false,

@@ -27,6 +27,7 @@ export async function GET(request: NextRequest) {
 
   // 1. Verify signed state and decode payload
   const secretKey =
+    process.env.ENCRYPTION_SECRET ||
     process.env.ENCRYPTION_KEY ||
     process.env.GOOGLE_CLIENT_SECRET ||
     'digital_marketing_oauth_secret';

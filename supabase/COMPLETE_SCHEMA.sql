@@ -28,23 +28,29 @@ create table if not exists public.workspace_members (
     id uuid primary key default gen_random_uuid(),
     workspace_id uuid not null references public.workspaces(id) on delete cascade,
     user_id uuid not null references auth.users(id) on delete cascade,
-    role text not null check (role in ('owner', 'admin', 'member')) default 'member',
+    role text not null check (role in ('owner', 'admin', 'member', 'sales', 'travel_consultant', 'visa_officer', 'accountant', 'marketing', 'customer')) default 'member',
+    display_name text,
+    email text,
+    is_active boolean not null default true,
     created_at timestamptz not null default now(),
     constraint unique_workspace_user unique (workspace_id, user_id)
 );
 
--- 4. RLS Security Helper Function: Checks Workspace Membership
+-- 4. RLS Security Helper Function: Checks Internal Staff Workspace Membership (excludes 'customer')
 create or replace function public.is_workspace_member(check_workspace_id uuid)
 returns boolean
 language sql
 security definer
 stable
+set search_path = public
 as $$
     select exists (
         select 1
         from public.workspace_members
         where workspace_id = check_workspace_id
           and user_id = auth.uid()
+          and coalesce(is_active, true) = true
+          and role in ('owner', 'admin', 'member', 'sales', 'travel_consultant', 'visa_officer', 'accountant', 'marketing')
     );
 $$;
 
@@ -541,7 +547,10 @@ create policy "Members can view members in their workspace"
 drop policy if exists "Users can add initial membership on workspace creation" on public.workspace_members;
 create policy "Users can add initial membership on workspace creation"
     on public.workspace_members for insert to authenticated
-    with check (user_id = auth.uid() or exists (select 1 from public.workspace_members wm where wm.workspace_id = workspace_members.workspace_id and wm.user_id = auth.uid() and wm.role in ('owner', 'admin')));
+    with check (
+        (user_id = auth.uid() and exists (select 1 from public.workspaces w where w.id = workspace_members.workspace_id and w.created_by = auth.uid()))
+        or exists (select 1 from public.workspace_members wm where wm.workspace_id = workspace_members.workspace_id and wm.user_id = auth.uid() and wm.role in ('owner', 'admin'))
+    );
 
 drop policy if exists "Owners and admins can update memberships" on public.workspace_members;
 create policy "Owners and admins can update memberships"

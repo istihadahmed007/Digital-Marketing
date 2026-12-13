@@ -2,40 +2,43 @@
 
 :root {
   /* ==================================================================== */
-  /* ICE-BLUE DESIGN SYSTEM TOKENS (Strict Palette Specification)        */
+  /* AZRAQ TRIPS ERP — ROYAL BLUE & ICE BLUE PREMIUM SAAS DESIGN TOKENS   */
   /* ==================================================================== */
-  --bg-main: #EDF9FD;
-  --bg-highlight: #F8FDFF;
-  --pale-blue-accent: #D7F1FA;
-  --primary-accent: #167AA0;
-  --primary-accent-hover: #126383;
-  --primary-accent-active: #0D4E68;
-  --decorative-highlight: #75D2EE;
-  --text-main: #17364A;
-  --text-secondary: #526D7D;
+  --bg-main: #F3F8FE;
+  --bg-highlight: #FFFFFF;
+  --pale-blue-accent: #E0F2FE;
+  --ice-blue-surface: #EDF6FF;
+  --primary-accent: #1D4ED8;
+  --primary-accent-hover: #1E40AF;
+  --primary-accent-active: #1E3A8A;
+  --secondary-accent: #0284C7;
+  --decorative-highlight: #7DD3FC;
+  --text-main: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
 
-  --background: #EDF9FD;
-  --foreground: #17364A;
+  --background: #F3F8FE;
+  --foreground: #0F172A;
 
-  /* Translucent Liquid Glass Fills (60–80% opacity) */
-  --glass-fill: rgba(255, 255, 255, 0.74);
-  --glass-fill-subtle: rgba(215, 241, 250, 0.55);
-  --glass-fill-opaque: rgba(255, 255, 255, 0.94); /* For tables, forms, editors */
-  --glass-fill-hover: rgba(255, 255, 255, 0.88);
+  /* Clean White & Subtle Glass Surfaces */
+  --glass-fill: rgba(255, 255, 255, 0.84);
+  --glass-fill-subtle: rgba(224, 242, 254, 0.58);
+  --glass-fill-opaque: rgba(255, 255, 255, 0.96);
+  --glass-fill-hover: rgba(255, 255, 255, 0.94);
 
-  /* Thin Blue-Tinted Borders & Highlights */
-  --ice-border: rgba(117, 210, 238, 0.45);
-  --ice-border-strong: rgba(22, 122, 160, 0.35);
-  --ice-border-subtle: rgba(22, 122, 160, 0.12);
-  --ice-inner-highlight: inset 0 1px 1px 0 rgba(255, 255, 255, 0.85);
+  /* Crisp Ice-Blue & Royal-Blue Tinted Borders */
+  --ice-border: rgba(147, 197, 253, 0.42);
+  --ice-border-strong: rgba(29, 78, 216, 0.28);
+  --ice-border-subtle: rgba(148, 163, 184, 0.2);
+  --ice-inner-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
 
-  /* Spatial 3D Soft Blue Shadows */
-  --ice-shadow-sm: 0 2px 8px -1px rgba(22, 122, 160, 0.06), 0 1px 2px 0 rgba(23, 54, 74, 0.04);
-  --ice-shadow-md: 0 8px 24px -3px rgba(22, 122, 160, 0.08), 0 2px 6px -1px rgba(23, 54, 74, 0.04);
-  --ice-shadow-lg: 0 18px 38px -4px rgba(22, 122, 160, 0.12), 0 4px 12px -2px rgba(23, 54, 74, 0.05);
+  /* Restrained, Refined SaaS Elevation Shadows */
+  --ice-shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(29, 78, 216, 0.04);
+  --ice-shadow-md: 0 6px 18px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(29, 78, 216, 0.05);
+  --ice-shadow-lg: 0 16px 36px -6px rgba(15, 23, 42, 0.09), 0 4px 12px -2px rgba(29, 78, 216, 0.06);
 
   /* Corner Radii */
-  --radius-glass: 20px;
+  --radius-glass: 16px;
 }
 
 @theme inline {
@@ -47,70 +50,72 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg-main: #0B1E2B;
-    --bg-highlight: #122B3D;
-    --pale-blue-accent: #173A50;
-    --primary-accent: #38BDF8;
-    --primary-accent-hover: #0EA5E9;
-    --primary-accent-active: #0284C7;
-    --decorative-highlight: #75D2EE;
-    --text-main: #F0F9FF;
-    --text-secondary: #93B2C6;
+    --bg-main: #091224;
+    --bg-highlight: #0F1D36;
+    --pale-blue-accent: #132A4F;
+    --ice-blue-surface: #0E1B33;
+    --primary-accent: #3B82F6;
+    --primary-accent-hover: #2563EB;
+    --primary-accent-active: #1D4ED8;
+    --secondary-accent: #38BDF8;
+    --decorative-highlight: #7DD3FC;
+    --text-main: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
 
-    --background: #0B1E2B;
-    --foreground: #F0F9FF;
+    --background: #091224;
+    --foreground: #F8FAFC;
 
-    --glass-fill: rgba(14, 35, 51, 0.74);
-    --glass-fill-subtle: rgba(23, 58, 80, 0.55);
-    --glass-fill-opaque: rgba(14, 35, 51, 0.95);
-    --glass-fill-hover: rgba(18, 44, 64, 0.88);
+    --glass-fill: rgba(15, 29, 54, 0.82);
+    --glass-fill-subtle: rgba(19, 42, 79, 0.55);
+    --glass-fill-opaque: rgba(15, 23, 42, 0.96);
+    --glass-fill-hover: rgba(19, 36, 68, 0.92);
 
-    --ice-border: rgba(117, 210, 238, 0.25);
-    --ice-border-strong: rgba(56, 189, 248, 0.45);
-    --ice-border-subtle: rgba(56, 189, 248, 0.15);
-    --ice-inner-highlight: inset 0 1px 1px 0 rgba(255, 255, 255, 0.15);
+    --ice-border: rgba(96, 165, 250, 0.22);
+    --ice-border-strong: rgba(59, 130, 246, 0.42);
+    --ice-border-subtle: rgba(148, 163, 184, 0.14);
+    --ice-inner-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
 
-    --ice-shadow-sm: 0 2px 8px -1px rgba(0, 0, 0, 0.35);
-    --ice-shadow-md: 0 8px 24px -3px rgba(0, 0, 0, 0.45);
-    --ice-shadow-lg: 0 18px 38px -4px rgba(0, 0, 0, 0.55);
+    --ice-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+    --ice-shadow-md: 0 8px 22px -4px rgba(0, 0, 0, 0.45);
+    --ice-shadow-lg: 0 18px 38px -6px rgba(0, 0, 0, 0.55);
   }
 }
 
 /* ==================================================================== */
-/* ATMOSPHERIC BACKGROUND GRADIENTS & LAYERING                          */
+/* ATMOSPHERIC ROYAL & ICE BLUE SURFACE                                 */
 /* ==================================================================== */
 body {
   background-color: var(--bg-main);
-  background-image: 
-    radial-gradient(at 8% 8%, rgba(215, 241, 250, 0.75) 0px, transparent 45%),
-    radial-gradient(at 92% 12%, rgba(248, 253, 255, 0.85) 0px, transparent 50%),
-    radial-gradient(at 50% 92%, rgba(215, 241, 250, 0.6) 0px, transparent 55%),
-    radial-gradient(at 75% 65%, rgba(117, 210, 238, 0.25) 0px, transparent 40%);
+  background-image:
+    radial-gradient(at 0% 0%, rgba(219, 234, 254, 0.72) 0px, transparent 48%),
+    radial-gradient(at 100% 6%, rgba(224, 242, 254, 0.68) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(239, 246, 255, 0.65) 0px, transparent 55%);
   background-attachment: fixed;
   color: var(--text-main);
   font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   min-height: 100vh;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 /* ==================================================================== */
-/* LIQUID GLASS SURFACE UTILITIES                                       */
+/* CLEAN GLASS & CARD SURFACES                                          */
 /* ==================================================================== */
 .glass-panel {
   background: var(--glass-fill);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--ice-border);
   box-shadow: var(--ice-inner-highlight), var(--ice-shadow-sm);
   border-radius: var(--radius-glass);
 }
 
-/* Dense Content Surface: Tables, Forms, Dialogs */
 .glass-panel-opaque {
   background: var(--glass-fill-opaque);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--ice-border);
   box-shadow: var(--ice-inner-highlight), var(--ice-shadow-md);
   border-radius: var(--radius-glass);
@@ -129,7 +134,7 @@ body {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-right: 1px solid var(--ice-border);
-  box-shadow: 2px 0 16px -2px rgba(22, 122, 160, 0.04);
+  box-shadow: 2px 0 16px -2px rgba(29, 78, 216, 0.04);
 }
 
 .glass-header {
@@ -137,88 +142,104 @@ body {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--ice-border);
-  box-shadow: 0 2px 16px -2px rgba(22, 122, 160, 0.04);
+  box-shadow: 0 2px 14px -2px rgba(29, 78, 216, 0.04);
 }
 
-.glass-input {
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid var(--ice-border);
+.glass-input,
+.erp-input {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.38);
   color: var(--text-main);
-  backdrop-filter: blur(8px);
   transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
-.glass-input:focus {
+.glass-input:focus,
+.erp-input:focus {
   background: #ffffff;
   border-color: var(--primary-accent);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(117, 210, 238, 0.35);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
 }
 
-/* ==================================================================== */
-/* 3D MOTION & DEPTH SYSTEM                                             */
-/* ==================================================================== */
+.erp-btn-primary {
+  background: linear-gradient(180deg, #2563EB 0%, #1D4ED8 100%);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: background 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+}
 
-/* Interactive Preview Tiles (Tilt 2–3 deg, Lift 2–4px on Desktop Hover) */
+.erp-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #1D4ED8 0%, #1E40AF 100%);
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
+}
+
+.erp-btn-secondary {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0F172A;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  font-weight: 600;
+  border-radius: 10px;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.erp-btn-secondary:hover:not(:disabled) {
+  background: #F8FAFC;
+  border-color: rgba(29, 78, 216, 0.38);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .preview-tile-3d {
-    perspective: 1000px;
-    transform-style: preserve-3d;
-    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), 
-                box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
-                border-color 220ms ease;
-    will-change: transform;
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 180ms ease;
   }
 
   .preview-tile-3d:hover {
-    transform: translateY(-3px) rotateX(2deg) rotateY(-2deg) translateZ(4px);
-    box-shadow: var(--ice-inner-highlight), var(--ice-shadow-lg);
-    border-color: var(--decorative-highlight);
+    transform: translateY(-2px);
+    box-shadow: var(--ice-inner-highlight), var(--ice-shadow-md);
+    border-color: var(--ice-border-strong);
   }
 
   .glass-button-press {
-    transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+    transition: transform 120ms ease, background-color 140ms ease, box-shadow 140ms ease;
   }
   .glass-button-press:active {
-    transform: scale(0.98) translateY(1px);
+    transform: scale(0.985);
   }
 }
 
-/* Stable Panels: Explicitly keep forms, tables, charts, editors stable */
 .glass-panel-stable {
   transform: none !important;
   transition: none !important;
 }
 
-/* Control Transitions */
 .control-transition {
   transition: all 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Panels & Dialog Entrance Transition (180–240ms) */
 .panel-entrance {
-  animation: panelEntrance 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: panelEntrance 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes panelEntrance {
   from {
     opacity: 0;
-    transform: scale(0.98) translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translateY(0);
   }
 }
 
-/* Accessible Keyboard Focus Rings */
 :focus-visible {
   outline: 2px solid var(--primary-accent) !important;
   outline-offset: 2px !important;
 }
 
-/* Reduced Motion Support */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

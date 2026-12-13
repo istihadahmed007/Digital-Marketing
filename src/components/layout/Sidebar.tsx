@@ -2,151 +2,154 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/brand/Logo';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
-import { Workspace } from '@/lib/types/crm';
-import { createClient } from '@/lib/supabase/client';
+import { Workspace, WorkspaceRole } from '@/lib/types/crm';
 import { AiAssistantModal } from '@/components/ai/AiAssistantModal';
 import {
-  Home,
-  Megaphone,
-  Video,
-  Share2,
-  Search,
+  LayoutDashboard,
   Users,
-  Zap,
-  BarChart2,
-  Plug,
+  UserCheck,
+  FileSpreadsheet,
+  Plane,
+  Stamp,
+  Receipt,
+  BookOpenCheck,
+  Wallet,
+  Building2,
+  Megaphone,
+  Workflow,
+  BarChart3,
   Settings,
   Menu,
   X,
   Sparkles,
-  LogOut,
-  Calendar,
-  FileText,
+  ExternalLink,
 } from 'lucide-react';
 
 interface SidebarProps {
   workspaces: Workspace[];
   currentWorkspaceId?: string;
   userEmail?: string;
+  userRole?: WorkspaceRole;
 }
 
 export function Sidebar({
   workspaces,
   currentWorkspaceId,
-  userEmail,
 }: SidebarProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const [showAiModal, setShowAiModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleSignOut = async () => {
-    const supabase = createClient();
-    if (supabase) {
-      await supabase.auth.signOut();
-    }
-    router.push('/login');
-    router.refresh();
-  };
-
-  // GrowthPilot AI Navigation Architecture (13 canonical destinations)
-  const mainNavItems = [
+  // Canonical 14-item Azraq Trips Business Automation ERP Navigation
+  const navItems = [
     {
       label: 'Overview',
       href: '/dashboard',
-      icon: Home,
+      icon: LayoutDashboard,
       active: pathname === '/dashboard',
     },
     {
-      label: 'AI Content Studio',
-      href: '/ai-studio',
-      icon: Sparkles,
-      active: pathname.startsWith('/ai-studio') || pathname.startsWith('/ai-tools'),
-    },
-    {
-      label: 'Campaigns',
-      href: '/campaigns',
-      icon: Megaphone,
-      active: pathname.startsWith('/campaigns'),
-    },
-    {
-      label: 'Content Calendar',
-      href: '/calendar',
-      icon: Calendar,
-      active: pathname.startsWith('/calendar'),
-    },
-    {
-      label: 'Social Accounts',
-      href: '/social-accounts',
-      icon: Share2,
-      active: pathname.startsWith('/social-accounts') || pathname.startsWith('/social-marketing'),
-    },
-    {
-      label: 'SEO & Intelligence',
-      href: '/seo',
-      icon: Search,
-      active: pathname.startsWith('/seo'),
-    },
-    {
-      label: 'CRM & Leads',
-      href: '/contacts',
+      label: 'Customers',
+      href: '/customers',
       icon: Users,
+      active: pathname.startsWith('/customers') || pathname.startsWith('/contacts'),
+    },
+    {
+      label: 'Leads & CRM',
+      href: '/leads',
+      icon: UserCheck,
       active:
-        pathname.startsWith('/contacts') ||
+        pathname.startsWith('/leads') ||
         pathname.startsWith('/deals') ||
         pathname.startsWith('/companies') ||
-        pathname.startsWith('/forms') ||
-        pathname.startsWith('/tasks'),
+        pathname.startsWith('/tasks') ||
+        pathname.startsWith('/forms'),
     },
     {
-      label: 'Video Studio',
-      href: '/shorts',
-      icon: Video,
-      active: pathname.startsWith('/shorts'),
+      label: 'Sales & Quotations',
+      href: '/quotations',
+      icon: FileSpreadsheet,
+      active: pathname.startsWith('/quotations'),
     },
     {
-      label: 'Automations',
+      label: 'Travel Bookings',
+      href: '/bookings',
+      icon: Plane,
+      active: pathname.startsWith('/bookings'),
+    },
+    {
+      label: 'Visa Management',
+      href: '/visas',
+      icon: Stamp,
+      active: pathname.startsWith('/visas'),
+    },
+    {
+      label: 'Invoices & Payments',
+      href: '/invoices',
+      icon: Receipt,
+      active: pathname.startsWith('/invoices'),
+    },
+    {
+      label: 'Accounting',
+      href: '/accounting',
+      icon: BookOpenCheck,
+      active: pathname.startsWith('/accounting'),
+    },
+    {
+      label: 'Expenses',
+      href: '/expenses',
+      icon: Wallet,
+      active: pathname.startsWith('/expenses'),
+    },
+    {
+      label: 'Suppliers',
+      href: '/suppliers',
+      icon: Building2,
+      active: pathname.startsWith('/suppliers'),
+    },
+    {
+      label: 'Marketing',
+      href: '/marketing',
+      icon: Megaphone,
+      active:
+        pathname.startsWith('/marketing') ||
+        pathname.startsWith('/campaigns') ||
+        pathname.startsWith('/calendar') ||
+        pathname.startsWith('/seo') ||
+        pathname.startsWith('/ai-studio') ||
+        pathname.startsWith('/ai-tools') ||
+        pathname.startsWith('/shorts') ||
+        pathname.startsWith('/social-accounts') ||
+        pathname.startsWith('/social-marketing'),
+    },
+    {
+      label: 'Automation',
       href: '/automations',
-      icon: Zap,
+      icon: Workflow,
       active: pathname.startsWith('/automations'),
-    },
-    {
-      label: 'Analytics',
-      href: '/analytics',
-      icon: BarChart2,
-      active: pathname === '/analytics',
-    },
-  ];
-
-  const bottomNavItems = [
-    {
-      label: 'Integrations',
-      href: '/integrations',
-      icon: Plug,
-      active: pathname.startsWith('/integrations'),
     },
     {
       label: 'Reports',
       href: '/reports',
-      icon: FileText,
-      active: pathname.startsWith('/reports'),
+      icon: BarChart3,
+      active: pathname.startsWith('/reports') || pathname.startsWith('/analytics'),
     },
     {
       label: 'Settings',
       href: '/settings/workspace',
       icon: Settings,
-      active: pathname.startsWith('/settings'),
+      active: pathname.startsWith('/settings') || pathname.startsWith('/integrations'),
     },
   ];
 
   const renderNavContent = () => (
-    <div className="flex flex-col h-full justify-between p-4">
-      <div>
-        {/* Top Brand Logo ("Digi" with 3D faceted cube) */}
-        <div className="px-3 pt-2 pb-5 flex items-center justify-between">
+    <div className="flex flex-col h-full justify-between p-3.5">
+      <div className="flex flex-col min-h-0 flex-1">
+        {/* Brand Header */}
+        <div className="px-2.5 pt-1.5 pb-4 flex items-center justify-between shrink-0">
           <Link
             href="/dashboard"
             onClick={() => setMobileMenuOpen(false)}
@@ -154,26 +157,29 @@ export function Sidebar({
           >
             <Logo size="md" />
           </Link>
-          {/* Mobile close button */}
           <button
             onClick={() => setMobileMenuOpen(false)}
-            className="md:hidden p-1.5 rounded-lg text-[#526D7D] hover:text-[#17364A] cursor-pointer"
+            className="md:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-900 cursor-pointer"
+            aria-label="Close navigation menu"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Workspace Switcher Drawer */}
-        <div className="mb-4">
+        {/* Workspace Switcher */}
+        <div className="mb-3 shrink-0">
           <WorkspaceSwitcher
             workspaces={workspaces}
             currentWorkspaceId={currentWorkspaceId}
           />
         </div>
 
-        {/* Main Navigation Items */}
-        <nav className="space-y-1 overflow-y-auto max-h-[calc(100vh-290px)] pr-1">
-          {mainNavItems.map((item) => {
+        {/* Main 14-item ERP Navigation */}
+        <nav
+          aria-label="ERP Main Navigation"
+          className="space-y-0.5 overflow-y-auto flex-1 pr-1"
+        >
+          {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = item.active;
 
@@ -182,21 +188,19 @@ export function Sidebar({
                 key={item.label}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`group flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-semibold transition-all duration-160 cursor-pointer ${
+                className={`group flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-r from-[#75D2EE]/45 via-[#75D2EE]/30 to-[#167AA0]/20 text-[#17364A] font-bold border border-[#75D2EE]/80 shadow-[0_4px_16px_rgba(117,210,238,0.3),inset_0_1px_1px_rgba(255,255,255,0.85)]'
-                    : 'text-[#526D7D] dark:text-slate-300 hover:text-[#17364A] dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-800/40'
+                    ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-blue-50/70 dark:hover:bg-slate-800/50'
                 }`}
               >
-                <div
-                  className={`p-1.5 rounded-xl flex items-center justify-center transition-colors ${
+                <Icon
+                  className={`w-4 h-4 shrink-0 transition-colors ${
                     isActive
-                      ? 'bg-white/85 text-[#167AA0] shadow-2xs'
-                      : 'text-[#526D7D] group-hover:text-[#167AA0] dark:text-slate-400 dark:group-hover:text-white'
+                      ? 'text-white'
+                      : 'text-slate-400 group-hover:text-blue-600 dark:text-slate-400 dark:group-hover:text-sky-400'
                   }`}
-                >
-                  <Icon className="w-4 h-4" />
-                </div>
+                />
                 <span className="truncate">{item.label}</span>
               </Link>
             );
@@ -204,47 +208,27 @@ export function Sidebar({
         </nav>
       </div>
 
-      {/* Bottom Section: Integrations & Settings */}
-      <div className="pt-4 border-t border-[#75D2EE]/25 space-y-1">
-        {bottomNavItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = item.active;
+      {/* Bottom Quick Utilities: Customer Portal Link & AI Business Assistant */}
+      <div className="pt-3 mt-2 border-t border-blue-100 dark:border-slate-800 space-y-1.5 shrink-0">
+        <Link
+          href="/portal"
+          onClick={() => setMobileMenuOpen(false)}
+          className="flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-700 hover:bg-sky-50/80 dark:hover:bg-slate-800 transition"
+        >
+          <span>Customer Portal</span>
+          <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+        </Link>
 
-          return (
-            <Link
-              key={item.label}
-              href={item.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className={`group flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-semibold transition-all duration-160 cursor-pointer ${
-                isActive
-                  ? 'bg-gradient-to-r from-[#75D2EE]/45 via-[#75D2EE]/30 to-[#167AA0]/20 text-[#17364A] font-bold border border-[#75D2EE]/80 shadow-xs'
-                  : 'text-[#526D7D] dark:text-slate-300 hover:text-[#17364A] dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-800/40'
-              }`}
-            >
-              <div
-                className={`p-1.5 rounded-xl flex items-center justify-center transition-colors ${
-                  isActive
-                    ? 'bg-white/85 text-[#167AA0] shadow-2xs'
-                    : 'text-[#526D7D] group-hover:text-[#167AA0] dark:text-slate-400 dark:group-hover:text-white'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-              </div>
-              <span className="truncate">{item.label}</span>
-            </Link>
-          );
-        })}
-
-        {/* AI Assistant Contextual Button */}
         <button
+          id="sidebar-ai-assistant-btn"
           onClick={() => {
             setShowAiModal(true);
             setMobileMenuOpen(false);
           }}
-          className="mt-2 flex items-center justify-center gap-2 w-full py-2 px-3 text-xs font-bold rounded-2xl bg-[#167AA0] hover:bg-[#0E526E] text-white shadow-xs glass-button-press transition-all cursor-pointer"
+          className="flex items-center justify-center gap-2 w-full py-2.5 px-3 text-xs font-bold rounded-xl erp-btn-primary glass-button-press cursor-pointer"
         >
-          <Sparkles className="w-3.5 h-3.5 text-[#75D2EE]" />
-          <span>AI Growth Hub</span>
+          <Sparkles className="w-3.5 h-3.5 text-sky-200" />
+          <span>AI Business Assistant</span>
         </button>
       </div>
     </div>
@@ -253,21 +237,22 @@ export function Sidebar({
   return (
     <>
       {/* Mobile Top Header Bar (< md) */}
-      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white/70 backdrop-blur-xl border-b border-[#75D2EE]/35 w-full shrink-0">
+      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-b border-blue-100 dark:border-slate-800 w-full shrink-0">
         <Link href="/dashboard">
           <Logo size="sm" />
         </Link>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowAiModal(true)}
-            className="p-1.5 rounded-xl bg-[#D7F1FA] text-[#167AA0] cursor-pointer"
-            title="AI Assistant"
+            className="p-2 rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-sky-300 cursor-pointer"
+            title="AI Business Assistant"
+            aria-label="Open AI Business Assistant"
           >
             <Sparkles className="w-4 h-4" />
           </button>
           <button
             onClick={() => setMobileMenuOpen(true)}
-            className="p-1.5 rounded-xl bg-white/90 border border-[#75D2EE]/40 text-[#17364A] cursor-pointer"
+            className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white cursor-pointer"
             aria-label="Open Navigation Menu"
           >
             <Menu className="w-5 h-5" />
@@ -275,27 +260,27 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* Desktop Persistent Floating Sidebar (md and up) */}
-      <aside className="hidden md:flex md:w-60 flex-col h-full shrink-0 select-none p-3 pl-4">
-        <div className="w-full h-full rounded-[26px] bg-white/60 dark:bg-slate-900/60 backdrop-blur-2xl border border-white/80 dark:border-sky-800/80 shadow-[0_10px_35px_rgba(117,210,238,0.15)] overflow-hidden flex flex-col justify-between">
+      {/* Desktop Persistent Sidebar */}
+      <aside className="hidden md:flex md:w-64 flex-col h-full shrink-0 select-none p-3 pl-3.5">
+        <div className="w-full h-full rounded-2xl bg-white/88 dark:bg-slate-900/88 backdrop-blur-2xl border border-blue-100/90 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col justify-between">
           {renderNavContent()}
         </div>
       </aside>
 
-      {/* Mobile Slide-Over Drawer Modal */}
+      {/* Mobile Slide-Over Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-slate-950/45 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-72 max-w-[85vw] bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl h-full flex flex-col z-10 shadow-2xl p-2 animate-in slide-in-from-left duration-200">
+          <div className="relative w-72 max-w-[86vw] bg-white dark:bg-slate-900 h-full flex flex-col z-10 shadow-2xl p-1.5">
             {renderNavContent()}
           </div>
         </div>
       )}
 
-      {/* Contextual AI Assistant Modal */}
+      {/* Grounded AI Business Assistant Modal */}
       <AiAssistantModal
         isOpen={showAiModal}
         onClose={() => setShowAiModal(false)}

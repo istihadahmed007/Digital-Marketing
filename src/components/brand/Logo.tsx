@@ -4,9 +4,15 @@ interface LogoProps {
   className?: string;
   size?: 'sm' | 'md' | 'lg';
   showText?: boolean;
+  subtitle?: string;
 }
 
-export function Logo({ className = '', size = 'md', showText = true }: LogoProps) {
+export function Logo({
+  className = '',
+  size = 'md',
+  showText = true,
+  subtitle,
+}: LogoProps) {
   const iconSizes = {
     sm: 'w-7 h-7',
     md: 'w-9 h-9',
@@ -14,64 +20,44 @@ export function Logo({ className = '', size = 'md', showText = true }: LogoProps
   };
 
   const textSizes = {
-    sm: 'text-xl',
-    md: 'text-2xl',
-    lg: 'text-3xl',
+    sm: 'text-base',
+    md: 'text-lg',
+    lg: 'text-2xl',
   };
 
   return (
     <div className={`flex items-center gap-2.5 font-bold tracking-tight select-none ${className}`}>
-      {/* 3D Isometric Faceted Cube as seen in the reference */}
-      <div className={`${iconSizes[size]} relative flex items-center justify-center shrink-0`}>
-        <svg viewBox="0 0 36 36" className="w-full h-full drop-shadow-sm" fill="none">
-          <defs>
-            {/* Top illuminated face */}
-            <linearGradient id="cube-top-grad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#A8EBFC" />
-              <stop offset="100%" stopColor="#75D2EE" />
-            </linearGradient>
-            {/* Left face */}
-            <linearGradient id="cube-left-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#2596BE" />
-              <stop offset="100%" stopColor="#167AA0" />
-            </linearGradient>
-            {/* Right shaded face */}
-            <linearGradient id="cube-right-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#146A8C" />
-              <stop offset="100%" stopColor="#0E4A62" />
-            </linearGradient>
-          </defs>
-
-          {/* Top Face */}
-          <path d="M18 4L32 12L18 20L4 12L18 4Z" fill="url(#cube-top-grad)" />
-          {/* Inner Highlight on Top Face */}
-          <path d="M18 6L29 12L18 18L7 12L18 6Z" fill="#FFFFFF" fillOpacity="0.25" />
-
-          {/* Left Face */}
-          <path d="M4 12L18 20V33L4 25V12Z" fill="url(#cube-left-grad)" />
-
-          {/* Right Face */}
-          <path d="M18 20L32 12V25L18 33V20Z" fill="url(#cube-right-grad)" />
-
-          {/* Precision Edges */}
+      <div
+        className={`${iconSizes[size]} rounded-xl bg-gradient-to-br from-[#1D4ED8] via-[#2563EB] to-[#0284C7] flex items-center justify-center shrink-0 shadow-sm ring-1 ring-white/40`}
+      >
+        <svg viewBox="0 0 28 28" className="w-5 h-5" fill="none" aria-hidden="true">
           <path
-            d="M18 4L32 12M18 4L4 12M18 4V20M32 12V25M4 12V25M18 20L32 12M18 20L4 12M18 20V33M4 25L18 33L32 25"
-            stroke="#FFFFFF"
-            strokeWidth="0.8"
-            strokeOpacity="0.6"
+            d="M23.5 5.5L13.5 22.5L11.2 15.8L4.5 13.5L23.5 5.5Z"
+            fill="#FFFFFF"
+            fillOpacity="0.95"
+            stroke="#BAE6FD"
+            strokeWidth="1.2"
             strokeLinejoin="round"
+          />
+          <path
+            d="M23.5 5.5L11.2 15.8"
+            stroke="#1D4ED8"
+            strokeWidth="1.3"
+            strokeLinecap="round"
           />
         </svg>
       </div>
 
       {showText && (
-        <div className="flex items-center gap-1.5 leading-none">
-          <span className={`${textSizes[size]} font-extrabold tracking-tight text-[#17364A] dark:text-white`}>
-            GrowthPilot
-          </span>
-          <span className="text-[10px] uppercase font-black px-1.5 py-0.5 rounded-md bg-[#167AA0] text-white tracking-widest shadow-2xs">
-            AI
-          </span>
+        <div className="flex flex-col leading-tight">
+          <div className="flex items-center gap-1.5">
+            <span className={`${textSizes[size]} font-extrabold tracking-tight text-slate-900 dark:text-white`}>
+              Azraq Trips
+            </span>
+            <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-sky-300 border border-blue-200/80 dark:border-blue-800 tracking-wider">
+              {subtitle || 'ERP'}
+            </span>
+          </div>
         </div>
       )}
     </div>

@@ -1,9 +1,26 @@
-export type WorkspaceRole = 'owner' | 'admin' | 'member';
+export type WorkspaceRole =
+  | 'owner'
+  | 'admin'
+  | 'member'
+  | 'sales'
+  | 'travel_consultant'
+  | 'visa_officer'
+  | 'accountant'
+  | 'marketing'
+  | 'customer';
 
 export interface Workspace {
   id: string;
   name: string;
   slug: string;
+  default_currency?: string;
+  timezone?: string;
+  business_email?: string | null;
+  business_phone?: string | null;
+  business_address?: string | null;
+  tax_registration_no?: string | null;
+  portal_enabled?: boolean;
+  visa_workflow_stages?: Array<{ key: string; label: string; order: number }>;
   created_at: string;
   updated_at: string;
 }
@@ -13,6 +30,9 @@ export interface WorkspaceMember {
   workspace_id: string;
   user_id: string;
   role: WorkspaceRole;
+  display_name?: string | null;
+  email?: string | null;
+  is_active?: boolean;
   created_at: string;
 }
 
@@ -35,7 +55,7 @@ export interface Company {
 
 export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'unqualified' | 'customer';
 export type LifecycleStage = 'subscriber' | 'lead' | 'mql' | 'sql' | 'opportunity' | 'customer';
-export type ContactSource = 'direct' | 'website' | 'organic_search' | 'referral' | 'paid_ad' | 'form_submission' | 'csv_import' | 'cold_outreach' | 'social';
+export type ContactSource = 'direct' | 'website' | 'organic_search' | 'referral' | 'paid_ad' | 'form_submission' | 'csv_import' | 'cold_outreach' | 'social' | 'customer_portal';
 export type ConsentStatus = 'opted_in' | 'opted_out' | 'pending' | 'not_applicable';
 
 export interface LeadScoreReason {
@@ -68,6 +88,20 @@ export interface Contact {
   utm_term?: string | null;
   utm_content?: string | null;
   referrer?: string | null;
+  customer_code?: string | null;
+  passport_number?: string | null;
+  passport_expiry?: string | null;
+  nationality?: string | null;
+  date_of_birth?: string | null;
+  address?: string | null;
+  city?: string | null;
+  country?: string | null;
+  preferred_currency?: string;
+  customer_segment?: 'individual' | 'corporate' | 'vip' | 'family' | 'group' | 'agency';
+  portal_user_id?: string | null;
+  portal_enabled?: boolean;
+  next_followup_at?: string | null;
+  is_demo?: boolean;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -139,7 +173,22 @@ export interface Deal {
   stageHistory?: DealStageHistory[];
 }
 
-export type ActivityType = 'note' | 'call' | 'meeting' | 'email' | 'status_change' | 'deal_created' | 'stage_change';
+export type ActivityType =
+  | 'note'
+  | 'call'
+  | 'meeting'
+  | 'email'
+  | 'status_change'
+  | 'deal_created'
+  | 'stage_change'
+  | 'marketing_attribution'
+  | 'enquiry'
+  | 'quotation'
+  | 'booking'
+  | 'visa'
+  | 'invoice'
+  | 'payment'
+  | 'portal_message';
 
 export interface Activity {
   id: string;
@@ -282,7 +331,18 @@ export type AutomationTriggerType =
   | 'tag_added'
   | 'manual'
   | 'schedule'
-  | 'webhook_incoming';
+  | 'webhook_incoming'
+  | 'enquiry_received'
+  | 'quotation_created'
+  | 'quotation_unaccepted'
+  | 'booking_confirmed'
+  | 'visa_updated'
+  | 'payment_received'
+  | 'invoice_due_soon'
+  | 'invoice_overdue'
+  | 'travel_approaching'
+  | 'supplier_payment_due'
+  | 'lead_inactive';
 
 export interface AutomationStep {
   id: string;
@@ -298,7 +358,7 @@ export interface AutomationWorkflow {
   description: string | null;
   trigger_type: AutomationTriggerType;
   trigger_config: Record<string, any>;
-  steps: AutomationStep[];
+  steps?: AutomationStep[];
   is_active: boolean;
   status?: WorkflowStatus;
   version?: number;
@@ -306,6 +366,7 @@ export interface AutomationWorkflow {
   edges?: WorkflowEdge[];
   viewport?: WorkflowViewport;
   published_at?: string | null;
+  published_by?: string | null;
   last_executed_at?: string | null;
   webhook_token?: string | null;
   webhook_slug?: string | null;

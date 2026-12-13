@@ -16,7 +16,10 @@ import {
   testRunWorkflowGraph,
   getWorkflowExecutions,
   retryExecution,
-  deployRecommendedWorkflows,
+  pauseExecutionRun,
+  resumeExecutionRun,
+  cancelExecutionRun,
+  deployAzraqErpWorkflows,
 } from '@/lib/actions/automations';
 import { ExecutionDetailDrawer } from '@/components/automations/ExecutionDetailDrawer';
 import { EmptyState } from '@/components/crm/EmptyState';
@@ -30,12 +33,10 @@ import {
   History,
   RefreshCw,
   Loader2,
-  AlertCircle,
+  AlertTriangle,
   Clock,
   ArrowRight,
-  ShieldCheck,
   Pause,
-  ExternalLink,
   Layers,
   ChevronRight,
   Filter,
@@ -44,6 +45,7 @@ import {
   RotateCw,
   Zap,
   Sparkles,
+  Ban,
 } from 'lucide-react';
 
 export default function AutomationsPage() {
@@ -52,24 +54,23 @@ export default function AutomationsPage() {
   const [executions, setExecutions] = useState<WorkflowExecution[]>([]);
   const [workspaceId] = useState<string>(() => {
     if (typeof window !== 'undefined') {
-      return (
-        localStorage.getItem('nexusmark_active_workspace') || 'ws-default'
-      );
+      return localStorage.getItem('nexusmark_active_workspace') || 'ws-default';
     }
     return 'ws-default';
   });
 
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'workflows' | 'executions'>('workflows');
+  const [activeTab, setActiveTab] = useState<'workflows' | 'executions' | 'failures'>('workflows');
 
   // Filters for executions
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [workflowFilter, setWorkflowFilter] = useState<string>('all');
 
-  // Modals & testing
+  // Action feedback & modals
   const [creating, setCreating] = useState(false);
   const [runningId, setRunningId] = useState<string | null>(null);
-  const [runFeedback, setRunFeedback] = useState<string | null>(null);
+  const [actioningExecId, setActioningExecId] = useState<string | null>(null);
+  const [runFeedback, setRunFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [selectedExecutionId, setSelectedExecutionId] = useState<string | null>(null);
   const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
 
@@ -93,21 +94,26 @@ export default function AutomationsPage() {
     fetchData(workspaceId);
   }, [workspaceId]);
 
+  const showFeedback = (type: 'success' | 'error', text: string) => {
+    setRunFeedback({ type, text });
+    setTimeout(() => setRunFeedback(null), 6000);
+  };
+
   const handleCreateWorkflow = async () => {
     setCreating(true);
     try {
       const res = await createWorkflow(workspaceId, {
-        name: 'New Visual Workflow',
-        description: 'Automated event-driven execution pipeline',
-        trigger_type: 'contact_created',
+        name: 'New Azraq Automation Workflow',
+        description: 'Automated travel, visa, CRM, or finance workflow',
+        trigger_type: 'enquiry_received',
       });
       if (res.success && res.workflow) {
         router.push(`/automations/${res.workflow.id}`);
       } else {
-        alert(res.error || 'Failed to create workflow');
+        showFeedback('error', res.error || 'Failed to create workflow');
       }
     } catch (err: any) {
-      alert(err.message || 'Creation error');
+      showFeedback('error', err.message || 'Creation error');
     } finally {
       setCreating(false);
     }
@@ -123,8 +129,9 @@ export default function AutomationsPage() {
               item.id === wf.id ? { ...item, status: 'paused', is_active: false } : item
             )
           );
+          showFeedback('success', `Paused "${wf.name}".`);
         } else {
-          alert(res.error || 'Failed to pause workflow');
+          showFeedback('error', res.error || 'Failed to pause workflow');
         }
       } else {
         const res = await publishWorkflow(workspaceId, wf.id);
@@ -134,12 +141,16 @@ export default function AutomationsPage() {
               item.id === wf.id ? { ...item, status: 'active', is_active: true } : item
             )
           );
+          showFeedback('success', `Activated "${wf.name}".`);
         } else {
-          alert(res.error || 'Validation failed. Open canvas to review node configuration.');
+          showFeedback(
+            'error',
+            res.error || 'Validation failed. Open canvas to review node configuration.'
+          );
         }
       }
     } catch (err: any) {
-      alert(err.message || 'Toggle error');
+      showFeedback('error', err.message || 'Toggle error');
     }
   };
 
@@ -149,25 +160,81 @@ export default function AutomationsPage() {
     try {
       const res = await testRunWorkflowGraph(workspaceId, wf.id);
       if (res.success && res.result) {
-        setRunFeedback(
-          `[SAFE DRY-RUN] Workflow "${wf.name}" executed successfully through ${res.result.nodeExecutions.length} nodes in ${res.result.durationMs}ms. Real contacts and emails were preserved without modification.`
+        showFeedback(
+          'success',
+          `[SAFE DRY-RUN] Workflow "${wf.name}" completed ${res.result.nodeExecutions.length} steps in ${res.result.durationMs}ms with no production mutations.`
         );
         await fetchData(workspaceId);
       } else {
-        alert(res.result?.error || 'Dry-run test encountered an issue');
+        showFeedback('error', res.result?.error || 'Dry-run test encountered an issue');
       }
     } catch (err: any) {
-      alert(err.message || 'Execution error');
+      showFeedback('error', err.message || 'Execution error');
     } finally {
       setRunningId(null);
-      setTimeout(() => setRunFeedback(null), 6000);
     }
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this workflow and all its graph configuration?')) return;
-    await deleteWorkflow(workspaceId, id);
-    setWorkflows((prev) => prev.filter((w) => w.id !== id));
+    const res = await deleteWorkflow(workspaceId, id);
+    if (res.success) {
+      setWorkflows((prev) => prev.filter((w) => w.id !== id));
+      showFeedback('success', 'Workflow deleted.');
+    } else {
+      showFeedback('error', res.error || 'Permission denied or delete error');
+    }
+  };
+
+  const handleRetryExecution = async (execId: string) => {
+    setActioningExecId(execId);
+    try {
+      const res = await retryExecution(workspaceId, execId);
+      if (res.success) {
+        showFeedback('success', `Checkpoint retry completed (status: ${res.status || 'succeeded'}).`);
+      } else {
+        showFeedback('error', res.error || 'Retry failed');
+      }
+      await fetchData(workspaceId);
+    } finally {
+      setActioningExecId(null);
+    }
+  };
+
+  const handlePauseExecution = async (execId: string) => {
+    setActioningExecId(execId);
+    try {
+      const res = await pauseExecutionRun(workspaceId, execId);
+      if (res.success) showFeedback('success', 'Execution paused cleanly.');
+      else showFeedback('error', res.error || 'Pause failed');
+      await fetchData(workspaceId);
+    } finally {
+      setActioningExecId(null);
+    }
+  };
+
+  const handleResumeExecution = async (execId: string) => {
+    setActioningExecId(execId);
+    try {
+      const res = await resumeExecutionRun(workspaceId, execId);
+      if (res.success) showFeedback('success', `Execution resumed (status: ${res.status}).`);
+      else showFeedback('error', res.error || 'Resume failed');
+      await fetchData(workspaceId);
+    } finally {
+      setActioningExecId(null);
+    }
+  };
+
+  const handleCancelExecution = async (execId: string) => {
+    setActioningExecId(execId);
+    try {
+      const res = await cancelExecutionRun(workspaceId, execId);
+      if (res.success) showFeedback('success', 'Execution cancelled.');
+      else showFeedback('error', res.error || 'Cancel failed');
+      await fetchData(workspaceId);
+    } finally {
+      setActioningExecId(null);
+    }
   };
 
   const handleInspectExecution = (execId: string) => {
@@ -175,13 +242,16 @@ export default function AutomationsPage() {
     setIsDetailDrawerOpen(true);
   };
 
-  // Filtered executions
   const filteredExecutions = executions.filter((exec) => {
     if (statusFilter !== 'all' && exec.status !== statusFilter) return false;
     if (workflowFilter !== 'all' && exec.workflow_id !== workflowFilter) return false;
     return true;
   });
 
+  const attentionExecutions = executions.filter((e) =>
+    ['failed', 'waiting', 'paused'].includes(e.status)
+  );
+  const failedRunsCount = executions.filter((e) => e.status === 'failed').length;
   const activeWorkflowsCount = workflows.filter((w) => w.is_active || w.status === 'active').length;
   const totalRuns = executions.length;
   const succeededRuns = executions.filter((e) => e.status === 'succeeded').length;
@@ -193,23 +263,23 @@ export default function AutomationsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#D7F1FA] text-[#167AA0] dark:bg-[#167AA0]/30 dark:text-[#75D2EE] border border-[#75D2EE]/40 flex items-center gap-1">
+            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
               <Zap className="w-3 h-3" />
-              NexusFlow Engine
+              Azraq Workflow Engine
             </span>
             <h1 className="text-2xl font-bold tracking-tight text-[#17364A] dark:text-white">
-              Automation Workflows
+              Workflow Automation &amp; Recovery
             </h1>
           </div>
           <p className="text-sm text-[#526D7D] dark:text-slate-400 mt-1">
-            Build event-driven node workflows with real visual routing, conditional branching, and durable execution.
+            Durable event, delay/resume, and Asia/Dhaka scheduled pipelines with checkpoint retries and idempotent delivery.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => fetchData(workspaceId)}
-            className="p-2 text-[#526D7D] hover:text-[#17364A] dark:hover:text-slate-200 rounded-xl hover:bg-[#D7F1FA]/30 transition glass-button-press cursor-pointer"
+            className="p-2 text-[#526D7D] hover:text-[#17364A] rounded-xl hover:bg-sky-50 border border-slate-200 transition cursor-pointer"
             title="Refresh"
           >
             <RefreshCw className="w-4 h-4" />
@@ -218,82 +288,101 @@ export default function AutomationsPage() {
           <button
             onClick={async () => {
               setLoading(true);
-              const res = await deployRecommendedWorkflows(workspaceId);
+              const res = await deployAzraqErpWorkflows(workspaceId);
               await fetchData(workspaceId);
               if (res.success) {
-                setRunFeedback(`Deployed ${res.seededCount} core GrowthPilot workflows (A–F).`);
-                setTimeout(() => setRunFeedback(null), 5000);
+                showFeedback(
+                  'success',
+                  `Seeded ${res.seededCount} Azraq Trips ERP workflows (inactive drafts ready for review & publishing).`
+                );
+              } else {
+                showFeedback('error', res.error || 'Unable to deploy ERP workflows');
               }
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-white/80 dark:bg-slate-800 hover:bg-[#D7F1FA]/40 border border-[#75D2EE]/40 text-[#17364A] dark:text-slate-200 text-xs font-semibold rounded-xl shadow-xs transition glass-button-press cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-sky-50 border border-blue-200 text-blue-700 text-xs font-semibold rounded-xl shadow-xs transition cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#167AA0]" />
-            <span>Deploy Workflows (A–F)</span>
+            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+            <span>Deploy 12 Azraq ERP Workflows</span>
           </button>
 
           <button
             onClick={handleCreateWorkflow}
             disabled={creating}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-[#167AA0] hover:bg-[#0E526E] disabled:opacity-50 text-white text-sm font-semibold rounded-xl shadow-sm shadow-[#167AA0]/25 transition glass-button-press cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer"
           >
-            {creating ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Plus className="w-4 h-4" />
-            )}
+            {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             Build Visual Workflow
           </button>
         </div>
       </div>
 
       {runFeedback && (
-        <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-300 animate-in fade-in">
-          <CheckCircle2 className="w-5 h-5 shrink-0" />
-          <span>{runFeedback}</span>
+        <div
+          className={`p-4 rounded-2xl border flex items-center gap-2 text-sm animate-in fade-in ${
+            runFeedback.type === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+              : 'bg-rose-50 border-rose-200 text-rose-700'
+          }`}
+        >
+          {runFeedback.type === 'success' ? (
+            <CheckCircle2 className="w-5 h-5 shrink-0" />
+          ) : (
+            <AlertTriangle className="w-5 h-5 shrink-0" />
+          )}
+          <span>{runFeedback.text}</span>
         </div>
       )}
 
       {/* Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="p-5 glass-panel preview-tile-3d rounded-2xl shadow-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div className="p-5 glass-panel rounded-2xl shadow-xs">
           <span className="text-xs font-bold uppercase tracking-wider text-[#526D7D]">
             Active Workflows
           </span>
-          <p className="text-2xl font-black text-[#167AA0] dark:text-[#75D2EE] mt-2">
-            {activeWorkflowsCount} <span className="text-sm font-normal text-[#526D7D]">/ {workflows.length}</span>
+          <p className="text-2xl font-black text-blue-700 mt-2">
+            {activeWorkflowsCount}{' '}
+            <span className="text-sm font-normal text-[#526D7D]">/ {workflows.length}</span>
           </p>
-          <span className="text-xs text-[#526D7D]">Live event listeners running</span>
+          <span className="text-xs text-[#526D7D]">Live triggers enabled</span>
         </div>
 
-        <div className="p-5 glass-panel preview-tile-3d rounded-2xl shadow-xs">
+        <div className="p-5 glass-panel rounded-2xl shadow-xs">
           <span className="text-xs font-bold uppercase tracking-wider text-[#526D7D]">
             Total Executions
           </span>
-          <p className="text-2xl font-black text-[#17364A] dark:text-white mt-2">
-            {totalRuns}
-          </p>
-          <span className="text-xs text-[#526D7D]">Durable execution runs logged</span>
+          <p className="text-2xl font-black text-[#17364A] dark:text-white mt-2">{totalRuns}</p>
+          <span className="text-xs text-[#526D7D]">Idempotent durable runs</span>
         </div>
 
-        <div className="p-5 glass-panel preview-tile-3d rounded-2xl shadow-xs">
+        <div className="p-5 glass-panel rounded-2xl shadow-xs">
           <span className="text-xs font-bold uppercase tracking-wider text-[#526D7D]">
-            Reliability Rate
+            Success Rate
           </span>
-          <p className="text-2xl font-black text-[#167AA0] dark:text-[#75D2EE] mt-2">
-            {successRate}%
+          <p className="text-2xl font-black text-emerald-600 mt-2">{successRate}%</p>
+          <span className="text-xs text-[#526D7D]">{succeededRuns} succeeded</span>
+        </div>
+
+        <div className="p-5 glass-panel rounded-2xl shadow-xs">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#526D7D]">
+            Failures &amp; Queued
+          </span>
+          <p className={`text-2xl font-black mt-2 ${failedRunsCount > 0 ? 'text-rose-600' : 'text-slate-700'}`}>
+            {failedRunsCount}
           </p>
-          <span className="text-xs text-[#526D7D]">{succeededRuns} successful runs</span>
+          <span className="text-xs text-[#526D7D]">
+            {attentionExecutions.length} waiting / paused / failed
+          </span>
         </div>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#75D2EE]/20 pb-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2">
         <button
           onClick={() => setActiveTab('workflows')}
           className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition cursor-pointer ${
             activeTab === 'workflows'
-              ? 'bg-[#167AA0] text-white shadow-sm shadow-[#167AA0]/25'
-              : 'text-[#526D7D] hover:text-[#17364A] hover:bg-[#D7F1FA]/30'
+              ? 'bg-blue-700 text-white shadow-sm'
+              : 'text-[#526D7D] hover:text-[#17364A] hover:bg-sky-50'
           }`}
         >
           <GitFork className="w-3.5 h-3.5" />
@@ -303,12 +392,23 @@ export default function AutomationsPage() {
           onClick={() => setActiveTab('executions')}
           className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition cursor-pointer ${
             activeTab === 'executions'
-              ? 'bg-[#167AA0] text-white shadow-sm shadow-[#167AA0]/25'
-              : 'text-[#526D7D] hover:text-[#17364A] hover:bg-[#D7F1FA]/30'
+              ? 'bg-blue-700 text-white shadow-sm'
+              : 'text-[#526D7D] hover:text-[#17364A] hover:bg-sky-50'
           }`}
         >
           <History className="w-3.5 h-3.5" />
           Execution History ({executions.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('failures')}
+          className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition cursor-pointer ${
+            activeTab === 'failures'
+              ? 'bg-rose-600 text-white shadow-sm'
+              : 'text-[#526D7D] hover:text-rose-700 hover:bg-rose-50'
+          }`}
+        >
+          <AlertTriangle className="w-3.5 h-3.5" />
+          Failure &amp; Retry Center ({attentionExecutions.length})
         </button>
       </div>
 
@@ -317,14 +417,14 @@ export default function AutomationsPage() {
         <>
           {loading ? (
             <div className="flex flex-col items-center justify-center p-12 glass-panel rounded-2xl">
-              <Loader2 className="w-8 h-8 text-[#167AA0] animate-spin mb-3" />
+              <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-3" />
               <p className="text-sm text-[#526D7D]">Loading workflows...</p>
             </div>
           ) : workflows.length === 0 ? (
             <EmptyState
               icon={GitFork}
               title="No automation workflows configured"
-              description="Build your first node-based workflow pipeline to trigger tasks, send emails, and dispatch webhooks automatically."
+              description="Deploy our 12 Azraq Trips business workflows or build a custom visual pipeline."
               actionLabel="Build Visual Workflow"
               onAction={handleCreateWorkflow}
             />
@@ -338,27 +438,26 @@ export default function AutomationsPage() {
                 return (
                   <div
                     key={wf.id}
-                    className="glass-panel preview-tile-3d rounded-2xl p-5 shadow-xs flex flex-col justify-between"
+                    className="glass-panel rounded-2xl p-5 shadow-xs flex flex-col justify-between"
                   >
                     <div>
-                      {/* Top status bar */}
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleToggleActive(wf)}
                             className={`px-2.5 py-0.5 text-xs font-semibold rounded-full border transition flex items-center gap-1.5 cursor-pointer ${
                               isLive
-                                ? 'bg-[#D7F1FA] text-[#167AA0] border-[#75D2EE]/40 dark:bg-[#167AA0]/30 dark:text-[#75D2EE]'
+                                ? 'bg-blue-50 text-blue-700 border-blue-200'
                                 : wf.status === 'draft'
-                                ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800'
-                                : 'bg-white/60 text-[#526D7D] border-[#75D2EE]/30 dark:bg-slate-800 dark:text-slate-400'
+                                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                : 'bg-slate-100 text-slate-600 border-slate-200'
                             }`}
                             title={isLive ? 'Click to Pause' : 'Click to Publish'}
                           >
                             <span
                               className={`w-1.5 h-1.5 rounded-full ${
                                 isLive
-                                  ? 'bg-[#167AA0]'
+                                  ? 'bg-blue-600'
                                   : wf.status === 'draft'
                                   ? 'bg-amber-500'
                                   : 'bg-slate-400'
@@ -367,7 +466,7 @@ export default function AutomationsPage() {
                             {isLive ? 'Active' : wf.status === 'draft' ? 'Draft' : 'Paused'}
                           </button>
 
-                          <span className="text-[11px] font-mono text-[#526D7D] bg-white/70 dark:bg-slate-800/80 px-2 py-0.5 rounded-md border border-[#75D2EE]/20">
+                          <span className="text-[11px] font-mono text-[#526D7D] bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200">
                             v{wf.version || 1}
                           </span>
                         </div>
@@ -375,14 +474,14 @@ export default function AutomationsPage() {
                         <div className="flex items-center gap-1">
                           <Link
                             href={`/automations/${wf.id}`}
-                            className="p-1.5 text-[#526D7D] hover:text-[#167AA0] dark:hover:text-[#75D2EE] hover:bg-[#D7F1FA]/30 rounded-lg transition"
+                            className="p-1.5 text-[#526D7D] hover:text-blue-700 hover:bg-sky-50 rounded-lg transition"
                             title="Open Visual Canvas"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </Link>
                           <button
                             onClick={() => handleDelete(wf.id)}
-                            className="p-1.5 text-[#526D7D] hover:text-red-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition cursor-pointer"
+                            className="p-1.5 text-[#526D7D] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
                             title="Delete"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -390,30 +489,26 @@ export default function AutomationsPage() {
                         </div>
                       </div>
 
-                      {/* Title & Description */}
                       <Link href={`/automations/${wf.id}`} className="group block">
-                        <h3 className="text-base font-bold text-[#17364A] dark:text-white group-hover:text-[#167AA0] dark:group-hover:text-[#75D2EE] transition flex items-center gap-1.5">
+                        <h3 className="text-base font-bold text-[#17364A] dark:text-white group-hover:text-blue-700 transition flex items-center gap-1.5">
                           {wf.name}
-                          <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition text-[#167AA0] dark:text-[#75D2EE]" />
+                          <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition text-blue-700" />
                         </h3>
                       </Link>
                       {wf.description && (
-                        <p className="text-xs text-[#526D7D] mt-1 line-clamp-2">
-                          {wf.description}
-                        </p>
+                        <p className="text-xs text-[#526D7D] mt-1 line-clamp-2">{wf.description}</p>
                       )}
 
-                      {/* Graph Metrics */}
-                      <div className="mt-4 p-3 bg-white/70 dark:bg-slate-800/40 border border-[#75D2EE]/20 rounded-xl space-y-2 text-xs">
+                      <div className="mt-4 p-3 bg-slate-50/80 border border-slate-200/80 rounded-xl space-y-2 text-xs">
                         <div className="flex items-center justify-between">
                           <span className="text-[#526D7D]">Trigger Type:</span>
-                          <span className="font-semibold text-[#167AA0] dark:text-[#75D2EE] font-mono">
+                          <span className="font-semibold text-blue-700 font-mono">
                             {wf.trigger_type || 'manual'}
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="text-[#526D7D]">Canvas Graph:</span>
-                          <span className="font-semibold text-[#17364A] dark:text-slate-300 flex items-center gap-1">
+                          <span className="font-semibold text-[#17364A] flex items-center gap-1">
                             <Layers className="w-3 h-3 text-[#526D7D]" />
                             {nodeCount} {nodeCount === 1 ? 'node' : 'nodes'} • {edgeCount} connections
                           </span>
@@ -421,8 +516,7 @@ export default function AutomationsPage() {
                       </div>
                     </div>
 
-                    {/* Footer Actions */}
-                    <div className="mt-4 pt-3 border-t border-[#75D2EE]/20 flex items-center justify-between">
+                    <div className="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between">
                       <span className="text-xs text-[#526D7D]">
                         {wf.execution_count || 0} runs executed
                       </span>
@@ -432,8 +526,7 @@ export default function AutomationsPage() {
                           type="button"
                           onClick={() => handleTestRun(wf)}
                           disabled={runningId === wf.id}
-                          className="px-3 py-1.5 bg-[#D7F1FA] hover:bg-[#D7F1FA]/70 text-[#167AA0] dark:bg-[#167AA0]/30 dark:text-[#75D2EE] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition glass-button-press cursor-pointer"
-                          title="Safe dry-run execution"
+                          className="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-blue-700 border border-sky-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
                         >
                           {runningId === wf.id ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -445,7 +538,7 @@ export default function AutomationsPage() {
 
                         <Link
                           href={`/automations/${wf.id}`}
-                          className="px-3 py-1.5 bg-[#167AA0] hover:bg-[#0E526E] text-white rounded-xl text-xs font-semibold flex items-center gap-1 transition glass-button-press"
+                          className="px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1 transition"
                         >
                           Open Canvas
                           <ChevronRight className="w-3 h-3" />
@@ -463,19 +556,18 @@ export default function AutomationsPage() {
       {/* Tab 2: Execution History */}
       {activeTab === 'executions' && (
         <div className="space-y-4">
-          {/* Filters Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 p-3 glass-panel rounded-2xl text-xs">
             <div className="flex flex-wrap items-center gap-2">
               <Filter className="w-3.5 h-3.5 text-[#526D7D] ml-1" />
-              <span className="font-semibold text-[#17364A] dark:text-slate-300">Status:</span>
-              {['all', 'succeeded', 'failed', 'running', 'waiting'].map((st) => (
+              <span className="font-semibold text-[#17364A]">Status:</span>
+              {['all', 'succeeded', 'failed', 'waiting', 'paused', 'running', 'cancelled'].map((st) => (
                 <button
                   key={st}
                   onClick={() => setStatusFilter(st)}
                   className={`px-2.5 py-1 rounded-lg font-medium transition capitalize cursor-pointer ${
                     statusFilter === st
-                      ? 'bg-[#167AA0] text-white shadow-xs'
-                      : 'text-[#526D7D] hover:bg-[#D7F1FA]/30'
+                      ? 'bg-blue-700 text-white shadow-xs'
+                      : 'text-[#526D7D] hover:bg-sky-50'
                   }`}
                 >
                   {st}
@@ -484,11 +576,11 @@ export default function AutomationsPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-[#17364A] dark:text-slate-300">Workflow:</span>
+              <span className="font-semibold text-[#17364A]">Workflow:</span>
               <select
                 value={workflowFilter}
                 onChange={(e) => setWorkflowFilter(e.target.value)}
-                className="px-2.5 py-1 bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/30 focus:border-[#167AA0] rounded-lg text-[#17364A] dark:text-slate-300 focus:outline-hidden"
+                className="px-2.5 py-1 bg-white border border-slate-200 focus:border-blue-600 rounded-lg text-[#17364A]"
               >
                 <option value="all">All Workflows</option>
                 {workflows.map((w) => (
@@ -500,7 +592,6 @@ export default function AutomationsPage() {
             </div>
           </div>
 
-          {/* Table */}
           <div className="glass-panel-opaque rounded-2xl overflow-hidden shadow-xs">
             {filteredExecutions.length === 0 ? (
               <div className="p-12 text-center text-[#526D7D] text-sm">
@@ -509,56 +600,60 @@ export default function AutomationsPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#D7F1FA]/40 dark:bg-[#17364A]/40 border-b border-[#75D2EE]/30 font-semibold text-[#17364A] dark:text-slate-300">
+                  <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-[#17364A]">
                     <tr>
                       <th className="p-3.5">Execution Run</th>
                       <th className="p-3.5">Workflow</th>
                       <th className="p-3.5">Trigger</th>
                       <th className="p-3.5">Status</th>
+                      <th className="p-3.5">Retries</th>
                       <th className="p-3.5">Duration</th>
-                      <th className="p-3.5">Timestamp</th>
+                      <th className="p-3.5">Started</th>
                       <th className="p-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#75D2EE]/15 text-[#17364A] dark:text-slate-300">
+                  <tbody className="divide-y divide-slate-100 text-[#17364A]">
                     {filteredExecutions.map((exec) => (
                       <tr
                         key={exec.id}
                         onClick={() => handleInspectExecution(exec.id)}
-                        className="hover:bg-[#D7F1FA]/20 dark:hover:bg-[#17364A]/30 cursor-pointer transition"
+                        className="hover:bg-sky-50/40 cursor-pointer transition"
                       >
-                        <td className="p-3.5 whitespace-nowrap font-mono text-[#167AA0] dark:text-[#75D2EE] font-semibold">
+                        <td className="p-3.5 whitespace-nowrap font-mono text-blue-700 font-semibold">
                           #{exec.id.slice(0, 8)}
                         </td>
-                        <td className="p-3.5 font-semibold text-[#17364A] dark:text-white">
-                          <div className="flex items-center gap-1.5">
-                            <span>{exec.workflow?.name || 'Workflow'}</span>
-                            <span className="text-[10px] text-[#526D7D] font-mono">
-                              v{exec.workflow_version || 1}
-                            </span>
-                          </div>
+                        <td className="p-3.5 font-semibold">
+                          <span>{exec.workflow?.name || 'Workflow'}</span>
+                          <span className="ml-1.5 text-[10px] text-[#526D7D] font-mono">
+                            v{exec.workflow_version || 1}
+                          </span>
                         </td>
-                        <td className="p-3.5 font-mono text-[11px] text-[#526D7D] dark:text-slate-400">
+                        <td className="p-3.5 font-mono text-[11px] text-[#526D7D]">
                           {exec.trigger_type}
                         </td>
                         <td className="p-3.5">
                           <span
                             className={`px-2 py-0.5 rounded-full text-[11px] font-semibold flex items-center gap-1 w-fit ${
                               exec.status === 'succeeded'
-                                ? 'bg-[#D7F1FA] text-[#167AA0] border border-[#75D2EE]/40 dark:bg-[#167AA0]/30 dark:text-[#75D2EE]'
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                 : exec.status === 'failed'
-                                ? 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400'
-                                : exec.status === 'waiting'
-                                ? 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400'
-                                : 'bg-[#D7F1FA]/60 text-[#167AA0] border border-[#75D2EE]/30'
+                                ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                                : exec.status === 'waiting' || exec.status === 'paused'
+                                ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                : 'bg-blue-50 text-blue-700 border border-blue-200'
                             }`}
                           >
                             {exec.status === 'succeeded' && <CheckCircle className="w-3 h-3" />}
                             {exec.status === 'failed' && <XCircle className="w-3 h-3" />}
-                            {exec.status === 'waiting' && <Clock className="w-3 h-3" />}
+                            {(exec.status === 'waiting' || exec.status === 'paused') && (
+                              <Clock className="w-3 h-3" />
+                            )}
                             {exec.status === 'running' && <Loader2 className="w-3 h-3 animate-spin" />}
                             {exec.status}
                           </span>
+                        </td>
+                        <td className="p-3.5 font-mono text-[#526D7D]">
+                          {exec.retry_count || 0} / {exec.max_retries ?? 3}
                         </td>
                         <td className="p-3.5 font-mono text-[#526D7D]">
                           {exec.duration_ms ? `${exec.duration_ms}ms` : '—'}
@@ -572,10 +667,145 @@ export default function AutomationsPage() {
                               e.stopPropagation();
                               handleInspectExecution(exec.id);
                             }}
-                            className="px-2.5 py-1 bg-white/80 hover:bg-[#D7F1FA]/50 border border-[#75D2EE]/30 text-[#17364A] dark:text-slate-300 rounded-lg text-xs font-semibold transition glass-button-press cursor-pointer"
+                            className="px-2.5 py-1 bg-white hover:bg-sky-50 border border-slate-200 text-[#17364A] rounded-lg text-xs font-semibold transition cursor-pointer"
                           >
                             Inspect Trace
                           </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Tab 3: Failure & Retry Dashboard */}
+      {activeTab === 'failures' && (
+        <div className="space-y-4">
+          <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 text-xs text-[#17364A] flex items-center justify-between gap-4">
+            <div>
+              <p className="font-bold text-blue-900">Durable Checkpoint Recovery</p>
+              <p className="text-[#526D7D] mt-0.5">
+                Retries resume strictly from the failed checkpoint node. Previously completed emails, tasks, and receipts are skipped via action-level idempotency.
+              </p>
+            </div>
+          </div>
+
+          <div className="glass-panel-opaque rounded-2xl overflow-hidden shadow-xs">
+            {attentionExecutions.length === 0 ? (
+              <div className="p-12 text-center text-[#526D7D] text-sm">
+                No failed, waiting, or paused workflow executions right now.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-[#17364A]">
+                    <tr>
+                      <th className="p-3.5">Run</th>
+                      <th className="p-3.5">Workflow</th>
+                      <th className="p-3.5">State</th>
+                      <th className="p-3.5">Checkpoint / Error</th>
+                      <th className="p-3.5">Next Resume / Retry</th>
+                      <th className="p-3.5 text-right">Recovery Controls</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {attentionExecutions.map((exec) => (
+                      <tr key={exec.id} className="hover:bg-slate-50/60">
+                        <td
+                          onClick={() => handleInspectExecution(exec.id)}
+                          className="p-3.5 font-mono font-bold text-blue-700 cursor-pointer"
+                        >
+                          #{exec.id.slice(0, 8)}
+                        </td>
+                        <td className="p-3.5 font-semibold text-[#17364A]">
+                          {exec.workflow?.name || 'Workflow'}
+                          <div className="text-[11px] font-mono text-[#526D7D]">
+                            {exec.trigger_type} • attempt {(exec.retry_count || 0) + 1}/{exec.max_retries ?? 3}
+                          </div>
+                        </td>
+                        <td className="p-3.5">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-semibold capitalize ${
+                              exec.status === 'failed'
+                                ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                                : 'bg-amber-50 text-amber-700 border border-amber-200'
+                            }`}
+                          >
+                            {exec.status}
+                          </span>
+                        </td>
+                        <td className="p-3.5 max-w-xs">
+                          <div className="font-mono text-[11px] text-slate-600">
+                            Node: {exec.checkpoint_node_id || 'start'}
+                          </div>
+                          {exec.error_message && (
+                            <p className="text-[11px] text-rose-700 truncate" title={exec.error_message}>
+                              {exec.error_message}
+                            </p>
+                          )}
+                        </td>
+                        <td className="p-3.5 font-mono text-[11px] text-[#526D7D]">
+                          {exec.resume_at
+                            ? new Date(exec.resume_at).toLocaleString()
+                            : exec.next_retry_at
+                            ? new Date(exec.next_retry_at).toLocaleString()
+                            : 'Manual action'}
+                        </td>
+                        <td className="p-3.5 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            {exec.status === 'failed' && (
+                              <button
+                                disabled={actioningExecId === exec.id}
+                                onClick={() => handleRetryExecution(exec.id)}
+                                className="px-2.5 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                              >
+                                <RotateCw className="w-3 h-3" />
+                                Retry Checkpoint
+                              </button>
+                            )}
+                            {exec.status === 'waiting' && (
+                              <>
+                                <button
+                                  disabled={actioningExecId === exec.id}
+                                  onClick={() => handleResumeExecution(exec.id)}
+                                  className="px-2.5 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  <Play className="w-3 h-3" />
+                                  Resume Now
+                                </button>
+                                <button
+                                  disabled={actioningExecId === exec.id}
+                                  onClick={() => handlePauseExecution(exec.id)}
+                                  className="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  <Pause className="w-3 h-3" />
+                                  Pause
+                                </button>
+                              </>
+                            )}
+                            {exec.status === 'paused' && (
+                              <button
+                                disabled={actioningExecId === exec.id}
+                                onClick={() => handleResumeExecution(exec.id)}
+                                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Play className="w-3 h-3" />
+                                Resume
+                              </button>
+                            )}
+                            <button
+                              disabled={actioningExecId === exec.id}
+                              onClick={() => handleCancelExecution(exec.id)}
+                              className="px-2 py-1 bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 rounded-lg font-semibold inline-flex items-center gap-1 cursor-pointer"
+                              title="Cancel Execution"
+                            >
+                              <Ban className="w-3 h-3" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}

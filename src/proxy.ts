@@ -1,13 +1,48 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
+const PROTECTED_INTERNAL_PREFIXES = [
+  '/dashboard',
+  '/customers',
+  '/leads',
+  '/contacts',
+  '/companies',
+  '/deals',
+  '/quotations',
+  '/bookings',
+  '/visas',
+  '/invoices',
+  '/accounting',
+  '/expenses',
+  '/suppliers',
+  '/marketing',
+  '/campaigns',
+  '/calendar',
+  '/ai-studio',
+  '/ai-tools',
+  '/seo',
+  '/shorts',
+  '/social-accounts',
+  '/social-marketing',
+  '/automations',
+  '/reports',
+  '/analytics',
+  '/tasks',
+  '/forms',
+  '/integrations',
+  '/settings',
+  '/workspaces',
+];
+
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
   });
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  const anonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
 
   // If Supabase is not configured, allow navigation to setup screens without redirect loops
   if (!url || !anonKey || url.includes('your-project-ref') || anonKey.includes('your-anon-key-here')) {
@@ -44,25 +79,23 @@ export async function proxy(request: NextRequest) {
       path.startsWith('/forgot-password') ||
       path.startsWith('/reset-password');
 
-    const isProtectedPage =
-      path.startsWith('/dashboard') ||
-      path.startsWith('/contacts') ||
-      path.startsWith('/companies') ||
-      path.startsWith('/deals') ||
-      path.startsWith('/tasks') ||
-      path.startsWith('/settings') ||
-      path.startsWith('/workspaces') ||
-      path.startsWith('/forms') ||
-      path.startsWith('/campaigns') ||
-      path.startsWith('/automations') ||
-      path.startsWith('/ai-tools') ||
-      path.startsWith('/integrations') ||
-      path.startsWith('/shorts') ||
-      path.startsWith('/seo');
+    const isProtectedInternalPage = PROTECTED_INTERNAL_PREFIXES.some(
+      (prefix) => path === prefix || path.startsWith(`${prefix}/`)
+    );
 
-    if (!user && isProtectedPage) {
+    const isProtectedCustomerPortalPage =
+      path === '/portal/account' || path.startsWith('/portal/account/');
+
+    if (!user && isProtectedInternalPage) {
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = '/login';
+      redirectUrl.searchParams.set('redirectedFrom', path);
+      return NextResponse.redirect(redirectUrl);
+    }
+
+    if (!user && isProtectedCustomerPortalPage) {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = '/portal/login';
       redirectUrl.searchParams.set('redirectedFrom', path);
       return NextResponse.redirect(redirectUrl);
     }
@@ -73,7 +106,7 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(redirectUrl);
     }
   } catch (err) {
-    console.error('Middleware auth check error:', err);
+    console.error('Proxy auth check error:', err);
   }
 
   return supabaseResponse;

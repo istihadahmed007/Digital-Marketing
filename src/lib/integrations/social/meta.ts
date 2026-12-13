@@ -31,7 +31,12 @@ export class MetaGraphApiClient {
   }
 
   private getAccessToken(): string | null {
-    return this.credentials.accessToken || process.env.META_ACCESS_TOKEN || null;
+    return (
+      this.credentials.accessToken ||
+      process.env.META_PAGE_ACCESS_TOKEN ||
+      process.env.META_ACCESS_TOKEN ||
+      null
+    );
   }
 
   private getPageId(): string | null {

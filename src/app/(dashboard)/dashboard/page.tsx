@@ -1,8 +1,8 @@
 import React from 'react';
 import { cookies } from 'next/headers';
 import { getUserWorkspaces } from '@/lib/actions/workspaces';
-import { getMarketingDashboardMetrics } from '@/lib/actions/dashboard';
-import { MarketingDashboardClient } from '@/components/dashboard/MarketingDashboardClient';
+import { getErpOverviewSnapshot } from '@/lib/actions/erp-overview';
+import { ErpOverviewClient } from '@/components/dashboard/ErpOverviewClient';
 import { EmptyState } from '@/components/crm/EmptyState';
 
 export default async function DashboardPage() {
@@ -17,7 +17,7 @@ export default async function DashboardPage() {
         <EmptyState
           iconName="building"
           title="No Active Workspace Selected"
-          description="Create your first workspace to begin managing customers, campaigns, and Shorts."
+          description="Create or join your Azraq Trips business workspace to view operations, customers, bookings, and accounting."
           actionLabel="Create Workspace"
           actionHref="/workspaces/new"
         />
@@ -25,11 +25,11 @@ export default async function DashboardPage() {
     );
   }
 
-  const dashboardData = await getMarketingDashboardMetrics(activeWsId, '30d', 'all');
+  const snapshot = await getErpOverviewSnapshot(activeWsId, '30d');
 
   return (
-    <MarketingDashboardClient
-      initialData={dashboardData}
+    <ErpOverviewClient
+      initialSnapshot={snapshot}
       workspaceId={activeWsId}
     />
   );

@@ -34,46 +34,40 @@ Duplicate `.env.example` to `.env.local`:
 cp .env.example .env.local
 ```
 
-Populate `.env.local` with your configuration:
+Populate `.env.local` with your configuration (see `.env.example` for all optional providers):
 
 ```ini
-# Supabase Project URL & Anon Key (Required)
+# Supabase Project URL & Keys (Required)
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
+# Optional paired publishable key (supported fallback if anon key is omitted)
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 
-# Supabase Service Role Key (Required for secure server actions & background jobs)
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOi...
+# Supabase Service Role Key (Required for Customer Portal binding, team lookup, & background jobs)
+SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
 
 # Application Base URL (Required for auth redirects and webhook endpoints)
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
-# Secret Encryption Key (Required for AES-256-GCM at-rest encryption)
+# Secret Encryption Key (Required in production for AES-256-GCM at-rest encryption)
 # Generate a 32-byte hex string (e.g., node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
 ENCRYPTION_SECRET=your-64-character-hex-encryption-key-here
 
-# Resend Email Delivery (Required for sending live email campaigns & automation emails)
+# Automation & Shorts Worker Cron Secret (Required for /api/automations/worker & /api/shorts/worker)
+CRON_SECRET=your-64-character-hex-cron-secret-here
+
+# Resend Email Delivery (Required for sending live email campaigns & transactional ERP emails)
 RESEND_API_KEY=re_123456789
-RESEND_FROM_EMAIL=growth@yourdomain.com
+RESEND_FROM_EMAIL=updates@yourdomain.com
 
-# Mautic Marketing Automation (Required for live contact synchronization)
-MAUTIC_BASE_URL=https://mautic.yourdomain.com
-MAUTIC_CLIENT_ID=your-mautic-oauth-client-id
-MAUTIC_CLIENT_SECRET=your-mautic-oauth-client-secret
-# Or basic auth credentials:
-MAUTIC_USERNAME=your-mautic-username
-MAUTIC_PASSWORD=your-mautic-password
-
-# Google Search Console & Google Analytics 4 (Required for live SEO/Analytics sync)
+# Google Search Console, Google Analytics 4 & YouTube OAuth (Optional)
 GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=GOCSPX-your-google-oauth-client-secret
+GOOGLE_REFRESH_TOKEN=
 
-# DataForSEO / SerpApi (Required for live keyword rankings, SERP data, & backlinks)
-DATAFORSEO_LOGIN=your-dataforseo-login
-DATAFORSEO_PASSWORD=your-dataforseo-password
-SERPAPI_API_KEY=your-serpapi-api-key
-
-# AI Intelligence Providers (Required for personalized email drafting & briefs)
+# AI Intelligence Providers (Optional)
 OPENAI_API_KEY=sk-...
+OPENAI_MODEL=gpt-4o-mini
 GEMINI_API_KEY=AIzaSy...
 ```
 
@@ -81,7 +75,7 @@ GEMINI_API_KEY=AIzaSy...
 
 ## 🗄️ Database Migrations
 
-Open your Supabase project's **SQL Editor** and execute the migration files located in `supabase/migrations/` (or apply the consolidated schema from `supabase/COMPLETE_SCHEMA.sql`):
+Open your Supabase project's **SQL Editor** and execute the migration files located in `supabase/migrations/` (or apply the consolidated schema from `supabase/COMPLETE_SCHEMA.sql` followed by `supabase/migrations/20261213000001_azraq_erp_platform_and_security.sql`):
 
 1. **`supabase/migrations/20261007000000_phase1_crm_schema.sql`**:
    - Creates `workspaces`, `workspace_members`, `contacts`, `companies`, `deals`, `activities`, and `tasks`.
@@ -101,6 +95,10 @@ Open your Supabase project's **SQL Editor** and execute the migration files loca
    - Creates `email_campaign_events` tracking provider message IDs, delivery events, opens, clicks, bounces, and unsubscribes.
    - Creates `automation_event_triggers` with unique constraints for once-only execution idempotency.
    - Creates `automation_step_logs` for durable per-step execution logs with status, retry counts, and error details.
+
+5. **`supabase/migrations/20261213000001_azraq_erp_platform_and_security.sql`**:
+   - Hardens RBAC (`owner`, `admin`, `sales`, `travel_consultant`, `visa_officer`, `accountant`, `marketing`, `customer`), secures `is_workspace_member()` to exclude `customer` and inactive rows, and closes self-membership RLS escalation.
+   - Adds Azraq Trips ERP tables with RLS: `customer_enquiries`, `quotations`, `quotation_items`, `suppliers`, `travel_bookings`, `travel_booking_passengers`, `visa_applications`, `visa_stage_history`, `chart_of_accounts`, `bank_cash_accounts`, `journal_entries` (balanced constraint + trigger), `journal_entry_lines`, `invoices`, `invoice_items`, `supplier_payables`, `payments` (idempotency unique index), `receipts`, `refunds`, `expenses`, `business_documents`, `workflow_action_idempotency`, `notifications`, and `security_audit_logs`.
 
 ---
 

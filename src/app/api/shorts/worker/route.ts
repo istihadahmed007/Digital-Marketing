@@ -3,20 +3,21 @@ import {
   processNextRenderingJob,
   processDueScheduledPublishingJobs,
 } from '@/lib/../workers/video-processor';
+import { verifyCronAuthorization } from '@/lib/automations/worker-auth';
 
 export const maxDuration = 300;
 
 export async function POST(request: NextRequest) {
   try {
-    const authHeader = request.headers.get('authorization');
-    const cronSecret = process.env.CRON_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-    // Optional bearer secret check if configured
-    if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-      // In production with CRON_SECRET configured, enforce token
-      if (process.env.NODE_ENV === 'production') {
-        return NextResponse.json({ error: 'Unauthorized worker invocation' }, { status: 401 });
-      }
+    const authCheck = verifyCronAuthorization(
+      request.headers.get('authorization'),
+      process.env.CRON_SECRET
+    );
+    if (!authCheck.authorized) {
+      return NextResponse.json(
+        { error: authCheck.error },
+        { status: authCheck.statusCode }
+      );
     }
 
     const renderResult = await processNextRenderingJob();

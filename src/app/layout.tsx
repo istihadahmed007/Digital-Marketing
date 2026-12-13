@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GrowthPilot AI — Website & Social Media Marketing Automation Platform",
+  title: "Azraq Trips — Business Automation ERP & Customer Portal",
   description:
-    "Professional, production-ready website and social media marketing automation platform with bilingual AI Content Studio, verified CRM pipelines, automated workflows, and search intelligence.",
+    "Unified travel, visa, CRM, quotation, invoicing, double-entry accounting, marketing automation, workflow automation, and customer self-service platform for Azraq Trips.",
 };
 
 export default function RootLayout({

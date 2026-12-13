@@ -2,6 +2,11 @@
 
 import { createClient } from '@/lib/supabase/server';
 import {
+  getAuthorizedWorkspace,
+  recordSecurityAuditLog,
+} from '@/lib/security/auth-context';
+import { getTestStore } from '@/lib/security/test-mock-store';
+import {
   AutomationWorkflow,
   AutomationLog,
   AutomationTriggerType,
@@ -13,10 +18,18 @@ import {
 } from '@/lib/types/crm';
 import { revalidatePath } from 'next/cache';
 import { validateWorkflowGraph } from '@/lib/automations/graph-validator';
-import { executeWorkflowGraph, ExecutionResult } from '@/lib/automations/execution-engine';
+import {
+  executeWorkflowGraph,
+  resumeWorkflowExecution,
+  ExecutionResult,
+} from '@/lib/automations/execution-engine';
+import { NODE_DEFINITIONS } from '@/lib/automations/node-registry';
 import { ResendEmailProvider } from '@/lib/integrations/email/resend';
 import { decryptSecret } from '@/lib/security/crypto';
-import { seedGrowthPilotWorkflows } from '@/lib/automations/seed-workflows';
+import {
+  seedGrowthPilotWorkflows,
+  seedAzraqErpWorkflows,
+} from '@/lib/automations/seed-workflows';
 import crypto from 'crypto';
 
 const LEGACY_ALLOWED_TRIGGERS = new Set<string>([
@@ -26,9 +39,6 @@ const LEGACY_ALLOWED_TRIGGERS = new Set<string>([
   'tag_added',
 ]);
 
-/**
- * Converts legacy linear steps into a graph if nodes are not present.
- */
 function convertStepsToGraph(
   triggerType: string,
   triggerConfig: Record<string, any> = {},
@@ -83,7 +93,6 @@ function normalizeWorkflowRow(item: any): AutomationWorkflow {
   let nodes = item.nodes;
   let edges = item.edges;
 
-  // Backward compatibility conversion
   if ((!nodes || nodes.length === 0) && Array.isArray(item.steps) && item.steps.length > 0) {
     const converted = convertStepsToGraph(item.trigger_type, item.trigger_config, item.steps);
     nodes = converted.nodes;
@@ -98,26 +107,36 @@ function normalizeWorkflowRow(item: any): AutomationWorkflow {
     nodes: nodes || [],
     edges: edges || [],
     status: item.status || (item.is_active ? 'active' : 'draft'),
-    execution_count: item.workflow_executions?.[0]?.count ?? 0,
+    execution_count: item.workflow_executions?.[0]?.count ?? item.execution_count ?? 0,
   } as AutomationWorkflow;
 }
 
 export async function getWorkflows(workspaceId: string): Promise<AutomationWorkflow[]> {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:read',
+  });
+
+  const testStore = getTestStore();
+  if (testStore) {
+    const list = testStore.workflows.get(session.workspaceId) || [];
+    return list.map(normalizeWorkflowRow);
+  }
+
   const supabase = await createClient();
   if (!supabase) return [];
 
   let { data, error } = await supabase
     .from('automation_workflows')
     .select('*, workflow_executions(count)')
-    .eq('workspace_id', workspaceId)
+    .eq('workspace_id', session.workspaceId)
     .order('updated_at', { ascending: false });
 
   if (error) {
-    // Fallback if workflow_executions relation is not yet present
     const fallback = await supabase
       .from('automation_workflows')
       .select('*')
-      .eq('workspace_id', workspaceId)
+      .eq('workspace_id', session.workspaceId)
       .order('updated_at', { ascending: false });
     data = fallback.data;
     error = fallback.error;
@@ -125,17 +144,17 @@ export async function getWorkflows(workspaceId: string): Promise<AutomationWorkf
 
   if (!error && data && data.length === 0) {
     try {
-      await seedGrowthPilotWorkflows(workspaceId);
+      await seedAzraqErpWorkflows(session.workspaceId);
       const reloaded = await supabase
         .from('automation_workflows')
         .select('*')
-        .eq('workspace_id', workspaceId)
+        .eq('workspace_id', session.workspaceId)
         .order('created_at', { ascending: true });
       if (reloaded.data && reloaded.data.length > 0) {
         data = reloaded.data;
       }
     } catch {
-      // Invariant safe
+      // Safe fallback
     }
   }
 
@@ -147,13 +166,40 @@ export async function getWorkflows(workspaceId: string): Promise<AutomationWorkf
   return data.map(normalizeWorkflowRow);
 }
 
-export async function deployRecommendedWorkflows(workspaceId: string): Promise<{ success: boolean; seededCount: number; error?: string }> {
-  const res = await seedGrowthPilotWorkflows(workspaceId);
+export async function deployRecommendedWorkflows(
+  workspaceId: string
+): Promise<{ success: boolean; seededCount: number; error?: string }> {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:write',
+  });
+
+  const [erpRes, gpRes] = await Promise.all([
+    seedAzraqErpWorkflows(session.workspaceId),
+    seedGrowthPilotWorkflows(session.workspaceId),
+  ]);
   try {
     revalidatePath('/automations');
-  } catch {
-    // Ignore in non-request contexts
-  }
+  } catch {}
+  return {
+    success: erpRes.success && gpRes.success,
+    seededCount: erpRes.seededCount + gpRes.seededCount,
+    error: erpRes.error || gpRes.error,
+  };
+}
+
+export async function deployAzraqErpWorkflows(
+  workspaceId: string
+): Promise<{ success: boolean; seededCount: number; error?: string }> {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:write',
+  });
+
+  const res = await seedAzraqErpWorkflows(session.workspaceId);
+  try {
+    revalidatePath('/automations');
+  } catch {}
   return res;
 }
 
@@ -161,13 +207,24 @@ export async function getWorkflow(
   workspaceId: string,
   id: string
 ): Promise<AutomationWorkflow | null> {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:read',
+  });
+
+  const testStore = getTestStore();
+  if (testStore) {
+    const found = (testStore.workflows.get(session.workspaceId) || []).find((w) => w.id === id);
+    return found ? normalizeWorkflowRow(found) : null;
+  }
+
   const supabase = await createClient();
   if (!supabase) return null;
 
   const { data, error } = await supabase
     .from('automation_workflows')
     .select('*')
-    .eq('workspace_id', workspaceId)
+    .eq('workspace_id', session.workspaceId)
     .eq('id', id)
     .single();
 
@@ -187,11 +244,10 @@ export async function createWorkflow(
     graph?: WorkflowGraph;
   }
 ): Promise<{ success: boolean; workflow?: AutomationWorkflow; error?: string }> {
-  const supabase = await createClient();
-  if (!supabase) return { success: false, error: 'Database unconfigured' };
-
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: 'Unauthorized' };
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: payload.is_active ? 'automations:publish' : 'automations:write',
+  });
 
   const name = payload.name?.trim() || 'Untitled Workflow';
   const triggerType = payload.trigger_type || 'contact_created';
@@ -222,12 +278,42 @@ export async function createWorkflow(
   const webhookSlug = `flow-${crypto.randomBytes(6).toString('hex')}`;
   const webhookToken = crypto.randomBytes(16).toString('hex');
 
+  const testStore = getTestStore();
+  if (testStore) {
+    const newWf: AutomationWorkflow = {
+      id: crypto.randomUUID(),
+      workspace_id: session.workspaceId,
+      name,
+      description: payload.description || null,
+      trigger_type: triggerType as AutomationTriggerType,
+      trigger_config: { actual_trigger_type: triggerType },
+      nodes: defaultGraph.nodes,
+      edges: defaultGraph.edges,
+      viewport: defaultGraph.viewport,
+      status: payload.is_active ? 'active' : 'draft',
+      is_active: payload.is_active ?? false,
+      version: 1,
+      webhook_slug: webhookSlug,
+      webhook_token: webhookToken,
+      published_by: session.user.id,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    const list = testStore.workflows.get(session.workspaceId) || [];
+    list.unshift(newWf);
+    testStore.workflows.set(session.workspaceId, list);
+    return { success: true, workflow: normalizeWorkflowRow(newWf) };
+  }
+
+  const supabase = await createClient();
+  if (!supabase) return { success: false, error: 'Database unconfigured' };
+
   const isLegacyAllowed = LEGACY_ALLOWED_TRIGGERS.has(triggerType);
   const dbTriggerType = isLegacyAllowed ? triggerType : 'contact_created';
   const dbTriggerConfig = isLegacyAllowed ? {} : { actual_trigger_type: triggerType };
 
   const insertPayload: Record<string, any> = {
-    workspace_id: workspaceId,
+    workspace_id: session.workspaceId,
     name,
     description: payload.description || null,
     trigger_type: dbTriggerType,
@@ -241,7 +327,7 @@ export async function createWorkflow(
     version: 1,
     webhook_slug: webhookSlug,
     webhook_token: webhookToken,
-    published_by: user.id,
+    published_by: session.user.id,
   };
 
   let { data, error } = await supabase
@@ -250,7 +336,6 @@ export async function createWorkflow(
     .select()
     .single();
 
-  // Defensive fallback if DB check constraint is triggered
   if (error && (error.message.includes('automation_workflows_trigger_type_check') || error.code === '23514')) {
     insertPayload.trigger_type = 'contact_created';
     insertPayload.trigger_config = {
@@ -266,45 +351,24 @@ export async function createWorkflow(
     error = retry.error;
   }
 
-  if (error && (error.message.includes('edges') || error.message.includes('schema cache') || error.message.includes('column'))) {
-    // Fallback if visual workflow migration columns are not yet migrated in Supabase
-    const isLegacyTrigger = ['form_submission', 'contact_created', 'deal_stage_changed', 'tag_added'].includes(triggerType);
-    const fallbackRes = await supabase
-      .from('automation_workflows')
-      .insert({
-        workspace_id: workspaceId,
-        name,
-        description: payload.description || null,
-        trigger_type: isLegacyTrigger ? triggerType : 'contact_created',
-        trigger_config: isLegacyTrigger ? {} : { actual_trigger_type: triggerType },
-        steps: payload.steps || [],
-        is_active: payload.is_active ?? false,
-      })
-      .select()
-      .single();
-    data = fallbackRes.data;
-    error = fallbackRes.error;
-  }
-
   if (error || !data) {
     return { success: false, error: error?.message || 'Failed to create workflow' };
   }
 
-  // Audit entry
   try {
     await supabase.from('workflow_audit_logs').insert({
-      workspace_id: workspaceId,
+      workspace_id: session.workspaceId,
       workflow_id: data.id,
-      user_id: user.id,
+      user_id: session.user.id,
       action: 'created',
       version: 1,
       details: { name },
     });
-  } catch {
-    // Table may not exist yet
-  }
+  } catch {}
 
-  revalidatePath('/automations');
+  try {
+    revalidatePath('/automations');
+  } catch {}
   return { success: true, workflow: normalizeWorkflowRow(data) };
 }
 
@@ -317,30 +381,54 @@ export async function saveWorkflowGraph(
     graph: WorkflowGraph;
   }
 ): Promise<{ success: boolean; workflow?: AutomationWorkflow; error?: string }> {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:write',
+  });
+
+  const triggerNode = (payload.graph.nodes || []).find(
+    (n) => NODE_DEFINITIONS[n.type]?.category === 'trigger'
+  );
+
+  const testStore = getTestStore();
+  if (testStore) {
+    const list = testStore.workflows.get(session.workspaceId) || [];
+    const current = list.find((w) => w.id === id);
+    if (!current) return { success: false, error: 'Workflow not found' };
+    const updated: AutomationWorkflow = {
+      ...current,
+      name: payload.name ? payload.name.trim() : current.name,
+      description: payload.description !== undefined ? payload.description?.trim() || null : current.description,
+      nodes: payload.graph.nodes,
+      edges: payload.graph.edges,
+      viewport: payload.graph.viewport || current.viewport,
+      version: (current.version || 1) + 1,
+      trigger_type: triggerNode ? (triggerNode.type as AutomationTriggerType) : current.trigger_type,
+      trigger_config: triggerNode
+        ? { ...(triggerNode.data || {}), actual_trigger_type: triggerNode.type }
+        : current.trigger_config,
+      updated_at: new Date().toISOString(),
+    };
+    testStore.workflows.set(
+      session.workspaceId,
+      list.map((w) => (w.id === id ? updated : w))
+    );
+    return { success: true, workflow: normalizeWorkflowRow(updated) };
+  }
+
   const supabase = await createClient();
   if (!supabase) return { success: false, error: 'Database unconfigured' };
-
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: 'Unauthorized' };
 
   const { data: currentWf, error: fetchErr } = await supabase
     .from('automation_workflows')
     .select('*')
-    .eq('workspace_id', workspaceId)
+    .eq('workspace_id', session.workspaceId)
     .eq('id', id)
     .single();
 
   if (fetchErr || !currentWf) {
     return { success: false, error: 'Workflow not found' };
   }
-
-  // Find primary trigger type from graph
-  const triggerNode = (payload.graph.nodes || []).find(
-    (n) => n.type && n.type in {
-      manual: 1, contact_created: 1, contact_updated: 1, form_submission: 1,
-      deal_stage_changed: 1, tag_added: 1, schedule: 1, webhook_incoming: 1,
-    }
-  );
 
   const newVersion = (currentWf.version || 1) + 1;
   const updateData: Record<string, any> = {
@@ -354,8 +442,7 @@ export async function saveWorkflowGraph(
   if (payload.name) updateData.name = payload.name.trim();
   if (payload.description !== undefined) updateData.description = payload.description?.trim() || null;
   if (triggerNode) {
-    const isLegacy = LEGACY_ALLOWED_TRIGGERS.has(triggerNode.type);
-    updateData.trigger_type = isLegacy ? triggerNode.type : 'contact_created';
+    updateData.trigger_type = triggerNode.type;
     updateData.trigger_config = {
       ...(triggerNode.data || {}),
       actual_trigger_type: triggerNode.type,
@@ -365,12 +452,11 @@ export async function saveWorkflowGraph(
   let { data: updatedWf, error: updateErr } = await supabase
     .from('automation_workflows')
     .update(updateData)
-    .eq('workspace_id', workspaceId)
+    .eq('workspace_id', session.workspaceId)
     .eq('id', id)
     .select()
     .single();
 
-  // Fallback if DB check constraint is violated
   if (updateErr && (updateErr.message.includes('automation_workflows_trigger_type_check') || updateErr.code === '23514')) {
     if (triggerNode) {
       updateData.trigger_type = 'contact_created';
@@ -382,7 +468,7 @@ export async function saveWorkflowGraph(
     const retry = await supabase
       .from('automation_workflows')
       .update(updateData)
-      .eq('workspace_id', workspaceId)
+      .eq('workspace_id', session.workspaceId)
       .eq('id', id)
       .select()
       .single();
@@ -394,12 +480,11 @@ export async function saveWorkflowGraph(
     return { success: false, error: updateErr.message };
   }
 
-  // Audit entry
   try {
     await supabase.from('workflow_audit_logs').insert({
-      workspace_id: workspaceId,
+      workspace_id: session.workspaceId,
       workflow_id: id,
-      user_id: user.id,
+      user_id: session.user.id,
       action: 'updated',
       version: newVersion,
       details: {
@@ -407,12 +492,12 @@ export async function saveWorkflowGraph(
         edgeCount: payload.graph.edges.length,
       },
     });
-  } catch {
-    // Table may not exist yet
-  }
+  } catch {}
 
-  revalidatePath('/automations');
-  revalidatePath(`/automations/${id}`);
+  try {
+    revalidatePath('/automations');
+    revalidatePath(`/automations/${id}`);
+  } catch {}
   return { success: true, workflow: normalizeWorkflowRow(updatedWf) };
 }
 
@@ -420,16 +505,14 @@ export async function publishWorkflow(
   workspaceId: string,
   id: string
 ): Promise<{ success: boolean; workflow?: AutomationWorkflow; errors?: string[]; error?: string }> {
-  const supabase = await createClient();
-  if (!supabase) return { success: false, error: 'Database unconfigured' };
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:publish',
+  });
 
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: 'Unauthorized' };
-
-  const wf = await getWorkflow(workspaceId, id);
+  const wf = await getWorkflow(session.workspaceId, id);
   if (!wf) return { success: false, error: 'Workflow not found' };
 
-  // Strict graph validation before publishing
   const graph: WorkflowGraph = {
     nodes: wf.nodes || [],
     edges: wf.edges || [],
@@ -445,16 +528,46 @@ export async function publishWorkflow(
     };
   }
 
+  const testStore = getTestStore();
+  if (testStore) {
+    const list = testStore.workflows.get(session.workspaceId) || [];
+    const updated: AutomationWorkflow = {
+      ...wf,
+      status: 'active',
+      is_active: true,
+      published_at: new Date().toISOString(),
+      published_by: session.user.id,
+      updated_at: new Date().toISOString(),
+    };
+    testStore.workflows.set(
+      session.workspaceId,
+      list.map((w) => (w.id === id ? updated : w))
+    );
+    await recordSecurityAuditLog({
+      workspaceId: session.workspaceId,
+      actorUserId: session.user.id,
+      actorRole: session.role,
+      action: 'workflow.published',
+      entityType: 'automation_workflow',
+      entityId: id,
+      summary: `Published workflow "${wf.name}" v${wf.version}`,
+    });
+    return { success: true, workflow: updated };
+  }
+
+  const supabase = await createClient();
+  if (!supabase) return { success: false, error: 'Database unconfigured' };
+
   const { data: updatedWf, error: updErr } = await supabase
     .from('automation_workflows')
     .update({
       status: 'active',
       is_active: true,
       published_at: new Date().toISOString(),
-      published_by: user.id,
+      published_by: session.user.id,
       updated_at: new Date().toISOString(),
     })
-    .eq('workspace_id', workspaceId)
+    .eq('workspace_id', session.workspaceId)
     .eq('id', id)
     .select()
     .single();
@@ -463,29 +576,61 @@ export async function publishWorkflow(
     return { success: false, error: updErr.message };
   }
 
-  // Audit
   await supabase.from('workflow_audit_logs').insert({
-    workspace_id: workspaceId,
+    workspace_id: session.workspaceId,
     workflow_id: id,
-    user_id: user.id,
+    user_id: session.user.id,
     action: 'published',
     version: wf.version,
     details: { publishedAt: new Date().toISOString() },
   });
 
-  revalidatePath('/automations');
-  revalidatePath(`/automations/${id}`);
-  return { success: true, workflow: updatedWf as AutomationWorkflow };
+  await recordSecurityAuditLog({
+    workspaceId: session.workspaceId,
+    actorUserId: session.user.id,
+    actorRole: session.role,
+    action: 'workflow.published',
+    entityType: 'automation_workflow',
+    entityId: id,
+    summary: `Published workflow "${wf.name}" v${wf.version}`,
+  });
+
+  try {
+    revalidatePath('/automations');
+    revalidatePath(`/automations/${id}`);
+  } catch {}
+  return { success: true, workflow: normalizeWorkflowRow(updatedWf) };
 }
 
 export async function pauseWorkflow(
   workspaceId: string,
   id: string
 ): Promise<{ success: boolean; workflow?: AutomationWorkflow; error?: string }> {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:publish',
+  });
+
+  const testStore = getTestStore();
+  if (testStore) {
+    const list = testStore.workflows.get(session.workspaceId) || [];
+    const current = list.find((w) => w.id === id);
+    if (!current) return { success: false, error: 'Workflow not found' };
+    const updated: AutomationWorkflow = {
+      ...current,
+      status: 'paused',
+      is_active: false,
+      updated_at: new Date().toISOString(),
+    };
+    testStore.workflows.set(
+      session.workspaceId,
+      list.map((w) => (w.id === id ? updated : w))
+    );
+    return { success: true, workflow: updated };
+  }
+
   const supabase = await createClient();
   if (!supabase) return { success: false, error: 'Database unconfigured' };
-
-  const { data: { user } } = await supabase.auth.getUser();
 
   const { data: updatedWf, error } = await supabase
     .from('automation_workflows')
@@ -494,107 +639,120 @@ export async function pauseWorkflow(
       is_active: false,
       updated_at: new Date().toISOString(),
     })
-    .eq('workspace_id', workspaceId)
+    .eq('workspace_id', session.workspaceId)
     .eq('id', id)
     .select()
     .single();
 
   if (error) return { success: false, error: error.message };
 
-  if (user) {
-    await supabase.from('workflow_audit_logs').insert({
-      workspace_id: workspaceId,
-      workflow_id: id,
-      user_id: user.id,
-      action: 'paused',
-      details: { pausedAt: new Date().toISOString() },
-    });
-  }
+  await supabase.from('workflow_audit_logs').insert({
+    workspace_id: session.workspaceId,
+    workflow_id: id,
+    user_id: session.user.id,
+    action: 'paused',
+    details: { pausedAt: new Date().toISOString() },
+  });
 
-  revalidatePath('/automations');
-  revalidatePath(`/automations/${id}`);
-  return { success: true, workflow: updatedWf as AutomationWorkflow };
+  try {
+    revalidatePath('/automations');
+    revalidatePath(`/automations/${id}`);
+  } catch {}
+  return { success: true, workflow: normalizeWorkflowRow(updatedWf) };
 }
 
 export async function deleteWorkflow(
   workspaceId: string,
   id: string
 ): Promise<{ success: boolean; error?: string }> {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:publish',
+  });
+
+  const testStore = getTestStore();
+  if (testStore) {
+    const list = testStore.workflows.get(session.workspaceId) || [];
+    testStore.workflows.set(
+      session.workspaceId,
+      list.filter((w) => w.id !== id)
+    );
+    return { success: true };
+  }
+
   const supabase = await createClient();
   if (!supabase) return { success: false, error: 'Database unconfigured' };
-
-  const { data: { user } } = await supabase.auth.getUser();
 
   const { error } = await supabase
     .from('automation_workflows')
     .delete()
-    .eq('workspace_id', workspaceId)
+    .eq('workspace_id', session.workspaceId)
     .eq('id', id);
 
   if (error) return { success: false, error: error.message };
 
-  if (user) {
-    await supabase.from('workflow_audit_logs').insert({
-      workspace_id: workspaceId,
-      workflow_id: id,
-      user_id: user.id,
-      action: 'deleted',
-      details: { deletedAt: new Date().toISOString() },
-    });
-  }
+  await supabase.from('workflow_audit_logs').insert({
+    workspace_id: session.workspaceId,
+    workflow_id: id,
+    user_id: session.user.id,
+    action: 'deleted',
+    details: { deletedAt: new Date().toISOString() },
+  });
 
-  revalidatePath('/automations');
+  try {
+    revalidatePath('/automations');
+  } catch {}
   return { success: true };
 }
 
-/**
- * Executes a safe Dry-Run Test of the workflow graph.
- * Does NOT modify contacts, create real tasks, send emails, or invoke external webhooks.
- */
 export async function testRunWorkflowGraph(
   workspaceId: string,
   workflowId: string,
   customTriggerData?: Record<string, any>
 ): Promise<{ success: boolean; result?: ExecutionResult; error?: string }> {
-  const supabase = await createClient();
-  if (!supabase) return { success: false, error: 'Database unconfigured' };
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:write',
+  });
 
-  const wf = await getWorkflow(workspaceId, workflowId);
+  const wf = await getWorkflow(session.workspaceId, workflowId);
   if (!wf) return { success: false, error: 'Workflow not found' };
 
-  // Fetch sample contact for context if available
   let sampleContact = {
     id: 'mock-test-contact-123',
-    first_name: 'Alex',
-    last_name: 'Johnson (Sample)',
-    email: 'alex.sample@nexusmark.test',
+    first_name: 'Tariq',
+    last_name: 'Rahman (Sample)',
+    email: 'tariq.sample@azraqtrips.test',
     lead_score: 85,
     lifecycle_stage: 'lead',
     lead_status: 'new',
     consent_status: 'opted_in',
-    company_name: 'Acme Growth Labs',
+    company_name: 'Azraq Sample',
   };
 
-  const { data: realContact } = await supabase
-    .from('contacts')
-    .select('*')
-    .eq('workspace_id', workspaceId)
-    .eq('is_archived', false)
-    .limit(1)
-    .maybeSingle();
+  const supabase = await createClient();
+  if (supabase) {
+    const { data: realContact } = await supabase
+      .from('contacts')
+      .select('*')
+      .eq('workspace_id', session.workspaceId)
+      .eq('is_archived', false)
+      .limit(1)
+      .maybeSingle();
 
-  if (realContact) {
-    sampleContact = {
-      id: realContact.id,
-      first_name: realContact.first_name,
-      last_name: realContact.last_name || '',
-      email: realContact.email,
-      lead_score: realContact.lead_score || 70,
-      lifecycle_stage: realContact.lifecycle_stage || 'lead',
-      lead_status: realContact.lead_status || 'new',
-      consent_status: realContact.consent_status || 'opted_in',
-      company_name: 'Sample Corp',
-    };
+    if (realContact) {
+      sampleContact = {
+        id: realContact.id,
+        first_name: realContact.first_name,
+        last_name: realContact.last_name || '',
+        email: realContact.email,
+        lead_score: realContact.lead_score || 70,
+        lifecycle_stage: realContact.lifecycle_stage || 'lead',
+        lead_status: realContact.lead_status || 'new',
+        consent_status: realContact.consent_status || 'opted_in',
+        company_name: 'Azraq Customer',
+      };
+    }
   }
 
   const triggerData = customTriggerData || {
@@ -611,7 +769,7 @@ export async function testRunWorkflowGraph(
   };
 
   const result = await executeWorkflowGraph({
-    workspaceId,
+    workspaceId: session.workspaceId,
     workflowId: wf.id,
     workflowName: wf.name,
     workflowVersion: wf.version || 1,
@@ -625,23 +783,25 @@ export async function testRunWorkflowGraph(
   return { success: result.success, result };
 }
 
-/**
- * Explicit Test Email: Sends a real test email ONLY to the current user's email after confirmation.
- */
 export async function sendTestEmailToCurrentUser(
   workspaceId: string,
   workflowId: string,
   nodeId: string
 ): Promise<{ success: boolean; message?: string; error?: string }> {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:write',
+  });
+
   const supabase = await createClient();
   if (!supabase) return { success: false, error: 'Database unconfigured' };
 
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user || !user.email) {
-    return { success: false, error: 'User is not authenticated' };
+  const recipient = session.user.email;
+  if (!recipient) {
+    return { success: false, error: 'Authenticated user has no email address' };
   }
 
-  const wf = await getWorkflow(workspaceId, workflowId);
+  const wf = await getWorkflow(session.workspaceId, workflowId);
   if (!wf) return { success: false, error: 'Workflow not found' };
 
   const targetNode = (wf.nodes || []).find((n) => n.id === nodeId && n.type === 'send_email');
@@ -649,14 +809,13 @@ export async function sendTestEmailToCurrentUser(
     return { success: false, error: 'Target email node not found in workflow graph' };
   }
 
-  // Check email credentials
   let apiKey = process.env.RESEND_API_KEY || '';
   let fromEmail = process.env.RESEND_FROM_EMAIL || '';
 
   const { data: integ } = await supabase
     .from('integrations')
     .select('config, is_enabled')
-    .eq('workspace_id', workspaceId)
+    .eq('workspace_id', session.workspaceId)
     .eq('provider', 'resend')
     .maybeSingle();
 
@@ -672,26 +831,26 @@ export async function sendTestEmailToCurrentUser(
 
   const subject = `[TEST] ${targetNode.data?.subject || 'Workflow Email Preview'}`;
   const htmlContent = `
-    <div style="font-family: sans-serif; padding: 20px; border-left: 4px solid #6366f1; background: #f8fafc;">
-      <p style="color: #6366f1; font-weight: bold; font-size: 12px; text-transform: uppercase;">NexusMark Workflow Test Preview</p>
-      <p style="color: #64748b; font-size: 13px;">This test was explicitly sent to your account (${user.email}) from workflow "<strong>${wf.name}</strong>".</p>
+    <div style="font-family: sans-serif; padding: 20px; border-left: 4px solid #1d4ed8; background: #f8fafc;">
+      <p style="color: #1d4ed8; font-weight: bold; font-size: 12px; text-transform: uppercase;">Azraq Trips Workflow Test Preview</p>
+      <p style="color: #64748b; font-size: 13px;">This test was explicitly sent to your account (${recipient}) from workflow "<strong>${wf.name}</strong>".</p>
       <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 16px 0;" />
-      ${targetNode.data?.body_html || '<p>Hello from NexusMark Flow!</p>'}
+      ${targetNode.data?.body_html || '<p>Hello from Azraq Trips!</p>'}
     </div>
   `;
 
   const sendRes = await emailProvider.sendCampaignBatch({
-    workspaceId,
+    workspaceId: session.workspaceId,
     campaignId: `test_node_${nodeId}`,
     subject,
     htmlContent,
-    recipients: [{ contactId: user.id, email: user.email || '' }],
+    recipients: [{ contactId: session.user.id, email: recipient }],
   });
 
   if (sendRes.sentCount > 0) {
     return {
       success: true,
-      message: `Test email successfully dispatched to ${user.email} (Provider ID: ${sendRes.results[0]?.messageId}).`,
+      message: `Test email successfully dispatched to ${recipient} (Provider ID: ${sendRes.results[0]?.messageId}).`,
     };
   }
 
@@ -709,13 +868,30 @@ export async function getWorkflowExecutions(
     limit?: number;
   }
 ): Promise<WorkflowExecution[]> {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:read',
+  });
+
+  const testStore = getTestStore();
+  if (testStore) {
+    let list = testStore.workflowExecutions.get(session.workspaceId) || [];
+    if (options?.workflowId) {
+      list = list.filter((e) => e.workflow_id === options.workflowId);
+    }
+    if (options?.status && options.status !== 'all') {
+      list = list.filter((e) => e.status === options.status);
+    }
+    return list.slice(0, options?.limit || 50);
+  }
+
   const supabase = await createClient();
   if (!supabase) return [];
 
   let query = supabase
     .from('workflow_executions')
     .select('*, workflow:automation_workflows(name)')
-    .eq('workspace_id', workspaceId)
+    .eq('workspace_id', session.workspaceId)
     .order('created_at', { ascending: false });
 
   if (options?.workflowId) {
@@ -740,6 +916,23 @@ export async function getExecutionDetail(
   workspaceId: string,
   executionId: string
 ): Promise<{ execution: WorkflowExecution; nodeExecutions: WorkflowNodeExecution[] } | null> {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:read',
+  });
+
+  const testStore = getTestStore();
+  if (testStore) {
+    const exec = (testStore.workflowExecutions.get(session.workspaceId) || []).find(
+      (e) => e.id === executionId
+    );
+    if (!exec) return null;
+    const nodeExecutions = (testStore.workflowNodeExecutions.get(session.workspaceId) || []).filter(
+      (n) => n.execution_id === executionId
+    );
+    return { execution: exec, nodeExecutions };
+  }
+
   const supabase = await createClient();
   if (!supabase) return null;
 
@@ -747,13 +940,13 @@ export async function getExecutionDetail(
     supabase
       .from('workflow_executions')
       .select('*, workflow:automation_workflows(name)')
-      .eq('workspace_id', workspaceId)
+      .eq('workspace_id', session.workspaceId)
       .eq('id', executionId)
       .single(),
     supabase
       .from('workflow_node_executions')
       .select('*')
-      .eq('workspace_id', workspaceId)
+      .eq('workspace_id', session.workspaceId)
       .eq('execution_id', executionId)
       .order('started_at', { ascending: true }),
   ]);
@@ -766,71 +959,194 @@ export async function getExecutionDetail(
   };
 }
 
+/**
+ * Durable checkpoint retry: resumes from the failed checkpoint node using action-level idempotency
+ * so already-completed upstream actions are NEVER duplicated.
+ */
 export async function retryExecution(
   workspaceId: string,
   executionId: string
-): Promise<{ success: boolean; newExecutionId?: string; error?: string }> {
-  const supabase = await createClient();
-  if (!supabase) return { success: false, error: 'Database unconfigured' };
+): Promise<{ success: boolean; newExecutionId?: string; status?: string; error?: string }> {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:publish',
+  });
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const testStore = getTestStore();
+  let prevExec: WorkflowExecution | null = null;
 
-  const { data: prevExec, error: prevErr } = await supabase
-    .from('workflow_executions')
-    .select('*')
-    .eq('workspace_id', workspaceId)
-    .eq('id', executionId)
-    .single();
+  if (testStore) {
+    prevExec =
+      (testStore.workflowExecutions.get(session.workspaceId) || []).find(
+        (e) => e.id === executionId
+      ) || null;
+  } else {
+    const supabase = await createClient();
+    if (!supabase) return { success: false, error: 'Database unconfigured' };
+    const { data, error } = await supabase
+      .from('workflow_executions')
+      .select('*')
+      .eq('workspace_id', session.workspaceId)
+      .eq('id', executionId)
+      .single();
+    if (!error && data) prevExec = data as WorkflowExecution;
+  }
 
-  if (prevErr || !prevExec) return { success: false, error: 'Execution record not found' };
+  if (!prevExec) return { success: false, error: 'Execution record not found' };
 
-  const wf = await getWorkflow(workspaceId, prevExec.workflow_id);
+  const wf = await getWorkflow(session.workspaceId, prevExec.workflow_id);
   if (!wf) return { success: false, error: 'Associated workflow not found' };
 
-  const retryIdempotencyKey = `retry_${executionId}_${Date.now()}`;
   const graph: WorkflowGraph = {
     nodes: wf.nodes || [],
     edges: wf.edges || [],
   };
 
-  const execResult = await executeWorkflowGraph({
-    workspaceId,
-    workflowId: wf.id,
-    workflowName: wf.name,
-    workflowVersion: prevExec.workflow_version || wf.version || 1,
+  const supabase = testStore ? null : await createClient();
+  const execResult = await resumeWorkflowExecution({
+    workspaceId: session.workspaceId,
+    executionId,
     graph,
-    triggerType: prevExec.trigger_type,
-    triggerData: prevExec.trigger_data,
-    isDryRun: false,
-    idempotencyKey: retryIdempotencyKey,
+    workflowName: wf.name,
+    mode: 'retry',
     supabase,
   });
 
-  if (user) {
+  if (supabase) {
     await supabase.from('workflow_audit_logs').insert({
-      workspace_id: workspaceId,
+      workspace_id: session.workspaceId,
       workflow_id: wf.id,
-      user_id: user.id,
+      user_id: session.user.id,
       action: 'retried',
       version: prevExec.workflow_version,
-      details: {
-        originalExecutionId: executionId,
-        newExecutionId: execResult.executionId,
-      },
+      details: { executionId, status: execResult.status },
     });
   }
 
-  revalidatePath('/automations');
+  try {
+    revalidatePath('/automations');
+  } catch {}
   return {
     success: execResult.success,
     newExecutionId: execResult.executionId,
+    status: execResult.status,
     error: execResult.error,
   };
 }
 
+export async function pauseExecutionRun(
+  workspaceId: string,
+  executionId: string
+): Promise<{ success: boolean; error?: string }> {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:publish',
+  });
+
+  const testStore = getTestStore();
+  if (testStore) {
+    const runs = testStore.workflowExecutions.get(session.workspaceId) || [];
+    testStore.workflowExecutions.set(
+      session.workspaceId,
+      runs.map((r) =>
+        r.id === executionId
+          ? { ...r, status: 'paused', paused_at: new Date().toISOString() }
+          : r
+      )
+    );
+    return { success: true };
+  }
+
+  const supabase = await createClient();
+  if (!supabase) return { success: false, error: 'Database unconfigured' };
+
+  const { error } = await supabase
+    .from('workflow_executions')
+    .update({ status: 'paused', paused_at: new Date().toISOString() })
+    .eq('workspace_id', session.workspaceId)
+    .eq('id', executionId)
+    .in('status', ['waiting', 'queued', 'running']);
+
+  if (error) return { success: false, error: error.message };
+  try {
+    revalidatePath('/automations');
+  } catch {}
+  return { success: true };
+}
+
+export async function resumeExecutionRun(
+  workspaceId: string,
+  executionId: string
+): Promise<{ success: boolean; status?: string; error?: string }> {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:publish',
+  });
+
+  const detail = await getExecutionDetail(session.workspaceId, executionId);
+  if (!detail) return { success: false, error: 'Execution record not found' };
+
+  const wf = await getWorkflow(session.workspaceId, detail.execution.workflow_id);
+  if (!wf) return { success: false, error: 'Associated workflow not found' };
+
+  const testStore = getTestStore();
+  const supabase = testStore ? null : await createClient();
+  const res = await resumeWorkflowExecution({
+    workspaceId: session.workspaceId,
+    executionId,
+    graph: { nodes: wf.nodes || [], edges: wf.edges || [] },
+    workflowName: wf.name,
+    mode: 'manual_resume',
+    supabase,
+  });
+
+  try {
+    revalidatePath('/automations');
+  } catch {}
+  return { success: res.success, status: res.status, error: res.error };
+}
+
+export async function cancelExecutionRun(
+  workspaceId: string,
+  executionId: string
+): Promise<{ success: boolean; error?: string }> {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:publish',
+  });
+
+  const testStore = getTestStore();
+  if (testStore) {
+    const runs = testStore.workflowExecutions.get(session.workspaceId) || [];
+    testStore.workflowExecutions.set(
+      session.workspaceId,
+      runs.map((r) =>
+        r.id === executionId
+          ? { ...r, status: 'cancelled', completed_at: new Date().toISOString() }
+          : r
+      )
+    );
+    return { success: true };
+  }
+
+  const supabase = await createClient();
+  if (!supabase) return { success: false, error: 'Database unconfigured' };
+
+  const { error } = await supabase
+    .from('workflow_executions')
+    .update({ status: 'cancelled', completed_at: new Date().toISOString() })
+    .eq('workspace_id', session.workspaceId)
+    .eq('id', executionId);
+
+  if (error) return { success: false, error: error.message };
+  try {
+    revalidatePath('/automations');
+  } catch {}
+  return { success: true };
+}
+
 /**
- * Global CRM Event Dispatcher
- * Invoked by contacts, forms, and deals actions when business events occur.
+ * Global CRM & ERP Event Dispatcher
  */
 export async function dispatchCrmEventTriggers(
   workspaceId: string,
@@ -838,16 +1154,22 @@ export async function dispatchCrmEventTriggers(
   entityId: string,
   context?: { contactId?: string; [key: string]: any }
 ): Promise<void> {
-  const supabase = await createClient();
-  if (!supabase) return;
+  const testStore = getTestStore();
+  let workflows: any[] = [];
+  const supabase = testStore ? null : await createClient();
 
-  const { data: workflows } = await supabase
-    .from('automation_workflows')
-    .select('*')
-    .eq('workspace_id', workspaceId)
-    .eq('is_active', true);
+  if (testStore) {
+    workflows = (testStore.workflows.get(workspaceId) || []).filter((w) => w.is_active);
+  } else if (supabase) {
+    const { data } = await supabase
+      .from('automation_workflows')
+      .select('*')
+      .eq('workspace_id', workspaceId)
+      .eq('is_active', true);
+    workflows = data || [];
+  }
 
-  if (!workflows || workflows.length === 0) return;
+  if (workflows.length === 0) return;
 
   const matchingWorkflows = workflows.filter((wf: any) => {
     const actual = wf.trigger_config?.actual_trigger_type || wf.trigger_type;
@@ -857,7 +1179,6 @@ export async function dispatchCrmEventTriggers(
   if (matchingWorkflows.length === 0) return;
 
   for (const wf of matchingWorkflows) {
-    // Stage check for deal_stage_changed
     if (triggerType === 'deal_stage_changed' && wf.trigger_config?.target_stage) {
       if (
         wf.trigger_config.target_stage !== 'any' &&
@@ -867,7 +1188,6 @@ export async function dispatchCrmEventTriggers(
       }
     }
 
-    // Tag check for tag_added
     if (triggerType === 'tag_added' && wf.trigger_config?.tag) {
       if (context?.tag !== wf.trigger_config.tag) {
         continue;
@@ -905,12 +1225,32 @@ export async function dispatchCrmEventTriggers(
   }
 }
 
-// Backward-compatibility alias for legacy code and tests
 export async function updateWorkflow(
   workspaceId: string,
   id: string,
   payload: Partial<AutomationWorkflow>
 ): Promise<{ success: boolean; workflow?: AutomationWorkflow; error?: string }> {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission:
+      payload.is_active !== undefined || payload.status !== undefined
+        ? 'automations:publish'
+        : 'automations:write',
+  });
+
+  const testStore = getTestStore();
+  if (testStore) {
+    const list = testStore.workflows.get(session.workspaceId) || [];
+    const current = list.find((w) => w.id === id);
+    if (!current) return { success: false, error: 'Workflow not found' };
+    const updated = { ...current, ...payload, updated_at: new Date().toISOString() };
+    testStore.workflows.set(
+      session.workspaceId,
+      list.map((w) => (w.id === id ? updated : w))
+    );
+    return { success: true, workflow: normalizeWorkflowRow(updated) };
+  }
+
   const supabase = await createClient();
   if (!supabase) return { success: false, error: 'Database unconfigured' };
 
@@ -931,8 +1271,7 @@ export async function updateWorkflow(
   if (payload.nodes !== undefined) updateData.nodes = payload.nodes;
   if (payload.edges !== undefined) updateData.edges = payload.edges;
   if (payload.trigger_type !== undefined) {
-    const isLegacy = LEGACY_ALLOWED_TRIGGERS.has(payload.trigger_type);
-    updateData.trigger_type = isLegacy ? payload.trigger_type : 'contact_created';
+    updateData.trigger_type = payload.trigger_type;
     updateData.trigger_config = {
       ...(payload.trigger_config || {}),
       actual_trigger_type: payload.trigger_type,
@@ -942,7 +1281,7 @@ export async function updateWorkflow(
   let { data, error } = await supabase
     .from('automation_workflows')
     .update(updateData)
-    .eq('workspace_id', workspaceId)
+    .eq('workspace_id', session.workspaceId)
     .eq('id', id)
     .select()
     .single();
@@ -957,7 +1296,7 @@ export async function updateWorkflow(
       const retry = await supabase
         .from('automation_workflows')
         .update(updateData)
-        .eq('workspace_id', workspaceId)
+        .eq('workspace_id', session.workspaceId)
         .eq('id', id)
         .select()
         .single();
@@ -966,26 +1305,11 @@ export async function updateWorkflow(
     }
   }
 
-  if (error && (error.message.includes('edges') || error.message.includes('schema cache') || error.message.includes('column'))) {
-    delete updateData.nodes;
-    delete updateData.edges;
-    delete updateData.viewport;
-    delete updateData.status;
-    delete updateData.version;
-    const fallbackRes = await supabase
-      .from('automation_workflows')
-      .update(updateData)
-      .eq('workspace_id', workspaceId)
-      .eq('id', id)
-      .select()
-      .single();
-    data = fallbackRes.data;
-    error = fallbackRes.error;
-  }
-
   if (error) return { success: false, error: error.message };
 
-  revalidatePath('/automations');
+  try {
+    revalidatePath('/automations');
+  } catch {}
   return { success: true, workflow: normalizeWorkflowRow(data) };
 }
 
@@ -994,28 +1318,25 @@ export async function testRunWorkflow(
   workflowId: string,
   targetContactId?: string
 ) {
-  return testRunWorkflowGraph(workspaceId, workflowId, targetContactId ? { contact_id: targetContactId } : undefined);
+  return testRunWorkflowGraph(
+    workspaceId,
+    workflowId,
+    targetContactId ? { contact_id: targetContactId } : undefined
+  );
 }
 
 export async function getWorkflowLogs(workspaceId: string, workflowId?: string): Promise<AutomationLog[]> {
-  const supabase = await createClient();
-  if (!supabase) return [];
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId,
+    requiredPermission: 'automations:read',
+  });
 
-  let query = supabase
-    .from('workflow_executions')
-    .select('*, workflow:automation_workflows(name)')
-    .eq('workspace_id', workspaceId)
-    .order('created_at', { ascending: false })
-    .limit(50);
+  const executions = await getWorkflowExecutions(session.workspaceId, {
+    workflowId,
+    limit: 50,
+  });
 
-  if (workflowId) {
-    query = query.eq('workflow_id', workflowId);
-  }
-
-  const { data, error } = await query;
-  if (error || !data) return [];
-
-  return data.map((d: any) => ({
+  return executions.map((d: any) => ({
     id: d.id,
     workspace_id: d.workspace_id,
     workflow_id: d.workflow_id,

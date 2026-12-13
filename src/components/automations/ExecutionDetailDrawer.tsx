@@ -92,7 +92,7 @@ export function ExecutionDetailDrawer({
     try {
       const res = await retryExecution(workspaceId, executionId);
       if (res.success) {
-        setRetryFeedback('Retry dispatched! New execution run created.');
+        setRetryFeedback(`Checkpoint retry completed cleanly (status: ${res.status || 'succeeded'}). Completed upstream actions were preserved without duplication.`);
         if (onRetried) onRetried();
       } else {
         setRetryFeedback(`Retry failed: ${res.error}`);

@@ -41,6 +41,7 @@ export async function GET(request: NextRequest) {
 
     // 3. HMAC-sign state to prevent tampering
     const secretKey =
+      process.env.ENCRYPTION_SECRET ||
       process.env.ENCRYPTION_KEY ||
       process.env.GOOGLE_CLIENT_SECRET ||
       'digital_marketing_oauth_secret';

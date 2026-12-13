@@ -28,6 +28,13 @@ import {
   Hourglass,
   Square,
   Plus,
+  Bell,
+  Receipt,
+  Plane,
+  FileCheck2,
+  CreditCard,
+  AlertTriangle,
+  CalendarClock,
 } from 'lucide-react';
 
 const ICON_MAP: Record<string, React.ElementType> = {
@@ -48,6 +55,13 @@ const ICON_MAP: Record<string, React.ElementType> = {
   GitFork,
   Hourglass,
   Square,
+  Bell,
+  Receipt,
+  Plane,
+  FileCheck2,
+  CreditCard,
+  AlertTriangle,
+  CalendarClock,
 };
 
 interface NodeLibraryDrawerProps {

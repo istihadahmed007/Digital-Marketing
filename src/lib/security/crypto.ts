@@ -1,15 +1,16 @@
 import crypto from 'crypto';
 
-const DEFAULT_PROJECT_SECRET = 'bae354fed5611e5f7dac512141a36d687035ef227f8bbd5492909ac4801bd782';
+const LEGACY_FALLBACK_SECRET = 'bae354fed5611e5f7dac512141a36d687035ef227f8bbd5492909ac4801bd782';
 
 /**
- * Derives candidate 32-byte keys from available secrets to guarantee decryption across environments.
+ * Derives candidate 32-byte keys for decryption (supporting key rotation without breaking existing encrypted records).
  */
 function getCandidateKeys(): Buffer[] {
   const candidates: string[] = [];
-  if (process.env.ENCRYPTION_SECRET) candidates.push(process.env.ENCRYPTION_SECRET);
-  candidates.push(DEFAULT_PROJECT_SECRET);
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY) candidates.push(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  if (process.env.ENCRYPTION_SECRET) candidates.push(process.env.ENCRYPTION_SECRET.trim());
+  if (process.env.ENCRYPTION_KEY) candidates.push(process.env.ENCRYPTION_KEY.trim());
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) candidates.push(process.env.SUPABASE_SERVICE_ROLE_KEY.trim());
+  candidates.push(LEGACY_FALLBACK_SECRET);
   candidates.push('nexusmark-default-server-vault-key-32b!');
 
   const unique = Array.from(new Set(candidates.filter(Boolean)));
@@ -17,7 +18,18 @@ function getCandidateKeys(): Buffer[] {
 }
 
 function getEncryptionKey(): Buffer {
-  const secret = process.env.ENCRYPTION_SECRET || DEFAULT_PROJECT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || 'nexusmark-default-server-vault-key-32b!';
+  const configuredSecret =
+    process.env.ENCRYPTION_SECRET?.trim() ||
+    process.env.ENCRYPTION_KEY?.trim() ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+
+  if (!configuredSecret && process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'Security Configuration Error: ENCRYPTION_SECRET must be set in production before encrypting API credentials.'
+    );
+  }
+
+  const secret = configuredSecret || LEGACY_FALLBACK_SECRET;
   return crypto.createHash('sha256').update(secret).digest();
 }
 
@@ -48,7 +60,6 @@ export function decryptSecret(encryptedPayload: string): string | null {
   if (!encryptedPayload) return null;
   const parts = encryptedPayload.split(':');
   if (parts.length !== 3) {
-    // If not in encrypted format (e.g. legacy plain value), return as-is
     return encryptedPayload;
   }
 
@@ -81,7 +92,6 @@ export function decryptSecret(encryptedPayload: string): string | null {
 
 /**
  * Masks sensitive secret keys for safe display in UI or logs.
- * Example: 're_1234567890abcdef' -> 're_••••••••cdef'
  */
 export function maskSecret(secret?: string | null): string {
   if (!secret) return '';

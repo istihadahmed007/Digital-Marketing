@@ -12,7 +12,18 @@ export type TriggerNodeType =
   | 'deal_stage_changed'
   | 'tag_added'
   | 'schedule'
-  | 'webhook_incoming';
+  | 'webhook_incoming'
+  | 'enquiry_received'
+  | 'quotation_created'
+  | 'quotation_unaccepted'
+  | 'booking_confirmed'
+  | 'visa_updated'
+  | 'payment_received'
+  | 'invoice_due_soon'
+  | 'invoice_overdue'
+  | 'travel_approaching'
+  | 'supplier_payment_due'
+  | 'lead_inactive';
 
 export type ActionNodeType =
   | 'create_task'
@@ -20,7 +31,10 @@ export type ActionNodeType =
   | 'add_remove_tag'
   | 'update_deal_stage'
   | 'send_email'
-  | 'webhook_request';
+  | 'webhook_request'
+  | 'send_notification'
+  | 'assign_lead'
+  | 'generate_receipt';
 
 export type LogicNodeType =
   | 'if_else'
@@ -92,6 +106,7 @@ export type ExecutionStatus =
   | 'succeeded'
   | 'failed'
   | 'waiting'
+  | 'paused'
   | 'cancelled';
 
 export type NodeExecutionStatus =
@@ -115,6 +130,11 @@ export interface WorkflowExecution {
   retry_count: number;
   max_retries: number;
   next_retry_at?: string | null;
+  checkpoint_node_id?: string | null;
+  resume_after_node_ids?: string[];
+  resume_at?: string | null;
+  execution_context?: Record<string, any>;
+  paused_at?: string | null;
   error_message?: string | null;
   started_at: string;
   completed_at?: string | null;
