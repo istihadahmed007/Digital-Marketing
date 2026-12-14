@@ -358,12 +358,12 @@ function CustomersDirectoryInner() {
       {/* Customers Table */}
       {loading ? (
         <div className="glass-panel-opaque p-14 flex flex-col items-center justify-center gap-2">
-          <Loader2 className="w-7 h-7 text-blue-600 animate-spin" />
+          <Loader2 className="w-7 h-7 text-[#2E5A14] animate-spin" />
           <p className="text-xs text-slate-500">Loading unified customer profiles...</p>
         </div>
       ) : customers.length === 0 ? (
         <div className="glass-panel-opaque p-12 text-center space-y-3">
-          <div className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 mx-auto flex items-center justify-center">
+          <div className="w-11 h-11 rounded-2xl bg-[#EBF7D8] text-[#2E5A14] mx-auto flex items-center justify-center">
             <Users className="w-5 h-5" />
           </div>
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">No customers match your current view</h2>
@@ -394,11 +394,11 @@ function CustomersDirectoryInner() {
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {customers.map((c) => (
-                  <tr key={c.id} className="hover:bg-blue-50/35 dark:hover:bg-slate-800/40 transition">
+                  <tr key={c.id} className="hover:bg-[#EBF7D8] dark:hover:bg-slate-800/40 transition">
                     <td className="p-3.5">
                       <Link
                         href={`/customers/${c.id}`}
-                        className="font-bold text-slate-900 dark:text-white hover:text-blue-700 inline-flex items-center gap-1"
+                        className="font-bold text-slate-900 dark:text-white hover:text-[#142E22] inline-flex items-center gap-1"
                       >
                         <span>{c.first_name} {c.last_name}</span>
                         <ExternalLink className="w-3 h-3 text-slate-400" />
@@ -419,7 +419,7 @@ function CustomersDirectoryInner() {
                     </td>
 
                     <td className="p-3.5">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-sky-300 capitalize">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EBF7D8] text-[#2E5A14] dark:bg-[#1F3A2A] dark:text-[#9AE635] capitalize">
                         {c.customer_segment || 'individual'}
                       </span>
                     </td>
@@ -457,7 +457,7 @@ function CustomersDirectoryInner() {
                     <td className="p-3.5 text-right space-x-2.5">
                       <Link
                         href={`/customers/${c.id}`}
-                        className="text-blue-700 dark:text-sky-400 font-semibold hover:underline"
+                        className="text-[#2E5A14] dark:text-[#9AE635] font-semibold hover:underline"
                       >
                         360° Profile
                       </Link>
@@ -517,7 +517,7 @@ function CustomersDirectoryInner() {
 
       {/* Add / Edit Unified Customer Modal with Duplicate Detection */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50">
           <div className="w-full max-w-2xl glass-panel-opaque p-6 max-h-[90vh] overflow-y-auto space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -546,7 +546,7 @@ function CustomersDirectoryInner() {
                         </span>
                         <Link
                           href={`/customers/${dup.existingContact.id}`}
-                          className="text-blue-700 font-bold hover:underline"
+                          className="text-[#2E5A14] font-bold hover:underline"
                         >
                           Open Existing Profile →
                         </Link>
@@ -735,7 +735,7 @@ function CustomersDirectoryInner() {
                 type="checkbox"
                 checked={portalEnabled}
                 onChange={(e) => setPortalEnabled(e.target.checked)}
-                className="rounded border-slate-300 text-blue-600"
+                className="rounded border-slate-300 text-[#2E5A14]"
               />
               <span>Enable Customer Self-Service Portal access for this customer</span>
             </label>

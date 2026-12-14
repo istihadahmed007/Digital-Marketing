@@ -176,10 +176,10 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
   };
 
   const platformBadgeColor: Record<string, string> = {
-    facebook: 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 border-blue-200',
+    facebook: 'bg-[#EBF7D8] text-[#2E5A14] dark:bg-[#1F3A2A] dark:text-[#9AE635] border-[#E5EAE7]',
     instagram: 'bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-400 border-pink-200',
     youtube_shorts: 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400 border-red-200',
-    tiktok: 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-400 border-purple-200',
+    tiktok: 'bg-[#EBF7D8] text-[#2E5A14] dark:bg-[#1F3A2A] dark:text-[#9AE635] border-[#E5EAE7]',
     blog: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200',
     email: 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border-amber-200',
   };
@@ -187,31 +187,31 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#75D2EE]/25">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#9AE635]/25">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#D7F1FA] text-[#167AA0] dark:bg-[#167AA0]/30 dark:text-[#75D2EE] border border-[#75D2EE]/40 flex items-center gap-1">
+            <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#EBF7D8] text-[#142E22] dark:bg-[#142E22]/30 dark:text-[#9AE635] border border-[#9AE635]/40 flex items-center gap-1">
               <CalendarIcon className="w-3.5 h-3.5" />
               Content Schedule
             </span>
-            <h1 className="text-2xl font-black tracking-tight text-[#17364A] dark:text-white">
+            <h1 className="text-2xl font-black tracking-tight text-[#111C16] dark:text-white">
               Marketing Calendar &amp; Publishing
             </h1>
           </div>
-          <p className="text-xs text-[#526D7D] dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
+          <p className="text-xs text-[#526058] dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
             Multi-platform scheduling canvas with approval workflows, idempotent publish triggers, and official API fallbacks.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {/* View switcher */}
-          <div className="inline-flex p-1 rounded-2xl bg-white/70 dark:bg-slate-900/60 border border-[#75D2EE]/30 shadow-xs">
+          <div className="inline-flex p-1 rounded-2xl bg-white/70 dark:bg-slate-900/60 border border-[#9AE635]/30 shadow-xs">
             <button
               onClick={() => setViewMode('calendar')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                 viewMode === 'calendar'
-                  ? 'bg-[#167AA0] text-white shadow-2xs'
-                  : 'text-[#526D7D] hover:text-[#17364A]'
+                  ? 'bg-[#142E22] text-white shadow-2xs'
+                  : 'text-[#526058] hover:text-[#111C16]'
               }`}
             >
               Calendar View
@@ -220,8 +220,8 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
               onClick={() => setViewMode('list')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                 viewMode === 'list'
-                  ? 'bg-[#167AA0] text-white shadow-2xs'
-                  : 'text-[#526D7D] hover:text-[#17364A]'
+                  ? 'bg-[#142E22] text-white shadow-2xs'
+                  : 'text-[#526058] hover:text-[#111C16]'
               }`}
             >
               List View
@@ -230,7 +230,7 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
 
           <Link
             href="/ai-studio"
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-[#167AA0] hover:bg-[#0E526E] text-white transition shadow-xs glass-button-press"
+            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-[#142E22] hover:bg-[#0E2218] text-white transition shadow-xs glass-button-press"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Draft New Post</span>
@@ -239,21 +239,21 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
       </div>
 
       {/* Filter Bar */}
-      <div className="p-4 glass-panel rounded-2xl border border-[#75D2EE]/40 shadow-xs flex flex-wrap items-center justify-between gap-4 text-xs">
+      <div className="p-4 glass-panel rounded-2xl border border-[#9AE635]/40 shadow-xs flex flex-wrap items-center justify-between gap-4 text-xs">
         {/* Month Navigator */}
         <div className="flex items-center gap-2">
           <button
             onClick={handlePrevMonth}
-            className="p-1.5 rounded-xl bg-white/80 dark:bg-slate-800 border border-[#75D2EE]/30 text-[#17364A] dark:text-white hover:bg-[#D7F1FA]/30 cursor-pointer"
+            className="p-1.5 rounded-xl bg-white/80 dark:bg-slate-800 border border-[#9AE635]/30 text-[#111C16] dark:text-white hover:bg-[#EBF7D8]/30 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="font-bold text-sm text-[#17364A] dark:text-white px-2">
+          <span className="font-bold text-sm text-[#111C16] dark:text-white px-2">
             {monthName} {year}
           </span>
           <button
             onClick={handleNextMonth}
-            className="p-1.5 rounded-xl bg-white/80 dark:bg-slate-800 border border-[#75D2EE]/30 text-[#17364A] dark:text-white hover:bg-[#D7F1FA]/30 cursor-pointer"
+            className="p-1.5 rounded-xl bg-white/80 dark:bg-slate-800 border border-[#9AE635]/30 text-[#111C16] dark:text-white hover:bg-[#EBF7D8]/30 cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -262,12 +262,12 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
         {/* Filters */}
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1.5">
-            <Filter className="w-3.5 h-3.5 text-[#526D7D]" />
-            <span className="font-semibold text-[#17364A] dark:text-slate-300">Platform:</span>
+            <Filter className="w-3.5 h-3.5 text-[#526058]" />
+            <span className="font-semibold text-[#111C16] dark:text-slate-300">Platform:</span>
             <select
               value={platformFilter}
               onChange={(e) => setPlatformFilter(e.target.value)}
-              className="px-2.5 py-1 bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/30 rounded-lg text-[#17364A] dark:text-slate-300 focus:outline-hidden"
+              className="px-2.5 py-1 bg-white/70 dark:bg-slate-800 border border-[#9AE635]/30 rounded-lg text-[#111C16] dark:text-slate-300 focus:outline-hidden"
             >
               <option value="all">All Channels</option>
               <option value="facebook">Facebook</option>
@@ -280,11 +280,11 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="font-semibold text-[#17364A] dark:text-slate-300">Status:</span>
+            <span className="font-semibold text-[#111C16] dark:text-slate-300">Status:</span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-2.5 py-1 bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/30 rounded-lg text-[#17364A] dark:text-slate-300 focus:outline-hidden"
+              className="px-2.5 py-1 bg-white/70 dark:bg-slate-800 border border-[#9AE635]/30 rounded-lg text-[#111C16] dark:text-slate-300 focus:outline-hidden"
             >
               <option value="all">All Statuses</option>
               <option value="draft">Draft</option>
@@ -298,16 +298,16 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
 
       {/* Main Calendar Grid View */}
       {viewMode === 'calendar' ? (
-        <div className="glass-panel rounded-2xl border border-[#75D2EE]/45 shadow-xs overflow-hidden">
+        <div className="glass-panel rounded-2xl border border-[#9AE635]/45 shadow-xs overflow-hidden">
           {/* Days of week header */}
-          <div className="grid grid-cols-7 bg-[#D7F1FA]/30 dark:bg-[#17364A]/30 border-b border-[#75D2EE]/25 text-center text-xs font-bold text-[#17364A] dark:text-slate-300 py-2.5">
+          <div className="grid grid-cols-7 bg-[#EBF7D8]/30 dark:bg-[#111C16]/30 border-b border-[#9AE635]/25 text-center text-xs font-bold text-[#111C16] dark:text-slate-300 py-2.5">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
               <span key={d}>{d}</span>
             ))}
           </div>
 
           {/* Calendar Day Cells */}
-          <div className="grid grid-cols-7 divide-x divide-y divide-[#75D2EE]/15">
+          <div className="grid grid-cols-7 divide-x divide-y divide-[#9AE635]/15">
             {/* Empty offset days */}
             {Array.from({ length: firstDayIndex }).map((_, i) => (
               <div key={`empty-${i}`} className="min-h-[110px] bg-slate-50/40 dark:bg-slate-900/30 p-2" />
@@ -325,22 +325,22 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
               return (
                 <div
                   key={`day-${day}`}
-                  className={`min-h-[110px] p-2 transition-colors hover:bg-[#D7F1FA]/20 dark:hover:bg-[#17364A]/20 flex flex-col justify-between ${
-                    isToday ? 'bg-[#D7F1FA]/35 dark:bg-sky-950/40' : ''
+                  className={`min-h-[110px] p-2 transition-colors hover:bg-[#EBF7D8]/20 dark:hover:bg-[#111C16]/20 flex flex-col justify-between ${
+                    isToday ? 'bg-[#EBF7D8]/35 dark:bg-[#1F3A2A]' : ''
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span
                       className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center ${
                         isToday
-                          ? 'bg-[#167AA0] text-white shadow-2xs'
-                          : 'text-[#17364A] dark:text-slate-300'
+                          ? 'bg-[#142E22] text-white shadow-2xs'
+                          : 'text-[#111C16] dark:text-slate-300'
                       }`}
                     >
                       {day}
                     </span>
                     {dayPosts.length > 0 && (
-                      <span className="text-[10px] font-bold text-[#526D7D]">
+                      <span className="text-[10px] font-bold text-[#526058]">
                         {dayPosts.length}
                       </span>
                     )}
@@ -370,17 +370,17 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
         </div>
       ) : (
         /* List / Table View */
-        <div className="glass-panel-opaque rounded-2xl overflow-hidden shadow-xs border border-[#75D2EE]/30">
+        <div className="glass-panel-opaque rounded-2xl overflow-hidden shadow-xs border border-[#9AE635]/30">
           {filteredPosts.length === 0 ? (
-            <div className="p-16 text-center text-[#526D7D] space-y-2">
-              <CalendarIcon className="w-10 h-10 mx-auto text-[#75D2EE]" />
-              <p className="text-sm font-bold text-[#17364A] dark:text-white">No posts scheduled</p>
+            <div className="p-16 text-center text-[#526058] space-y-2">
+              <CalendarIcon className="w-10 h-10 mx-auto text-[#9AE635]" />
+              <p className="text-sm font-bold text-[#111C16] dark:text-white">No posts scheduled</p>
               <p className="text-xs">Draft and schedule your first multi-platform post from the AI Content Studio.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#D7F1FA]/40 dark:bg-[#17364A]/40 border-b border-[#75D2EE]/30 font-bold text-[#17364A] dark:text-slate-300">
+                <thead className="bg-[#EBF7D8]/40 dark:bg-[#111C16]/40 border-b border-[#9AE635]/30 font-bold text-[#111C16] dark:text-slate-300">
                   <tr>
                     <th className="p-3.5">Post Title</th>
                     <th className="p-3.5">Platform</th>
@@ -390,20 +390,20 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
                     <th className="p-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#75D2EE]/15 text-[#17364A] dark:text-slate-300">
+                <tbody className="divide-y divide-[#9AE635]/15 text-[#111C16] dark:text-slate-300">
                   {filteredPosts.map((post) => (
                     <tr
                       key={post.id}
                       onClick={() => setSelectedPost(post)}
-                      className="hover:bg-[#D7F1FA]/20 dark:hover:bg-[#17364A]/30 cursor-pointer transition"
+                      className="hover:bg-[#EBF7D8]/20 dark:hover:bg-[#111C16]/30 cursor-pointer transition"
                     >
-                      <td className="p-3.5 font-bold text-[#17364A] dark:text-white max-w-xs truncate">
+                      <td className="p-3.5 font-bold text-[#111C16] dark:text-white max-w-xs truncate">
                         {post.title}
                       </td>
-                      <td className="p-3.5 font-bold uppercase tracking-wider text-[11px] text-[#167AA0] dark:text-[#75D2EE]">
+                      <td className="p-3.5 font-bold uppercase tracking-wider text-[11px] text-[#142E22] dark:text-[#9AE635]">
                         {post.platform.replace('_', ' ')}
                       </td>
-                      <td className="p-3.5 font-mono text-[#526D7D]">
+                      <td className="p-3.5 font-mono text-[#526058]">
                         {post.scheduled_at ? new Date(post.scheduled_at).toLocaleString() : 'Unscheduled'}
                       </td>
                       <td className="p-3.5">
@@ -427,7 +427,7 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
                             post.publishing_status === 'published'
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : post.publishing_status === 'scheduled'
-                              ? 'bg-[#D7F1FA] text-[#167AA0] border border-[#75D2EE]/40'
+                              ? 'bg-[#EBF7D8] text-[#142E22] border border-[#9AE635]/40'
                               : post.publishing_status === 'failed'
                               ? 'bg-rose-50 text-rose-700 border border-rose-200'
                               : 'bg-slate-100 text-slate-700'
@@ -442,7 +442,7 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
                             e.stopPropagation();
                             setSelectedPost(post);
                           }}
-                          className="px-2.5 py-1 bg-white/80 dark:bg-slate-800 hover:bg-[#D7F1FA]/40 border border-[#75D2EE]/30 rounded-lg text-xs font-semibold transition cursor-pointer"
+                          className="px-2.5 py-1 bg-white/80 dark:bg-slate-800 hover:bg-[#EBF7D8]/40 border border-[#9AE635]/30 rounded-lg text-xs font-semibold transition cursor-pointer"
                         >
                           Inspect
                         </button>
@@ -460,26 +460,26 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
       {selectedPost && (
         <div className="fixed inset-0 z-50 flex items-center justify-end animate-in fade-in duration-140">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/40"
             onClick={() => setSelectedPost(null)}
           />
 
-          <div className="relative w-full max-w-lg bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl h-full shadow-2xl p-6 z-10 overflow-y-auto flex flex-col justify-between space-y-6">
+          <div className="relative w-full max-w-lg bg-white/95 dark:bg-slate-900/95 h-full shadow-2xl p-6 z-10 overflow-y-auto flex flex-col justify-between space-y-6">
             <div className="space-y-5">
               {/* Header */}
-              <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#75D2EE]/25">
+              <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#9AE635]/25">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#D7F1FA] text-[#167AA0] dark:bg-[#167AA0]/30 dark:text-[#75D2EE]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#EBF7D8] text-[#142E22] dark:bg-[#142E22]/30 dark:text-[#9AE635]">
                     {selectedPost.platform.replace('_', ' ')}
                   </span>
-                  <h3 className="text-base font-bold text-[#17364A] dark:text-white mt-1.5">
+                  <h3 className="text-base font-bold text-[#111C16] dark:text-white mt-1.5">
                     {selectedPost.title}
                   </h3>
                 </div>
 
                 <button
                   onClick={() => setSelectedPost(null)}
-                  className="p-1.5 rounded-xl text-[#526D7D] hover:text-[#17364A] hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  className="p-1.5 rounded-xl text-[#526058] hover:text-[#111C16] hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   ✕
                 </button>
@@ -487,16 +487,16 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
 
               {/* Status Badges */}
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded-xl bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/30">
-                  <span className="text-[10px] font-bold text-[#526D7D] uppercase">Approval Status</span>
-                  <p className="font-bold text-[#17364A] dark:text-white mt-0.5 capitalize">
+                <div className="p-3 rounded-xl bg-white/70 dark:bg-slate-800 border border-[#9AE635]/30">
+                  <span className="text-[10px] font-bold text-[#526058] uppercase">Approval Status</span>
+                  <p className="font-bold text-[#111C16] dark:text-white mt-0.5 capitalize">
                     {selectedPost.approval_status.replace('_', ' ')}
                   </p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/30">
-                  <span className="text-[10px] font-bold text-[#526D7D] uppercase">Publishing Status</span>
-                  <p className="font-bold text-[#167AA0] dark:text-[#75D2EE] mt-0.5 capitalize">
+                <div className="p-3 rounded-xl bg-white/70 dark:bg-slate-800 border border-[#9AE635]/30">
+                  <span className="text-[10px] font-bold text-[#526058] uppercase">Publishing Status</span>
+                  <p className="font-bold text-[#142E22] dark:text-[#9AE635] mt-0.5 capitalize">
                     {selectedPost.publishing_status}
                   </p>
                 </div>
@@ -504,11 +504,11 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
 
               {/* Scheduled Date */}
               {selectedPost.scheduled_at && (
-                <div className="p-3 bg-white/70 dark:bg-slate-800 rounded-xl border border-[#75D2EE]/30 text-xs flex items-center justify-between">
-                  <span className="text-[#526D7D] flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#167AA0]" /> Scheduled For:
+                <div className="p-3 bg-white/70 dark:bg-slate-800 rounded-xl border border-[#9AE635]/30 text-xs flex items-center justify-between">
+                  <span className="text-[#526058] flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[#142E22]" /> Scheduled For:
                   </span>
-                  <span className="font-mono font-bold text-[#17364A] dark:text-white">
+                  <span className="font-mono font-bold text-[#111C16] dark:text-white">
                     {new Date(selectedPost.scheduled_at).toLocaleString()} ({selectedPost.timezone})
                   </span>
                 </div>
@@ -517,17 +517,17 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
               {/* Content Box */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-bold text-[#526D7D] uppercase tracking-wider">
+                  <label className="text-xs font-bold text-[#526058] uppercase tracking-wider">
                     Post Content
                   </label>
                   <button
                     onClick={() => handleCopy(selectedPost.content, 'modal-content')}
-                    className="text-[11px] text-[#167AA0] font-bold hover:underline"
+                    className="text-[11px] text-[#142E22] font-bold hover:underline"
                   >
                     {copiedKey === 'modal-content' ? 'Copied!' : 'Copy Text'}
                   </button>
                 </div>
-                <div className="p-3 bg-white/70 dark:bg-slate-800 rounded-xl border border-[#75D2EE]/30 text-xs text-[#17364A] dark:text-slate-200 whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto">
+                <div className="p-3 bg-white/70 dark:bg-slate-800 rounded-xl border border-[#9AE635]/30 text-xs text-[#111C16] dark:text-slate-200 whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto">
                   {selectedPost.content}
                 </div>
               </div>
@@ -536,17 +536,17 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
               {selectedPost.content_bn && (
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-xs font-bold text-[#167AA0] uppercase tracking-wider">
+                    <label className="text-xs font-bold text-[#142E22] uppercase tracking-wider">
                       বাংলা ভার্সন (Bangla Version)
                     </label>
                     <button
                       onClick={() => handleCopy(selectedPost.content_bn || '', 'modal-bn')}
-                      className="text-[11px] text-[#167AA0] font-bold hover:underline"
+                      className="text-[11px] text-[#142E22] font-bold hover:underline"
                     >
                       {copiedKey === 'modal-bn' ? 'Copied!' : 'কপি করুন'}
                     </button>
                   </div>
-                  <div className="p-3 bg-white/70 dark:bg-slate-800 rounded-xl border border-[#75D2EE]/30 text-xs text-[#17364A] dark:text-slate-200 whitespace-pre-wrap leading-relaxed max-h-36 overflow-y-auto">
+                  <div className="p-3 bg-white/70 dark:bg-slate-800 rounded-xl border border-[#9AE635]/30 text-xs text-[#111C16] dark:text-slate-200 whitespace-pre-wrap leading-relaxed max-h-36 overflow-y-auto">
                     {selectedPost.content_bn}
                   </div>
                 </div>
@@ -558,7 +558,7 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
                   {selectedPost.hashtags.map((h, i) => (
                     <span
                       key={i}
-                      className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#D7F1FA] text-[#167AA0]"
+                      className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#EBF7D8] text-[#142E22]"
                     >
                       {h}
                     </span>
@@ -595,7 +595,7 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
             </div>
 
             {/* Bottom Actions */}
-            <div className="pt-4 border-t border-[#75D2EE]/25 space-y-3">
+            <div className="pt-4 border-t border-[#9AE635]/25 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   {selectedPost.approval_status !== 'approved' && (
@@ -611,7 +611,7 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
                   <button
                     onClick={() => handlePublishNow(selectedPost.id)}
                     disabled={actionLoading}
-                    className="px-3 py-1.5 rounded-xl bg-[#167AA0] hover:bg-[#0E526E] text-white text-xs font-bold cursor-pointer glass-button-press"
+                    className="px-3 py-1.5 rounded-xl bg-[#142E22] hover:bg-[#0E2218] text-white text-xs font-bold cursor-pointer glass-button-press"
                   >
                     Publish Now
                   </button>
@@ -621,7 +621,7 @@ export function MarketingCalendarClient({ initialPosts, workspaceId }: Props) {
                   <button
                     onClick={() => handleDuplicate(selectedPost.id)}
                     disabled={actionLoading}
-                    className="p-2 rounded-xl bg-white/80 dark:bg-slate-800 border border-[#75D2EE]/30 text-[#526D7D] hover:text-[#17364A] cursor-pointer"
+                    className="p-2 rounded-xl bg-white/80 dark:bg-slate-800 border border-[#9AE635]/30 text-[#526058] hover:text-[#111C16] cursor-pointer"
                     title="Duplicate post"
                   >
                     <Copy className="w-4 h-4" />

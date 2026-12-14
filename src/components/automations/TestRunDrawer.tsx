@@ -142,7 +142,7 @@ export function TestRunDrawer({
             type="button"
             disabled={running}
             onClick={handleRunTest}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition disabled:opacity-50 shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-[#142E22] hover:bg-[#2E5A14] text-white transition disabled:opacity-50 shadow-xs"
           >
             {running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5 fill-current" />}
             <span>Run Test</span>
@@ -153,7 +153,7 @@ export function TestRunDrawer({
         {emailNodes.length > 0 && (
           <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-              <Mail className="w-3.5 h-3.5 text-indigo-400" />
+              <Mail className="w-3.5 h-3.5 text-[#4A5951]" />
               <span>Real Test Email Preview</span>
             </div>
             <p className="text-[11px] text-slate-400 leading-relaxed">
@@ -169,12 +169,12 @@ export function TestRunDrawer({
                   className="w-full text-left px-3 py-2 text-xs rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 transition flex items-center justify-between"
                 >
                   <span className="truncate">Send test for &ldquo;{n.label}&rdquo;</span>
-                  <span className="text-[10px] text-indigo-400 font-semibold shrink-0">Send to Me</span>
+                  <span className="text-[10px] text-[#4A5951] font-semibold shrink-0">Send to Me</span>
                 </button>
               ))}
             </div>
             {testEmailFeedback && (
-              <p className="text-[11px] text-indigo-300 bg-indigo-950/40 p-2 rounded-lg border border-indigo-900/50">
+              <p className="text-[11px] text-[#4A5951] dark:text-[#A7BDB1] bg-[#F2F5F3] dark:bg-[#1F3A2A] p-2 rounded-lg border border-[#E5EAE7] dark:border-white/10">
                 {testEmailFeedback}
               </p>
             )}

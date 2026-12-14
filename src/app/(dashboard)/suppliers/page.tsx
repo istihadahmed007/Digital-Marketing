@@ -140,7 +140,7 @@ export default function SuppliersPage() {
             href="/accounting?tab=payables"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs rounded-xl erp-btn-secondary"
           >
-            <BookOpenCheck className="w-3.5 h-3.5 text-blue-600" />
+            <BookOpenCheck className="w-3.5 h-3.5 text-[#2E5A14]" />
             <span>Supplier Payables (AP)</span>
           </Link>
           <button
@@ -193,12 +193,12 @@ export default function SuppliersPage() {
 
       {loading ? (
         <div className="glass-panel-opaque p-12 flex flex-col items-center justify-center gap-2">
-          <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
+          <Loader2 className="w-6 h-6 text-[#2E5A14] animate-spin" />
           <p className="text-xs text-slate-500">Loading suppliers...</p>
         </div>
       ) : suppliers.length === 0 ? (
         <div className="glass-panel-opaque p-12 text-center space-y-3">
-          <Building2 className="w-8 h-8 text-blue-600 mx-auto" />
+          <Building2 className="w-8 h-8 text-[#2E5A14] mx-auto" />
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">No suppliers added yet</h2>
           <p className="text-xs text-slate-500">Add your airline, hotel, DMC, and visa partners to track booking costs and accounts payable.</p>
           <button onClick={() => openModal()} className="px-4 py-2 text-xs rounded-xl erp-btn-primary cursor-pointer">
@@ -221,12 +221,12 @@ export default function SuppliersPage() {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {suppliers.map((s) => (
-                <tr key={s.id} className="hover:bg-blue-50/30">
+                <tr key={s.id} className="hover:bg-[#EBF7D8]">
                   <td className="p-3.5">
                     <span className="font-bold text-slate-900 dark:text-white block">{s.name}</span>
                     {s.email && <span className="text-[11px] font-mono text-slate-500">{s.email}</span>}
                   </td>
-                  <td className="p-3.5 capitalize font-semibold text-blue-700">
+                  <td className="p-3.5 capitalize font-semibold text-[#2E5A14]">
                     {s.category.replace('_', ' ')}
                   </td>
                   <td className="p-3.5">
@@ -248,7 +248,7 @@ export default function SuppliersPage() {
                   <td className="p-3.5 text-right">
                     <button
                       onClick={() => openModal(s)}
-                      className="text-blue-700 font-semibold hover:underline cursor-pointer"
+                      className="text-[#2E5A14] font-semibold hover:underline cursor-pointer"
                     >
                       Edit
                     </button>
@@ -261,7 +261,7 @@ export default function SuppliersPage() {
       )}
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50">
           <div className="w-full max-w-xl glass-panel-opaque p-6 space-y-4 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">

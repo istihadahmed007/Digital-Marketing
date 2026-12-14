@@ -78,15 +78,15 @@ export function JourneyFilters({
   };
 
   return (
-    <div className="glass-panel rounded-2xl p-4 md:p-5 border border-sky-200/70 shadow-xs space-y-4">
+    <div className="glass-panel rounded-2xl p-4 md:p-5 border border-[#E5EAE7] shadow-xs space-y-4">
       {/* Top Filter Bar Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-sky-100 dark:border-sky-900/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5EAE7] dark:border-white/15">
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-[#167AA0] dark:text-sky-400" />
-          <span className="text-xs font-bold text-[#17364A] dark:text-white uppercase tracking-wider">
+          <Filter className="w-4 h-4 text-[#142E22] dark:text-[#9AE635]" />
+          <span className="text-xs font-bold text-[#111C16] dark:text-white uppercase tracking-wider">
             Filter Journey Touchpoints
           </span>
-          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#EBF7D8] dark:bg-[#1F3A2A] text-[#2E5A14] dark:text-[#9AE635]">
             Showing {activityCount} of {totalCount} items
           </span>
         </div>
@@ -119,8 +119,8 @@ export function JourneyFilters({
                   onClick={() => onFilterChange({ ...filters, stage: opt.value })}
                   className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-sky-600 text-white font-semibold shadow-xs'
-                      : 'bg-white/70 dark:bg-slate-900/60 border border-sky-200/70 text-slate-700 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-slate-800'
+                      ? 'bg-[#142E22] text-white font-semibold shadow-xs'
+                      : 'bg-white/70 dark:bg-slate-900/60 border border-[#E5EAE7] text-slate-700 dark:text-slate-300 hover:bg-[#EBF7D8] dark:hover:bg-slate-800'
                   }`}
                 >
                   {opt.label}
@@ -133,7 +133,7 @@ export function JourneyFilters({
         {/* Dimension 2: Channel */}
         <div className="space-y-1.5">
           <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-            <Radio className="w-3.5 h-3.5 text-indigo-600" />
+            <Radio className="w-3.5 h-3.5 text-[#2E5A14]" />
             <span>Channel Touchpoint</span>
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -146,8 +146,8 @@ export function JourneyFilters({
                   onClick={() => onFilterChange({ ...filters, channel: opt.value })}
                   className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-indigo-600 text-white font-semibold shadow-xs'
-                      : 'bg-white/70 dark:bg-slate-900/60 border border-sky-200/70 text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-800'
+                      ? 'bg-[#142E22] text-white font-semibold shadow-xs'
+                      : 'bg-white/70 dark:bg-slate-900/60 border border-[#E5EAE7] text-slate-700 dark:text-slate-300 hover:bg-[#EBF7D8] dark:hover:bg-slate-800'
                   }`}
                 >
                   <Icon className="w-3 h-3" />
@@ -161,7 +161,7 @@ export function JourneyFilters({
         {/* Dimension 3: Time State & Search */}
         <div className="space-y-1.5">
           <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-            <Clock className="w-3.5 h-3.5 text-sky-600" />
+            <Clock className="w-3.5 h-3.5 text-[#2E5A14]" />
             <span>Time Coordinate</span>
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -173,8 +173,8 @@ export function JourneyFilters({
                   onClick={() => onFilterChange({ ...filters, timeState: opt.value })}
                   className={`px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-sky-700 text-white font-semibold shadow-xs'
-                      : 'bg-white/70 dark:bg-slate-900/60 border border-sky-200/70 text-slate-700 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-slate-800'
+                      ? 'bg-[#142E22] text-white font-semibold shadow-xs'
+                      : 'bg-white/70 dark:bg-slate-900/60 border border-[#E5EAE7] text-slate-700 dark:text-slate-300 hover:bg-[#EBF7D8] dark:hover:bg-slate-800'
                   }`}
                 >
                   {opt.label}

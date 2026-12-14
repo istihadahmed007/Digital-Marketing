@@ -162,12 +162,12 @@ export default function ExpensesPage() {
 
       {loading ? (
         <div className="glass-panel-opaque p-12 flex flex-col items-center justify-center gap-2">
-          <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
+          <Loader2 className="w-6 h-6 text-[#2E5A14] animate-spin" />
           <p className="text-xs text-slate-500">Loading expenses...</p>
         </div>
       ) : expenses.length === 0 ? (
         <div className="glass-panel-opaque p-12 text-center space-y-3">
-          <Wallet className="w-8 h-8 text-blue-600 mx-auto" />
+          <Wallet className="w-8 h-8 text-[#2E5A14] mx-auto" />
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">No expenses recorded yet</h2>
           <p className="text-xs text-slate-500">Record rent, salaries, marketing, or office expenses to track monthly cash flow and P&amp;L accurately.</p>
           <button onClick={() => setModalOpen(true)} className="px-4 py-2 text-xs rounded-xl erp-btn-primary cursor-pointer">
@@ -189,8 +189,8 @@ export default function ExpensesPage() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {expenses.map((exp) => (
-                <tr key={exp.id} className="hover:bg-blue-50/30">
-                  <td className="p-3.5 font-mono font-bold text-blue-700">{exp.expense_number}</td>
+                <tr key={exp.id} className="hover:bg-[#EBF7D8]">
+                  <td className="p-3.5 font-mono font-bold text-[#2E5A14]">{exp.expense_number}</td>
                   <td className="p-3.5">{exp.expense_date}</td>
                   <td className="p-3.5 font-semibold text-slate-900 dark:text-white">{exp.title}</td>
                   <td className="p-3.5 capitalize">{exp.category.replace('_', ' ')}</td>
@@ -211,7 +211,7 @@ export default function ExpensesPage() {
       )}
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50">
           <div className="w-full max-w-md glass-panel-opaque p-6 space-y-4 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h2 className="text-base font-bold">Record Operating Expense</h2>

@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Logo } from '@/components/brand/Logo';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { Workspace, WorkspaceRole } from '@/lib/types/crm';
 import { AiAssistantModal } from '@/components/ai/AiAssistantModal';
+import { createClient } from '@/lib/supabase/client';
 import {
   LayoutDashboard,
   Users,
@@ -22,10 +23,14 @@ import {
   Workflow,
   BarChart3,
   Settings,
+  CheckSquare,
   Menu,
   X,
-  Sparkles,
+  Bot,
   ExternalLink,
+  PanelLeftClose,
+  PanelLeftOpen,
+  LogOut,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -40,126 +45,181 @@ export function Sidebar({
   currentWorkspaceId,
 }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [showAiModal, setShowAiModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
-  // Canonical 14-item Azraq Trips Business Automation ERP Navigation
-  const navItems = [
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
+  const handleLogout = async () => {
+    const supabase = createClient();
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    setMobileMenuOpen(false);
+    router.push('/login');
+    router.refresh();
+  };
+
+  const navGroups = [
     {
-      label: 'Overview',
-      href: '/dashboard',
-      icon: LayoutDashboard,
-      active: pathname === '/dashboard',
+      label: 'Workspace',
+      items: [
+        {
+          label: 'Dashboard',
+          href: '/dashboard',
+          icon: LayoutDashboard,
+          active: pathname === '/dashboard',
+        },
+      ],
     },
     {
-      label: 'Customers',
-      href: '/customers',
-      icon: Users,
-      active: pathname.startsWith('/customers') || pathname.startsWith('/contacts'),
+      label: 'CRM & sales',
+      items: [
+        {
+          label: 'Customers',
+          href: '/customers',
+          icon: Users,
+          active: pathname.startsWith('/customers') || pathname.startsWith('/contacts'),
+        },
+        {
+          label: 'Leads & CRM',
+          href: '/leads',
+          icon: UserCheck,
+          active:
+            pathname.startsWith('/leads') ||
+            pathname.startsWith('/deals') ||
+            pathname.startsWith('/companies') ||
+            pathname.startsWith('/forms'),
+        },
+        {
+          label: 'Quotations',
+          href: '/quotations',
+          icon: FileSpreadsheet,
+          active: pathname.startsWith('/quotations'),
+        },
+      ],
     },
     {
-      label: 'Leads & CRM',
-      href: '/leads',
-      icon: UserCheck,
-      active:
-        pathname.startsWith('/leads') ||
-        pathname.startsWith('/deals') ||
-        pathname.startsWith('/companies') ||
-        pathname.startsWith('/tasks') ||
-        pathname.startsWith('/forms'),
+      label: 'Operations',
+      items: [
+        {
+          label: 'Travel Bookings',
+          href: '/bookings',
+          icon: Plane,
+          active: pathname.startsWith('/bookings'),
+        },
+        {
+          label: 'Visa Management',
+          href: '/visas',
+          icon: Stamp,
+          active: pathname.startsWith('/visas'),
+        },
+        {
+          label: 'Tasks',
+          href: '/tasks',
+          icon: CheckSquare,
+          active: pathname.startsWith('/tasks'),
+        },
+      ],
     },
     {
-      label: 'Sales & Quotations',
-      href: '/quotations',
-      icon: FileSpreadsheet,
-      active: pathname.startsWith('/quotations'),
+      label: 'Finance',
+      items: [
+        {
+          label: 'Invoices & Payments',
+          href: '/invoices',
+          icon: Receipt,
+          active: pathname.startsWith('/invoices'),
+        },
+        {
+          label: 'Accounting',
+          href: '/accounting',
+          icon: BookOpenCheck,
+          active: pathname.startsWith('/accounting'),
+        },
+        {
+          label: 'Expenses',
+          href: '/expenses',
+          icon: Wallet,
+          active: pathname.startsWith('/expenses'),
+        },
+        {
+          label: 'Suppliers',
+          href: '/suppliers',
+          icon: Building2,
+          active: pathname.startsWith('/suppliers'),
+        },
+      ],
     },
     {
-      label: 'Travel Bookings',
-      href: '/bookings',
-      icon: Plane,
-      active: pathname.startsWith('/bookings'),
-    },
-    {
-      label: 'Visa Management',
-      href: '/visas',
-      icon: Stamp,
-      active: pathname.startsWith('/visas'),
-    },
-    {
-      label: 'Invoices & Payments',
-      href: '/invoices',
-      icon: Receipt,
-      active: pathname.startsWith('/invoices'),
-    },
-    {
-      label: 'Accounting',
-      href: '/accounting',
-      icon: BookOpenCheck,
-      active: pathname.startsWith('/accounting'),
-    },
-    {
-      label: 'Expenses',
-      href: '/expenses',
-      icon: Wallet,
-      active: pathname.startsWith('/expenses'),
-    },
-    {
-      label: 'Suppliers',
-      href: '/suppliers',
-      icon: Building2,
-      active: pathname.startsWith('/suppliers'),
-    },
-    {
-      label: 'Marketing',
-      href: '/marketing',
-      icon: Megaphone,
-      active:
-        pathname.startsWith('/marketing') ||
-        pathname.startsWith('/campaigns') ||
-        pathname.startsWith('/calendar') ||
-        pathname.startsWith('/seo') ||
-        pathname.startsWith('/ai-studio') ||
-        pathname.startsWith('/ai-tools') ||
-        pathname.startsWith('/shorts') ||
-        pathname.startsWith('/social-accounts') ||
-        pathname.startsWith('/social-marketing'),
-    },
-    {
-      label: 'Automation',
-      href: '/automations',
-      icon: Workflow,
-      active: pathname.startsWith('/automations'),
-    },
-    {
-      label: 'Reports',
-      href: '/reports',
-      icon: BarChart3,
-      active: pathname.startsWith('/reports') || pathname.startsWith('/analytics'),
-    },
-    {
-      label: 'Settings',
-      href: '/settings/workspace',
-      icon: Settings,
-      active: pathname.startsWith('/settings') || pathname.startsWith('/integrations'),
+      label: 'Growth & system',
+      items: [
+        {
+          label: 'Marketing',
+          href: '/marketing',
+          icon: Megaphone,
+          active:
+            pathname.startsWith('/marketing') ||
+            pathname.startsWith('/campaigns') ||
+            pathname.startsWith('/calendar') ||
+            pathname.startsWith('/seo') ||
+            pathname.startsWith('/ai-studio') ||
+            pathname.startsWith('/ai-tools') ||
+            pathname.startsWith('/shorts') ||
+            pathname.startsWith('/social-accounts') ||
+            pathname.startsWith('/social-marketing'),
+        },
+        {
+          label: 'Automation',
+          href: '/automations',
+          icon: Workflow,
+          active: pathname.startsWith('/automations'),
+        },
+        {
+          label: 'Reports',
+          href: '/reports',
+          icon: BarChart3,
+          active: pathname.startsWith('/reports') || pathname.startsWith('/analytics'),
+        },
+        {
+          label: 'Settings',
+          href: '/settings/workspace',
+          icon: Settings,
+          active: pathname.startsWith('/settings') || pathname.startsWith('/integrations'),
+        },
+      ],
     },
   ];
 
-  const renderNavContent = () => (
-    <div className="flex flex-col h-full justify-between p-3.5">
+  const renderNavContent = (isCollapsed: boolean) => (
+    <div className="flex flex-col h-full justify-between p-3">
       <div className="flex flex-col min-h-0 flex-1">
         {/* Brand Header */}
-        <div className="px-2.5 pt-1.5 pb-4 flex items-center justify-between shrink-0">
+        <div
+          className={`px-1.5 pt-1 pb-3 flex items-center ${
+            isCollapsed ? 'justify-center' : 'justify-between'
+          } shrink-0`}
+        >
           <Link
             href="/dashboard"
             onClick={() => setMobileMenuOpen(false)}
-            className="transition-opacity hover:opacity-90 flex items-center gap-2"
+            className="transition-opacity hover:opacity-90 flex items-center"
           >
-            <Logo size="md" />
+            <Logo size="md" variant="dark" showText={!isCollapsed} />
           </Link>
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(false)}
-            className="md:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-900 cursor-pointer"
+            className="md:hidden p-1.5 rounded-lg text-[#9BB2A5] hover:text-white cursor-pointer"
             aria-label="Close navigation menu"
           >
             <X className="w-5 h-5" />
@@ -171,64 +231,116 @@ export function Sidebar({
           <WorkspaceSwitcher
             workspaces={workspaces}
             currentWorkspaceId={currentWorkspaceId}
+            compact={isCollapsed}
           />
         </div>
 
-        {/* Main 14-item ERP Navigation */}
+        {/* Grouped ERP Navigation */}
         <nav
           aria-label="ERP Main Navigation"
-          className="space-y-0.5 overflow-y-auto flex-1 pr-1"
+          className="overflow-y-auto flex-1 pr-0.5 space-y-4"
         >
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = item.active;
+          {navGroups.map((group) => (
+            <div key={group.label}>
+              {!isCollapsed && (
+                <p className="px-2.5 mb-1.5 text-[11px] font-medium text-[#8BA396]">
+                  {group.label}
+                </p>
+              )}
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = item.active;
 
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`group flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer ${
-                  isActive
-                    ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-blue-50/70 dark:hover:bg-slate-800/50'
-                }`}
-              >
-                <Icon
-                  className={`w-4 h-4 shrink-0 transition-colors ${
-                    isActive
-                      ? 'text-white'
-                      : 'text-slate-400 group-hover:text-blue-600 dark:text-slate-400 dark:group-hover:text-sky-400'
-                  }`}
-                />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
+                  return (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      title={isCollapsed ? item.label : undefined}
+                      className={`group flex items-center ${
+                        isCollapsed ? 'justify-center px-2' : 'gap-2.5 px-2.5'
+                      } h-9 rounded-lg text-[13px] transition-colors duration-150 cursor-pointer ${
+                        isActive
+                          ? 'bg-[#9AE635] text-[#0E2218] font-medium'
+                          : 'text-[#D3E0D9] hover:text-white hover:bg-white/[0.07] font-normal'
+                      }`}
+                    >
+                      <span className="w-5 flex items-center justify-center shrink-0">
+                        <Icon
+                          strokeWidth={1.5}
+                          className={`w-4 h-4 transition-colors ${
+                            isActive
+                              ? 'text-[#0E2218]'
+                              : 'text-[#9BB2A5] group-hover:text-white'
+                          }`}
+                        />
+                      </span>
+                      {!isCollapsed && <span className="truncate">{item.label}</span>}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
       </div>
 
-      {/* Bottom Quick Utilities: Customer Portal Link & AI Business Assistant */}
-      <div className="pt-3 mt-2 border-t border-blue-100 dark:border-slate-800 space-y-1.5 shrink-0">
-        <Link
-          href="/portal"
-          onClick={() => setMobileMenuOpen(false)}
-          className="flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-700 hover:bg-sky-50/80 dark:hover:bg-slate-800 transition"
-        >
-          <span>Customer Portal</span>
-          <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
-        </Link>
+      {/* Bottom Controls: Portal, AI Assistant, Collapse, Logout */}
+      <div className="pt-3 mt-2 border-t border-white/10 space-y-1.5 shrink-0">
+        {!isCollapsed && (
+          <div className="grid grid-cols-2 gap-1.5">
+            <Link
+              href="/portal"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-center gap-1.5 h-8 px-2 rounded-lg text-[12px] font-medium text-[#D3E0D9] bg-white/[0.05] border border-white/10 hover:bg-white/[0.1] hover:text-white transition-colors"
+            >
+              <span>Portal</span>
+              <ExternalLink className="w-3 h-3 text-[#9BB2A5]" />
+            </Link>
+            <button
+              id="sidebar-ai-assistant-btn"
+              type="button"
+              onClick={() => {
+                setShowAiModal(true);
+                setMobileMenuOpen(false);
+              }}
+              className="flex items-center justify-center gap-1.5 h-8 px-2 rounded-lg text-[12px] font-medium text-[#D3E0D9] bg-white/[0.05] border border-white/10 hover:bg-white/[0.1] hover:text-white transition-colors cursor-pointer"
+            >
+              <Bot className="w-3.5 h-3.5 text-[#9AE635]" />
+              <span>Assistant</span>
+            </button>
+          </div>
+        )}
 
         <button
-          id="sidebar-ai-assistant-btn"
-          onClick={() => {
-            setShowAiModal(true);
-            setMobileMenuOpen(false);
-          }}
-          className="flex items-center justify-center gap-2 w-full py-2.5 px-3 text-xs font-bold rounded-xl erp-btn-primary glass-button-press cursor-pointer"
+          type="button"
+          onClick={() => setCollapsed((prev) => !prev)}
+          className={`hidden md:flex items-center ${
+            isCollapsed ? 'justify-center px-2' : 'justify-center gap-2 px-3'
+          } w-full h-9 rounded-lg text-[13px] font-medium text-[#D3E0D9] bg-white/[0.05] border border-white/10 hover:bg-white/[0.1] hover:text-white transition-colors cursor-pointer`}
+          title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
-          <Sparkles className="w-3.5 h-3.5 text-sky-200" />
-          <span>AI Business Assistant</span>
+          {isCollapsed ? (
+            <PanelLeftOpen className="w-4 h-4 text-[#9BB2A5]" strokeWidth={1.5} />
+          ) : (
+            <>
+              <PanelLeftClose className="w-4 h-4 text-[#9BB2A5]" strokeWidth={1.5} />
+              <span>Collapse</span>
+            </>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          title={isCollapsed ? 'Logout' : undefined}
+          className={`flex items-center ${
+            isCollapsed ? 'justify-center px-2' : 'justify-center gap-2 px-3'
+          } w-full h-9 rounded-lg text-[13px] font-medium text-[#D3E0D9] bg-white/[0.05] border border-white/10 hover:bg-white/[0.1] hover:text-white transition-colors cursor-pointer`}
+        >
+          <LogOut className="w-4 h-4 text-[#9BB2A5]" strokeWidth={1.5} />
+          {!isCollapsed && <span>Logout</span>}
         </button>
       </div>
     </div>
@@ -237,45 +349,51 @@ export function Sidebar({
   return (
     <>
       {/* Mobile Top Header Bar (< md) */}
-      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-b border-blue-100 dark:border-slate-800 w-full shrink-0">
+      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-[#142E22] border-b border-white/10 w-full shrink-0">
         <Link href="/dashboard">
-          <Logo size="sm" />
+          <Logo size="sm" variant="dark" />
         </Link>
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => setShowAiModal(true)}
-            className="p-2 rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-sky-300 cursor-pointer"
+            className="p-2 rounded-lg bg-white/10 text-[#9AE635] cursor-pointer"
             title="AI Business Assistant"
             aria-label="Open AI Business Assistant"
           >
-            <Sparkles className="w-4 h-4" />
+            <Bot className="w-4 h-4" strokeWidth={1.5} />
           </button>
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white cursor-pointer"
+            className="p-2 rounded-lg bg-white/10 border border-white/15 text-white cursor-pointer"
             aria-label="Open Navigation Menu"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-5 h-5" strokeWidth={1.5} />
           </button>
         </div>
       </div>
 
-      {/* Desktop Persistent Sidebar */}
-      <aside className="hidden md:flex md:w-64 flex-col h-full shrink-0 select-none p-3 pl-3.5">
-        <div className="w-full h-full rounded-2xl bg-white/88 dark:bg-slate-900/88 backdrop-blur-2xl border border-blue-100/90 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col justify-between">
-          {renderNavContent()}
+      {/* Desktop Persistent Dark Forest-Green Sidebar */}
+      <aside
+        className={`hidden md:flex ${
+          collapsed ? 'md:w-[76px]' : 'md:w-64'
+        } flex-col h-full shrink-0 select-none p-2.5 pr-2 transition-[width] duration-200`}
+      >
+        <div className="w-full h-full rounded-2xl bg-[#142E22] border border-white/10 shadow-[0_2px_8px_rgba(10,25,18,0.12)] overflow-hidden flex flex-col justify-between">
+          {renderNavContent(collapsed)}
         </div>
       </aside>
 
       {/* Mobile Slide-Over Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex">
+        <div className="fixed inset-0 z-50 md:hidden flex" role="dialog" aria-modal="true" aria-label="Navigation menu">
           <div
-            className="fixed inset-0 bg-slate-950/45 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-[#0A1811]/60 transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-72 max-w-[86vw] bg-white dark:bg-slate-900 h-full flex flex-col z-10 shadow-2xl p-1.5">
-            {renderNavContent()}
+          <div className="relative w-72 max-w-[86vw] bg-[#142E22] h-full flex flex-col z-10 shadow-2xl border-r border-white/10">
+            {renderNavContent(false)}
           </div>
         </div>
       )}

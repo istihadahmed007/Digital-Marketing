@@ -148,10 +148,10 @@ export function WorkspaceSettingsClient({
       {/* Header */}
       <div className="pb-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#17364A]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#111C16]">
             Settings, Team &amp; Security Controls
           </h1>
-          <p className="text-xs text-[#526D7D] mt-1">
+          <p className="text-xs text-[#526058] mt-1">
             Manage Azraq Trips business profile, employee roles &amp; permissions, and tenant security.
           </p>
         </div>
@@ -159,14 +159,14 @@ export function WorkspaceSettingsClient({
         <div className="flex items-center gap-2">
           <Link
             href="/visas"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-200 text-[#17364A] hover:bg-sky-50"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-200 text-[#111C16] hover:bg-[#EBF7D8]"
           >
-            <Stamp className="w-3.5 h-3.5 text-blue-600" />
+            <Stamp className="w-3.5 h-3.5 text-[#2E5A14]" />
             Visa Stages
           </Link>
           <Link
             href="/integrations"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-blue-700 text-white hover:bg-blue-800"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-[#142E22] text-white hover:bg-[#1C3D2D]"
           >
             <Plug className="w-3.5 h-3.5" />
             Integrations
@@ -195,12 +195,12 @@ export function WorkspaceSettingsClient({
       {/* Business Profile Form */}
       <form onSubmit={handleSaveProfile} className="p-6 rounded-2xl glass-panel-opaque space-y-4">
         <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700">
+          <div className="w-10 h-10 rounded-xl bg-[#EBF7D8] border border-[#E5EAE7] flex items-center justify-center text-[#2E5A14]">
             <Building2 className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[#17364A]">Business Profile &amp; Defaults</h2>
-            <p className="text-xs text-[#526D7D] font-mono">
+            <h2 className="text-base font-bold text-[#111C16]">Business Profile &amp; Defaults</h2>
+            <p className="text-xs text-[#526058] font-mono">
               Workspace ID: {workspace.id} • Slug: {workspace.slug}
             </p>
           </div>
@@ -208,7 +208,7 @@ export function WorkspaceSettingsClient({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div>
-            <label className="block font-semibold text-[#17364A] mb-1">
+            <label className="block font-semibold text-[#111C16] mb-1">
               Business Name <span className="text-rose-500">*</span>
             </label>
             <input
@@ -222,7 +222,7 @@ export function WorkspaceSettingsClient({
           </div>
 
           <div>
-            <label className="block font-semibold text-[#17364A] mb-1">Official Contact Email</label>
+            <label className="block font-semibold text-[#111C16] mb-1">Official Contact Email</label>
             <input
               type="email"
               value={businessEmail}
@@ -233,7 +233,7 @@ export function WorkspaceSettingsClient({
           </div>
 
           <div>
-            <label className="block font-semibold text-[#17364A] mb-1">Business Phone</label>
+            <label className="block font-semibold text-[#111C16] mb-1">Business Phone</label>
             <input
               type="text"
               value={businessPhone}
@@ -244,7 +244,7 @@ export function WorkspaceSettingsClient({
           </div>
 
           <div>
-            <label className="block font-semibold text-[#17364A] mb-1">Office Address</label>
+            <label className="block font-semibold text-[#111C16] mb-1">Office Address</label>
             <input
               type="text"
               value={businessAddress}
@@ -255,7 +255,7 @@ export function WorkspaceSettingsClient({
           </div>
 
           <div>
-            <label className="block font-semibold text-[#17364A] mb-1">Default Ledger Currency</label>
+            <label className="block font-semibold text-[#111C16] mb-1">Default Ledger Currency</label>
             <select
               value={defaultCurrency}
               onChange={(e) => setDefaultCurrency(e.target.value)}
@@ -270,7 +270,7 @@ export function WorkspaceSettingsClient({
           </div>
 
           <div>
-            <label className="block font-semibold text-[#17364A] mb-1">Operational Timezone</label>
+            <label className="block font-semibold text-[#111C16] mb-1">Operational Timezone</label>
             <select
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
@@ -285,8 +285,8 @@ export function WorkspaceSettingsClient({
         </div>
 
         <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
-          <span className="text-[#526D7D] flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-blue-600" />
+          <span className="text-[#526058] flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5 text-[#2E5A14]" />
             Created {new Date(workspace.created_at).toLocaleDateString()}
           </span>
 
@@ -305,8 +305,8 @@ export function WorkspaceSettingsClient({
       <div className="p-6 rounded-2xl glass-panel-opaque space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-blue-600" />
-            <h3 className="text-base font-bold text-[#17364A]">
+            <Users className="w-4 h-4 text-[#2E5A14]" />
+            <h3 className="text-base font-bold text-[#111C16]">
               Team Members &amp; Role Permissions ({members.length})
             </h3>
           </div>
@@ -318,7 +318,7 @@ export function WorkspaceSettingsClient({
           className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-4 gap-3 items-end text-xs"
         >
           <div>
-            <label className="block font-semibold text-[#17364A] mb-1">
+            <label className="block font-semibold text-[#111C16] mb-1">
               Employee Email <span className="text-rose-500">*</span>
             </label>
             <input
@@ -331,7 +331,7 @@ export function WorkspaceSettingsClient({
             />
           </div>
           <div>
-            <label className="block font-semibold text-[#17364A] mb-1">Display Name</label>
+            <label className="block font-semibold text-[#111C16] mb-1">Display Name</label>
             <input
               type="text"
               value={newDisplayName}
@@ -341,7 +341,7 @@ export function WorkspaceSettingsClient({
             />
           </div>
           <div>
-            <label className="block font-semibold text-[#17364A] mb-1">Role</label>
+            <label className="block font-semibold text-[#111C16] mb-1">Role</label>
             <select
               value={newRole}
               onChange={(e) => setNewRole(e.target.value as WorkspaceRole)}
@@ -375,7 +375,7 @@ export function WorkspaceSettingsClient({
               className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
             >
               <div>
-                <p className="font-semibold text-[#17364A]">
+                <p className="font-semibold text-[#111C16]">
                   {member.display_name || member.email || 'Team Member'}{' '}
                   {member.is_active === false && (
                     <span className="ml-2 px-2 py-0.5 text-[10px] rounded-full bg-rose-50 text-rose-700 border border-rose-200">
@@ -383,7 +383,7 @@ export function WorkspaceSettingsClient({
                     </span>
                   )}
                 </p>
-                <p className="text-[11px] text-[#526D7D] font-mono">
+                <p className="text-[11px] text-[#526058] font-mono">
                   {member.email || member.user_id} • Joined{' '}
                   {new Date(member.created_at).toLocaleDateString()}
                 </p>
@@ -393,7 +393,7 @@ export function WorkspaceSettingsClient({
                 <select
                   value={member.role}
                   onChange={(e) => handleRoleChange(member.id, e.target.value as WorkspaceRole)}
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-[#17364A]"
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-[#111C16]"
                 >
                   {ROLE_OPTIONS.map((r) => (
                     <option key={r.value} value={r.value}>
@@ -424,21 +424,21 @@ export function WorkspaceSettingsClient({
       <div className="p-6 rounded-2xl glass-panel space-y-3">
         <div className="flex items-center gap-2 text-emerald-700">
           <ShieldCheck className="w-5 h-5 text-emerald-600" />
-          <h3 className="text-sm font-bold text-[#17364A]">
+          <h3 className="text-sm font-bold text-[#111C16]">
             Row Level Security (RLS) &amp; Customer Portal Isolation Active
           </h3>
         </div>
-        <p className="text-xs text-[#526D7D] leading-relaxed">
+        <p className="text-xs text-[#526058] leading-relaxed">
           All ERP tables enforce workspace staff isolation via{' '}
-          <code className="bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded font-mono text-blue-700">
+          <code className="bg-[#EBF7D8] border border-[#E5EAE7] px-1.5 py-0.5 rounded font-mono text-[#2E5A14]">
             public.is_workspace_member(workspace_id)
           </code>{' '}
           (explicitly excluding customer accounts and inactive members), financial role checks via{' '}
-          <code className="bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded font-mono text-blue-700">
+          <code className="bg-[#EBF7D8] border border-[#E5EAE7] px-1.5 py-0.5 rounded font-mono text-[#2E5A14]">
             public.has_workspace_role(...)
           </code>
           , and strict record-level isolation for Customer Portal users via{' '}
-          <code className="bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded font-mono text-blue-700">
+          <code className="bg-[#EBF7D8] border border-[#E5EAE7] px-1.5 py-0.5 rounded font-mono text-[#2E5A14]">
             public.is_portal_customer_of_contact(contact_id)
           </code>
           .

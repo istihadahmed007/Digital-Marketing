@@ -109,41 +109,41 @@ export default function SeoHubPage() {
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#75D2EE]/25">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#9AE635]/25">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#D7F1FA] text-[#167AA0] dark:bg-[#167AA0]/30 dark:text-[#75D2EE] border border-[#75D2EE]/40 flex items-center gap-1">
+            <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#EBF7D8] text-[#142E22] dark:bg-[#142E22]/30 dark:text-[#9AE635] border border-[#9AE635]/40 flex items-center gap-1">
               <Search className="w-3.5 h-3.5" />
               SEO &amp; Website Intelligence
             </span>
-            <h1 className="text-2xl font-black tracking-tight text-[#17364A] dark:text-white">
+            <h1 className="text-2xl font-black tracking-tight text-[#111C16] dark:text-white">
               Organic Search &amp; Web Intelligence Hub
             </h1>
           </div>
-          <p className="text-xs text-[#526D7D] dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
+          <p className="text-xs text-[#526058] dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
             Monitor search console rankings, verify sitemaps, optimize title/meta tags with human-reviewed AI, and trace UTM campaigns.
           </p>
         </div>
 
         <Link
           href="/seo/analytics"
-          className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-[#167AA0] hover:bg-[#0E526E] text-white shadow-xs transition glass-button-press"
+          className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-[#142E22] hover:bg-[#0E2218] text-white shadow-xs transition glass-button-press"
         >
-          <BarChart3 className="w-3.5 h-3.5 text-[#75D2EE]" />
+          <BarChart3 className="w-3.5 h-3.5 text-[#9AE635]" />
           <span>Launch GSC / GA4 Telemetry</span>
         </Link>
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#75D2EE]/20 pb-2 overflow-x-auto">
+      <div className="flex items-center gap-2 border-b border-[#9AE635]/20 pb-2 overflow-x-auto">
         {navTabs.map((t) => (
           <Link
             key={t.label}
             href={t.href}
             className={`px-3.5 py-1.5 text-xs font-bold rounded-xl transition whitespace-nowrap ${
               t.active
-                ? 'bg-[#167AA0] text-white shadow-2xs'
-                : 'text-[#526D7D] hover:text-[#17364A] hover:bg-[#D7F1FA]/30'
+                ? 'bg-[#142E22] text-white shadow-2xs'
+                : 'text-[#526058] hover:text-[#111C16] hover:bg-[#EBF7D8]/30'
             }`}
           >
             {t.label}
@@ -155,13 +155,13 @@ export default function SeoHubPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: AI Title & Meta Description Optimizer (7 cols) */}
         <div className="lg:col-span-7 glass-panel rounded-2xl p-6 shadow-xs space-y-5">
-          <div className="flex items-center justify-between pb-3 border-b border-[#75D2EE]/25">
+          <div className="flex items-center justify-between pb-3 border-b border-[#9AE635]/25">
             <div>
-              <h2 className="text-sm font-bold text-[#17364A] dark:text-white flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#167AA0]" />
+              <h2 className="text-sm font-bold text-[#111C16] dark:text-white flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#142E22]" />
                 On-Page Meta &amp; Title Optimizer
               </h2>
-              <p className="text-[11px] text-[#526D7D] mt-0.5">
+              <p className="text-[11px] text-[#526058] mt-0.5">
                 Proposes search-optimized title tags and meta descriptions with mandatory human review guard
               </p>
             </div>
@@ -172,63 +172,63 @@ export default function SeoHubPage() {
 
           <div className="space-y-4 text-xs">
             <div>
-              <label className="block font-bold text-[#17364A] dark:text-slate-300 mb-1">
+              <label className="block font-bold text-[#111C16] dark:text-slate-300 mb-1">
                 Target Landing Page URL
               </label>
               <input
                 type="url"
                 value={pageUrl}
                 onChange={(e) => setPageUrl(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/40 text-[#17364A] dark:text-white focus:outline-hidden"
+                className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-slate-800 border border-[#9AE635]/40 text-[#111C16] dark:text-white focus:outline-hidden"
               />
             </div>
 
             <div>
-              <label className="block font-bold text-[#17364A] dark:text-slate-300 mb-1">
+              <label className="block font-bold text-[#111C16] dark:text-slate-300 mb-1">
                 Target Organic Keyword
               </label>
               <input
                 type="text"
                 value={targetKeyword}
                 onChange={(e) => setTargetKeyword(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/40 text-[#17364A] dark:text-white focus:outline-hidden"
+                className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-slate-800 border border-[#9AE635]/40 text-[#111C16] dark:text-white focus:outline-hidden"
               />
             </div>
 
             <button
               onClick={handleGenerateOptimization}
               disabled={generatingSeo || !targetKeyword.trim()}
-              className="w-full py-2.5 px-4 bg-[#167AA0] hover:bg-[#0E526E] disabled:opacity-50 text-white font-bold rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer glass-button-press"
+              className="w-full py-2.5 px-4 bg-[#142E22] hover:bg-[#0E2218] disabled:opacity-50 text-white font-bold rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer glass-button-press"
             >
               {generatingSeo ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-[#75D2EE]" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[#9AE635]" />
                   <span>Auditing Content &amp; Query Relevance...</span>
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4 text-[#75D2EE]" />
+                  <Sparkles className="w-4 h-4 text-[#9AE635]" />
                   <span>Generate SEO Recommendations</span>
                 </>
               )}
             </button>
 
             {seoProposal && (
-              <div className="p-4 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-[#75D2EE]/40 space-y-4 animate-in fade-in">
+              <div className="p-4 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-[#9AE635]/40 space-y-4 animate-in fade-in">
                 {/* Proposed Title */}
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-bold text-[#167AA0] dark:text-[#75D2EE] uppercase tracking-wider text-[11px]">
+                    <span className="font-bold text-[#142E22] dark:text-[#9AE635] uppercase tracking-wider text-[11px]">
                       Proposed Title Tag ({seoProposal.proposedTitle.length} chars)
                     </span>
                     <button
                       onClick={() => handleCopy(seoProposal.proposedTitle, 'title')}
-                      className="text-[11px] text-[#167AA0] font-bold hover:underline"
+                      className="text-[11px] text-[#142E22] font-bold hover:underline"
                     >
                       {copiedKey === 'title' ? 'Copied!' : 'Copy'}
                     </button>
                   </div>
-                  <p className="p-2.5 rounded-lg bg-[#D7F1FA]/30 dark:bg-slate-900 border border-[#75D2EE]/25 font-bold text-[#17364A] dark:text-white">
+                  <p className="p-2.5 rounded-lg bg-[#EBF7D8]/30 dark:bg-slate-900 border border-[#9AE635]/25 font-bold text-[#111C16] dark:text-white">
                     {seoProposal.proposedTitle}
                   </p>
                 </div>
@@ -236,38 +236,38 @@ export default function SeoHubPage() {
                 {/* Proposed Meta Description */}
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-bold text-[#167AA0] dark:text-[#75D2EE] uppercase tracking-wider text-[11px]">
+                    <span className="font-bold text-[#142E22] dark:text-[#9AE635] uppercase tracking-wider text-[11px]">
                       Proposed Meta Description ({seoProposal.proposedMeta.length} chars)
                     </span>
                     <button
                       onClick={() => handleCopy(seoProposal.proposedMeta, 'meta')}
-                      className="text-[11px] text-[#167AA0] font-bold hover:underline"
+                      className="text-[11px] text-[#142E22] font-bold hover:underline"
                     >
                       {copiedKey === 'meta' ? 'Copied!' : 'Copy'}
                     </button>
                   </div>
-                  <p className="p-2.5 rounded-lg bg-[#D7F1FA]/30 dark:bg-slate-900 border border-[#75D2EE]/25 text-[#17364A] dark:text-slate-200 leading-relaxed">
+                  <p className="p-2.5 rounded-lg bg-[#EBF7D8]/30 dark:bg-slate-900 border border-[#9AE635]/25 text-[#111C16] dark:text-slate-200 leading-relaxed">
                     {seoProposal.proposedMeta}
                   </p>
                 </div>
 
                 {/* Internal Linking & Image Alt Recommendations */}
-                <div className="space-y-2 pt-2 border-t border-[#75D2EE]/20">
-                  <span className="font-bold uppercase tracking-wider text-[10px] text-[#526D7D] flex items-center gap-1">
-                    <Link2 className="w-3 h-3 text-[#167AA0]" /> Internal Linking Suggestions:
+                <div className="space-y-2 pt-2 border-t border-[#9AE635]/20">
+                  <span className="font-bold uppercase tracking-wider text-[10px] text-[#526058] flex items-center gap-1">
+                    <Link2 className="w-3 h-3 text-[#142E22]" /> Internal Linking Suggestions:
                   </span>
-                  <ul className="space-y-1 text-[#526D7D] dark:text-slate-300 list-disc list-inside text-[11px]">
+                  <ul className="space-y-1 text-[#526058] dark:text-slate-300 list-disc list-inside text-[11px]">
                     {seoProposal.internalLinks.map((l, i) => (
                       <li key={i}>{l}</li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="space-y-2 pt-2 border-t border-[#75D2EE]/20">
-                  <span className="font-bold uppercase tracking-wider text-[10px] text-[#526D7D] flex items-center gap-1">
-                    <ImageIcon className="w-3 h-3 text-[#167AA0]" /> Image Alt-Text Recommendations:
+                <div className="space-y-2 pt-2 border-t border-[#9AE635]/20">
+                  <span className="font-bold uppercase tracking-wider text-[10px] text-[#526058] flex items-center gap-1">
+                    <ImageIcon className="w-3 h-3 text-[#142E22]" /> Image Alt-Text Recommendations:
                   </span>
-                  <ul className="space-y-1 text-[#526D7D] dark:text-slate-300 list-disc list-inside text-[11px]">
+                  <ul className="space-y-1 text-[#526058] dark:text-slate-300 list-disc list-inside text-[11px]">
                     {seoProposal.missingAltImages.map((img, i) => (
                       <li key={i}>{img}</li>
                     ))}
@@ -285,19 +285,19 @@ export default function SeoHubPage() {
 
         {/* Right: UTM Campaign URL Tracker & Builder (5 cols) */}
         <div className="lg:col-span-5 glass-panel rounded-2xl p-6 shadow-xs space-y-5">
-          <div className="pb-3 border-b border-[#75D2EE]/25">
-            <h2 className="text-sm font-bold text-[#17364A] dark:text-white flex items-center gap-2">
-              <Compass className="w-4 h-4 text-[#167AA0]" />
+          <div className="pb-3 border-b border-[#9AE635]/25">
+            <h2 className="text-sm font-bold text-[#111C16] dark:text-white flex items-center gap-2">
+              <Compass className="w-4 h-4 text-[#142E22]" />
               UTM Campaign Tracking Generator
             </h2>
-            <p className="text-[11px] text-[#526D7D] mt-0.5">
+            <p className="text-[11px] text-[#526058] mt-0.5">
               Construct verified UTM query links to track customer lead sources with zero ambiguity
             </p>
           </div>
 
           <div className="space-y-3.5 text-xs">
             <div>
-              <label className="block font-bold text-[#17364A] dark:text-slate-300 mb-1">
+              <label className="block font-bold text-[#111C16] dark:text-slate-300 mb-1">
                 Campaign Source (utm_source)
               </label>
               <input
@@ -305,12 +305,12 @@ export default function SeoHubPage() {
                 value={utmSource}
                 onChange={(e) => setUtmSource(e.target.value)}
                 placeholder="e.g. facebook, google, newsletter"
-                className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/40 text-[#17364A] dark:text-white focus:outline-hidden"
+                className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-slate-800 border border-[#9AE635]/40 text-[#111C16] dark:text-white focus:outline-hidden"
               />
             </div>
 
             <div>
-              <label className="block font-bold text-[#17364A] dark:text-slate-300 mb-1">
+              <label className="block font-bold text-[#111C16] dark:text-slate-300 mb-1">
                 Campaign Medium (utm_medium)
               </label>
               <input
@@ -318,12 +318,12 @@ export default function SeoHubPage() {
                 value={utmMedium}
                 onChange={(e) => setUtmMedium(e.target.value)}
                 placeholder="e.g. social_post, cpc, email_broadcast"
-                className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/40 text-[#17364A] dark:text-white focus:outline-hidden"
+                className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-slate-800 border border-[#9AE635]/40 text-[#111C16] dark:text-white focus:outline-hidden"
               />
             </div>
 
             <div>
-              <label className="block font-bold text-[#17364A] dark:text-slate-300 mb-1">
+              <label className="block font-bold text-[#111C16] dark:text-slate-300 mb-1">
                 Campaign Name (utm_campaign)
               </label>
               <input
@@ -331,21 +331,21 @@ export default function SeoHubPage() {
                 value={utmCampaign}
                 onChange={(e) => setUtmCampaign(e.target.value)}
                 placeholder="e.g. ramadan_2026, launch_offer"
-                className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/40 text-[#17364A] dark:text-white focus:outline-hidden"
+                className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-slate-800 border border-[#9AE635]/40 text-[#111C16] dark:text-white focus:outline-hidden"
               />
             </div>
 
             {/* Generated URL Box */}
-            <div className="p-3.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-[#75D2EE]/40 space-y-2">
-              <span className="font-bold text-[#526D7D] uppercase tracking-wider text-[10px] block">
+            <div className="p-3.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-[#9AE635]/40 space-y-2">
+              <span className="font-bold text-[#526058] uppercase tracking-wider text-[10px] block">
                 Tracked Destination Link
               </span>
-              <p className="font-mono text-[11px] text-[#167AA0] dark:text-[#75D2EE] break-all select-all">
+              <p className="font-mono text-[11px] text-[#142E22] dark:text-[#9AE635] break-all select-all">
                 {generatedUtmUrl}
               </p>
               <button
                 onClick={() => handleCopy(generatedUtmUrl, 'utm')}
-                className="w-full py-2 bg-[#D7F1FA] hover:bg-[#D7F1FA]/70 text-[#167AA0] dark:bg-[#167AA0]/30 dark:text-[#75D2EE] rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="w-full py-2 bg-[#EBF7D8] hover:bg-[#EBF7D8]/70 text-[#142E22] dark:bg-[#142E22]/30 dark:text-[#9AE635] rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
                 {copiedKey === 'utm' ? (
                   <>

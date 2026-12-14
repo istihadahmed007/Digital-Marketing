@@ -83,19 +83,19 @@ export default function LeadsAndCrmPage() {
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Link href="/deals" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl erp-btn-secondary">
-            <Briefcase className="w-3.5 h-3.5 text-blue-600" />
+            <Briefcase className="w-3.5 h-3.5 text-[#2E5A14]" />
             <span>Sales Pipeline</span>
           </Link>
           <Link href="/tasks" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl erp-btn-secondary">
-            <CheckSquare className="w-3.5 h-3.5 text-blue-600" />
+            <CheckSquare className="w-3.5 h-3.5 text-[#2E5A14]" />
             <span>Follow-up Tasks</span>
           </Link>
           <Link href="/companies" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl erp-btn-secondary">
-            <Building2 className="w-3.5 h-3.5 text-blue-600" />
+            <Building2 className="w-3.5 h-3.5 text-[#2E5A14]" />
             <span>Corporate Accounts</span>
           </Link>
           <Link href="/forms" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl erp-btn-secondary">
-            <FileInput className="w-3.5 h-3.5 text-blue-600" />
+            <FileInput className="w-3.5 h-3.5 text-[#2E5A14]" />
             <span>Website Forms</span>
           </Link>
         </div>
@@ -117,7 +117,7 @@ export default function LeadsAndCrmPage() {
           <button
             onClick={() => setTab('enquiries')}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
-              tab === 'enquiries' ? 'bg-blue-600 text-white' : 'erp-btn-secondary'
+              tab === 'enquiries' ? 'bg-[#142E22] text-white' : 'erp-btn-secondary'
             }`}
           >
             Travel Enquiries ({enquiries.length})
@@ -125,7 +125,7 @@ export default function LeadsAndCrmPage() {
           <button
             onClick={() => setTab('leads')}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
-              tab === 'leads' ? 'bg-blue-600 text-white' : 'erp-btn-secondary'
+              tab === 'leads' ? 'bg-[#142E22] text-white' : 'erp-btn-secondary'
             }`}
           >
             Active Leads ({leads.length})
@@ -161,13 +161,13 @@ export default function LeadsAndCrmPage() {
 
       {loading ? (
         <div className="glass-panel-opaque p-12 flex flex-col items-center justify-center gap-2">
-          <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
+          <Loader2 className="w-6 h-6 text-[#2E5A14] animate-spin" />
           <p className="text-xs text-slate-500">Loading CRM enquiries and leads...</p>
         </div>
       ) : tab === 'enquiries' ? (
         enquiries.length === 0 ? (
           <div className="glass-panel-opaque p-12 text-center space-y-2">
-            <UserCheck className="w-7 h-7 text-blue-600 mx-auto" />
+            <UserCheck className="w-7 h-7 text-[#2E5A14] mx-auto" />
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">No travel enquiries yet</h2>
             <p className="text-xs text-slate-500">
               Enquiries submitted via the Customer Portal or website forms appear here automatically.
@@ -189,8 +189,8 @@ export default function LeadsAndCrmPage() {
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {enquiries.map((enq) => (
-                  <tr key={enq.id} className="hover:bg-blue-50/30">
-                    <td className="p-3.5 font-mono font-bold text-blue-700">
+                  <tr key={enq.id} className="hover:bg-[#EBF7D8]">
+                    <td className="p-3.5 font-mono font-bold text-[#2E5A14]">
                       {enq.enquiry_number}
                       <span className="block text-[10px] font-sans font-normal text-slate-400">
                         {new Date(enq.created_at).toLocaleDateString()}
@@ -198,7 +198,7 @@ export default function LeadsAndCrmPage() {
                     </td>
                     <td className="p-3.5">
                       {enq.contact_id ? (
-                        <Link href={`/customers/${enq.contact_id}`} className="font-bold hover:text-blue-700">
+                        <Link href={`/customers/${enq.contact_id}`} className="font-bold hover:text-[#142E22]">
                           {enq.customer_name}
                         </Link>
                       ) : (
@@ -230,7 +230,7 @@ export default function LeadsAndCrmPage() {
                       </select>
                     </td>
                     <td className="p-3.5">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 capitalize">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EBF7D8] text-[#2E5A14] capitalize">
                         {enq.status}
                       </span>
                     </td>
@@ -270,9 +270,9 @@ export default function LeadsAndCrmPage() {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {leads.map((lead) => (
-                <tr key={lead.id} className="hover:bg-blue-50/30">
+                <tr key={lead.id} className="hover:bg-[#EBF7D8]">
                   <td className="p-3.5">
-                    <Link href={`/customers/${lead.id}`} className="font-bold text-slate-900 dark:text-white hover:text-blue-700">
+                    <Link href={`/customers/${lead.id}`} className="font-bold text-slate-900 dark:text-white hover:text-[#142E22]">
                       {lead.first_name} {lead.last_name}
                     </Link>
                     <span className="block text-[11px] text-slate-500 font-mono">{lead.email}</span>
@@ -283,7 +283,7 @@ export default function LeadsAndCrmPage() {
                       {lead.lead_score || 0} pts
                     </span>
                   </td>
-                  <td className="p-3.5 uppercase font-bold text-[11px] text-blue-700">
+                  <td className="p-3.5 uppercase font-bold text-[11px] text-[#2E5A14]">
                     {lead.lifecycle_stage}
                   </td>
                   <td className="p-3.5 capitalize text-slate-600">

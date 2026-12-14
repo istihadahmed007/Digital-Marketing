@@ -123,7 +123,7 @@ export function NodeSettingsDrawer({
             type="text"
             value={node.label || def.label}
             onChange={(e) => handleLabelChange(e.target.value)}
-            className="text-sm font-bold text-white bg-transparent border-b border-transparent hover:border-slate-700 focus:border-indigo-500 focus:outline-hidden py-0.5"
+            className="text-sm font-bold text-white bg-transparent border-b border-transparent hover:border-slate-700 focus:border-[#142E22] focus:outline-hidden py-0.5"
             placeholder="Node Label"
           />
         </div>
@@ -164,7 +164,7 @@ export function NodeSettingsDrawer({
                         activeTokenField === field.name ? null : field.name
                       )
                     }
-                    className="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1"
+                    className="text-[10px] text-[#4A5951] hover:text-[#4A5951] font-medium flex items-center gap-1"
                   >
                     <Sparkles className="w-3 h-3" />
                     <span>Insert Token</span>
@@ -174,8 +174,8 @@ export function NodeSettingsDrawer({
 
               {/* Token Picker Dropdown */}
               {field.supportsExpressions && activeTokenField === field.name && (
-                <div className="p-2.5 rounded-xl bg-slate-950 border border-indigo-500/30 space-y-2 animate-in fade-in duration-150">
-                  <span className="text-[10px] font-bold text-indigo-300 uppercase tracking-wider block">
+                <div className="p-2.5 rounded-xl bg-slate-950 border border-[#142E22]/30 space-y-2 animate-in fade-in duration-150">
+                  <span className="text-[10px] font-bold text-[#4A5951] uppercase tracking-wider block">
                     Available Trigger Tokens:
                   </span>
                   <div className="flex flex-wrap gap-1">
@@ -184,7 +184,7 @@ export function NodeSettingsDrawer({
                         key={t.token}
                         type="button"
                         onClick={() => handleInsertToken(field.name, t.token)}
-                        className="px-2 py-1 text-[10px] font-mono rounded-lg bg-slate-900 hover:bg-indigo-950/80 text-slate-300 hover:text-indigo-300 border border-slate-800 hover:border-indigo-500/50 transition"
+                        className="px-2 py-1 text-[10px] font-mono rounded-lg bg-[#111B16] hover:bg-[#1F3A2A] text-slate-300 hover:text-white border border-white/10 hover:border-[#9AE635]/40 transition"
                         title={`Sample value: ${t.preview}`}
                       >
                         {t.label}
@@ -199,7 +199,7 @@ export function NodeSettingsDrawer({
                 <select
                   value={value}
                   onChange={(e) => handleFieldChange(field.name, e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-hidden focus:border-indigo-500"
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-hidden focus:border-[#142E22]"
                 >
                   {field.options?.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -213,7 +213,7 @@ export function NodeSettingsDrawer({
                   value={value}
                   onChange={(e) => handleFieldChange(field.name, e.target.value)}
                   placeholder={field.placeholder}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-600 focus:outline-hidden focus:border-indigo-500"
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-600 focus:outline-hidden focus:border-[#142E22]"
                 />
               ) : field.type === 'number' ? (
                 <input
@@ -221,7 +221,7 @@ export function NodeSettingsDrawer({
                   value={value}
                   onChange={(e) => handleFieldChange(field.name, Number(e.target.value))}
                   placeholder={field.placeholder}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-600 focus:outline-hidden focus:border-indigo-500"
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-600 focus:outline-hidden focus:border-[#142E22]"
                 />
               ) : (
                 <input
@@ -229,7 +229,7 @@ export function NodeSettingsDrawer({
                   value={value}
                   onChange={(e) => handleFieldChange(field.name, e.target.value)}
                   placeholder={field.placeholder}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-600 focus:outline-hidden focus:border-indigo-500"
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-600 focus:outline-hidden focus:border-[#142E22]"
                 />
               )}
 
@@ -246,7 +246,7 @@ export function NodeSettingsDrawer({
                   <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
                     Resolved Sample Preview:
                   </span>
-                  <p className="text-indigo-300 font-mono text-[11px] break-all">
+                  <p className="text-[#4A5951] font-mono text-[11px] break-all">
                     {resolveExpressions(value, SAMPLE_CONTEXT)}
                   </p>
                 </div>
@@ -280,7 +280,7 @@ export function NodeSettingsDrawer({
         <button
           type="button"
           onClick={onClose}
-          className="px-4 py-1.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl transition shadow-xs"
+          className="px-4 py-1.5 text-xs font-bold bg-[#142E22] hover:bg-[#2E5A14] text-white rounded-xl transition shadow-xs"
         >
           Done
         </button>

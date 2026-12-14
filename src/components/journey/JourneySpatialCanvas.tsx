@@ -37,15 +37,15 @@ export function JourneySpatialCanvas({
       stage: 'discover',
       label: '1. Discover Stage',
       sub: 'Top-of-funnel reach, SEO search queries, and viral video clips',
-      color: 'from-sky-500/10 to-blue-500/5',
-      border: 'border-sky-300/60 dark:border-sky-800',
+      color: 'from-[#F7F9F8]0/10 to-[#1C3D2D]',
+      border: 'border-[#E5EAE7] dark:border-white/15',
     },
     {
       stage: 'consider',
       label: '2. Consider Stage',
       sub: 'Mid-funnel nurture, email broadcasts, and inbound inquiries',
-      color: 'from-[#75D2EE]/20 to-[#167AA0]/10',
-      border: 'border-indigo-300/60 dark:border-indigo-800',
+      color: 'from-[#9AE635]/20 to-[#142E22]/10',
+      border: 'border-[#E5EAE7] dark:border-white/15',
     },
     {
       stage: 'convert',
@@ -59,17 +59,17 @@ export function JourneySpatialCanvas({
   const getChannelIcon = (channel: string) => {
     switch (channel) {
       case 'video':
-        return <Video className="w-3.5 h-3.5 text-[#167AA0] dark:text-[#75D2EE]" />;
+        return <Video className="w-3.5 h-3.5 text-[#142E22] dark:text-[#9AE635]" />;
       case 'email':
-        return <Mail className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />;
+        return <Mail className="w-3.5 h-3.5 text-[#2E5A14] dark:text-[#9AE635]" />;
       case 'seo':
         return <Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />;
       case 'forms':
         return <FileText className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />;
       case 'crm':
-        return <DollarSign className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />;
+        return <DollarSign className="w-3.5 h-3.5 text-[#2E5A14] dark:text-[#9AE635]" />;
       default:
-        return <Sparkles className="w-3.5 h-3.5 text-sky-500" />;
+        return <Sparkles className="w-3.5 h-3.5 text-[#4A5951]" />;
     }
   };
 
@@ -91,7 +91,7 @@ export function JourneySpatialCanvas({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Compass className="w-4 h-4 text-[#167AA0]" />
+            <Compass className="w-4 h-4 text-[#142E22]" />
             <span>Interactive Journey Canvas</span>
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -99,12 +99,12 @@ export function JourneySpatialCanvas({
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-sky-50/80 dark:bg-slate-900 border border-sky-200/80 dark:border-sky-800 self-start sm:self-auto">
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#EBF7D8] dark:bg-slate-900 border border-[#E5EAE7] dark:border-white/15 self-start sm:self-auto">
           <button
             onClick={() => setSpatialMode('3d_spatial')}
             className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
               spatialMode === '3d_spatial'
-                ? 'bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 shadow-xs'
+                ? 'bg-white dark:bg-slate-800 text-[#2E5A14] dark:text-[#9AE635] shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
             }`}
           >
@@ -114,7 +114,7 @@ export function JourneySpatialCanvas({
             onClick={() => setSpatialMode('funnel_grid')}
             className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
               spatialMode === 'funnel_grid'
-                ? 'bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 shadow-xs'
+                ? 'bg-white dark:bg-slate-800 text-[#2E5A14] dark:text-[#9AE635] shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
             }`}
           >
@@ -127,13 +127,13 @@ export function JourneySpatialCanvas({
       <div
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className={`relative overflow-hidden rounded-3xl p-6 md:p-8 border border-sky-200/80 dark:border-sky-900/60 bg-gradient-to-br from-sky-50/60 via-blue-50/30 to-indigo-50/40 dark:from-slate-950/80 dark:via-slate-900/60 dark:to-slate-950/90 shadow-sm ${
+        className={`relative overflow-hidden rounded-2xl p-6 md:p-8 border border-[#E5EAE7] dark:border-white/12 bg-white dark:bg-[#16231C] shadow-xs ${
           spatialMode === '3d_spatial' ? 'perspective-container' : ''
         }`}
         style={{ minHeight: '440px' }}
       >
         {/* Soft atmospheric background light */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky-200/25 via-transparent to-transparent pointer-events-none" />
+        <div className="hidden" aria-hidden="true" />
 
         <div
           className={`grid grid-cols-1 md:grid-cols-3 gap-6 transition-transform duration-300 ease-out ${
@@ -166,7 +166,7 @@ export function JourneySpatialCanvas({
               >
                 {/* Stage Header */}
                 <div>
-                  <div className="flex items-center justify-between pb-3 border-b border-sky-100 dark:border-sky-900/60">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#E5EAE7] dark:border-white/15">
                     <div>
                       <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                         {stg.label}
@@ -183,7 +183,7 @@ export function JourneySpatialCanvas({
                   {/* Stage Activity Cards */}
                   <div className="mt-4 space-y-2.5">
                     {stageActivities.length === 0 ? (
-                      <div className="py-8 text-center text-xs text-slate-400 dark:text-slate-500 border border-dashed border-sky-200/60 dark:border-sky-800 rounded-xl p-4">
+                      <div className="py-8 text-center text-xs text-slate-400 dark:text-slate-500 border border-dashed border-[#E5EAE7] dark:border-white/15 rounded-xl p-4">
                         No activities in this stage yet. Create an asset to see it flow through your journey.
                       </div>
                     ) : (
@@ -195,8 +195,8 @@ export function JourneySpatialCanvas({
                             onClick={() => onSelectActivity(act)}
                             className={`p-3 rounded-xl border transition-all cursor-pointer relative ${
                               isSelected
-                                ? 'bg-white dark:bg-slate-800 border-sky-500 dark:border-sky-400 shadow-md ring-2 ring-sky-400/30'
-                                : 'bg-white/80 dark:bg-slate-900/70 border-sky-100/90 dark:border-sky-800/60 hover:bg-white hover:border-sky-300 dark:hover:border-sky-700 shadow-xs'
+                                ? 'bg-white dark:bg-slate-800 border-[#142E22]/30 dark:border-[#142E22]/30 shadow-md ring-2 ring-[#142E22]/15'
+                                : 'bg-white/80 dark:bg-slate-900/70 border-[#E5EAE7] dark:border-white/15 hover:bg-white hover:border-[#B8C7BE] dark:hover:border-[#142E22]/30 shadow-xs'
                             }`}
                           >
                             <div className="flex items-start justify-between gap-2">
@@ -211,11 +211,11 @@ export function JourneySpatialCanvas({
                               </span>
                             </div>
 
-                            <div className="mt-2 pt-2 border-t border-sky-100/60 dark:border-sky-900/40 flex items-center justify-between text-[11px]">
+                            <div className="mt-2 pt-2 border-t border-[#E5EAE7] dark:border-white/15 flex items-center justify-between text-[11px]">
                               <span className="text-slate-500 font-medium capitalize">
                                 {act.statusLabel}
                               </span>
-                              <span className="font-bold text-sky-700 dark:text-sky-300">
+                              <span className="font-bold text-[#2E5A14] dark:text-[#9AE635]">
                                 {act.outcome.primaryValue}
                               </span>
                             </div>
@@ -228,7 +228,7 @@ export function JourneySpatialCanvas({
 
                 {/* Stage Progression Arrow */}
                 {idx < 2 && (
-                  <div className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white dark:bg-slate-800 border border-sky-200 dark:border-sky-700 items-center justify-center text-sky-600 dark:text-sky-400 shadow-sm pointer-events-none">
+                  <div className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white dark:bg-slate-800 border border-[#E5EAE7] dark:border-white/15 items-center justify-center text-[#2E5A14] dark:text-[#9AE635] shadow-sm pointer-events-none">
                     <ChevronRight className="w-4 h-4" />
                   </div>
                 )}

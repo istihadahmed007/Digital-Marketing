@@ -95,14 +95,14 @@ export function CustomNode({
   });
 
   const categoryColors = {
-    trigger: 'border-[#75D2EE]/60 bg-[#D7F1FA] text-[#167AA0]',
-    action: 'border-[#167AA0]/40 bg-[#D7F1FA]/60 text-[#0E526E]',
+    trigger: 'border-[#9AE635]/60 bg-[#EBF7D8] text-[#142E22]',
+    action: 'border-[#142E22]/40 bg-[#EBF7D8]/60 text-[#0E2218]',
     logic: 'border-emerald-500/50 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
   };
 
   const badgeColors = {
-    trigger: 'bg-[#D7F1FA] text-[#167AA0] border-[#75D2EE]/50',
-    action: 'bg-[#EDF9FD] text-[#0E526E] border-[#75D2EE]/40',
+    trigger: 'bg-[#EBF7D8] text-[#142E22] border-[#9AE635]/50',
+    action: 'bg-[#F7F9F8] text-[#0E2218] border-[#9AE635]/40',
     logic: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
   };
 
@@ -114,8 +114,8 @@ export function CustomNode({
       }}
       className={`group relative min-w-[240px] max-w-[280px] rounded-2xl border transition-all duration-150 select-none cursor-pointer ${
         isSelected
-          ? 'ring-2 ring-[#167AA0] ring-offset-2 ring-offset-[#EDF9FD] dark:ring-offset-slate-950 shadow-xl shadow-[#167AA0]/20 border-[#167AA0] glass-panel-opaque'
-          : 'border-[#75D2EE]/35 glass-panel-opaque hover:border-[#167AA0]/50 shadow-md'
+          ? 'ring-2 ring-[#142E22] ring-offset-2 ring-offset-[#F7F9F8] dark:ring-offset-slate-950 shadow-xl shadow-[#142E22]/20 border-[#142E22] glass-panel-opaque'
+          : 'border-[#9AE635]/35 glass-panel-opaque hover:border-[#142E22]/50 shadow-md'
       }`}
     >
       {/* Top Handle / Inflow (for Actions and Logic) */}
@@ -129,11 +129,11 @@ export function CustomNode({
           }}
           className={`absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
             isConnectingFrom && isConnectingFrom.nodeId !== node.id
-              ? 'bg-[#167AA0] border-white scale-125 animate-pulse shadow-md shadow-[#167AA0]/50'
-              : 'bg-white dark:bg-slate-800 border-[#167AA0] hover:bg-[#167AA0] hover:border-white'
+              ? 'bg-[#142E22] border-white scale-125 animate-pulse shadow-md shadow-[#142E22]/50'
+              : 'bg-white dark:bg-slate-800 border-[#142E22] hover:bg-[#142E22] hover:border-white'
           }`}
         >
-          <div className="w-2 h-2 rounded-full bg-[#167AA0]" />
+          <div className="w-2 h-2 rounded-full bg-[#142E22]" />
         </div>
       ))}
 
@@ -168,7 +168,7 @@ export function CustomNode({
                 onOpenSettings(node);
               }}
               title="Configure Node"
-              className="p-1 hover:bg-[#D7F1FA]/50 rounded-md text-[#526D7D] hover:text-[#167AA0] transition"
+              className="p-1 hover:bg-[#EBF7D8]/50 rounded-md text-[#526058] hover:text-[#142E22] transition"
             >
               <Settings className="w-3.5 h-3.5" />
             </button>
@@ -179,7 +179,7 @@ export function CustomNode({
                 onDuplicate(node);
               }}
               title="Duplicate Node"
-              className="p-1 hover:bg-[#D7F1FA]/50 rounded-md text-[#526D7D] hover:text-[#167AA0] transition"
+              className="p-1 hover:bg-[#EBF7D8]/50 rounded-md text-[#526058] hover:text-[#142E22] transition"
             >
               <Copy className="w-3.5 h-3.5" />
             </button>
@@ -190,15 +190,15 @@ export function CustomNode({
                 onDelete(node.id);
               }}
               title="Delete Node"
-              className="p-1 hover:bg-rose-100 dark:hover:bg-rose-950/80 rounded-md text-[#526D7D] hover:text-rose-500 transition"
+              className="p-1 hover:bg-rose-100 dark:hover:bg-rose-950/80 rounded-md text-[#526058] hover:text-rose-500 transition"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        <h4 className="text-xs font-bold text-[#17364A] dark:text-white truncate">{node.label || def.label}</h4>
-        <p className="text-[11px] text-[#526D7D] dark:text-slate-400 truncate mt-0.5">
+        <h4 className="text-xs font-bold text-[#111C16] dark:text-white truncate">{node.label || def.label}</h4>
+        <p className="text-[11px] text-[#526058] dark:text-slate-400 truncate mt-0.5">
           {node.data?.subject ||
             node.data?.task_title ||
             node.data?.url ||
@@ -217,9 +217,9 @@ export function CustomNode({
 
       {/* Node Bottom Outputs / Handles */}
       {def.outputs.length > 0 && (
-        <div className="pt-2 pb-2.5 px-3 border-t border-[#75D2EE]/20 bg-[#D7F1FA]/20 dark:bg-slate-950/40 rounded-b-2xl flex items-center justify-between">
+        <div className="pt-2 pb-2.5 px-3 border-t border-[#9AE635]/20 bg-[#EBF7D8]/20 dark:bg-slate-950/40 rounded-b-2xl flex items-center justify-between">
           {def.outputs.map((out) => (
-            <div key={out.id} className="relative flex items-center gap-1.5 text-[10px] font-medium text-[#526D7D]">
+            <div key={out.id} className="relative flex items-center gap-1.5 text-[10px] font-medium text-[#526058]">
               <span className="truncate">{out.label}</span>
               <button
                 type="button"
@@ -228,11 +228,11 @@ export function CustomNode({
                   e.stopPropagation();
                   onStartConnect(node.id, out.id);
                 }}
-                className="w-4 h-4 rounded-full border-2 border-[#75D2EE] bg-white dark:bg-slate-800 hover:bg-[#167AA0] hover:border-white transition flex items-center justify-center cursor-crosshair group-hover:scale-110"
+                className="w-4 h-4 rounded-full border-2 border-[#9AE635] bg-white dark:bg-slate-800 hover:bg-[#142E22] hover:border-white transition flex items-center justify-center cursor-crosshair group-hover:scale-110"
               >
                 <div
                   className="w-1.5 h-1.5 rounded-full"
-                  style={{ backgroundColor: out.color || '#167AA0' }}
+                  style={{ backgroundColor: out.color || '#142E22' }}
                 />
               </button>
             </div>

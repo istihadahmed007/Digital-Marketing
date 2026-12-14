@@ -118,7 +118,7 @@ export default function Customer360ProfilePage() {
   if (loading) {
     return (
       <div className="glass-panel-opaque p-14 flex flex-col items-center justify-center gap-2">
-        <Loader2 className="w-7 h-7 text-blue-600 animate-spin" />
+        <Loader2 className="w-7 h-7 text-[#2E5A14] animate-spin" />
         <p className="text-xs text-slate-500">Loading 360° customer profile...</p>
       </div>
     );
@@ -128,7 +128,7 @@ export default function Customer360ProfilePage() {
     return (
       <div className="glass-panel-opaque p-10 text-center space-y-3">
         <p className="text-sm font-bold text-slate-900">Customer Not Found</p>
-        <Link href="/customers" className="text-xs font-bold text-blue-700 hover:underline">
+        <Link href="/customers" className="text-xs font-bold text-[#2E5A14] hover:underline">
           ← Return to Customers Directory
         </Link>
       </div>
@@ -149,7 +149,7 @@ export default function Customer360ProfilePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <Link
           href="/customers"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-700"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#142E22]"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Customers</span>
@@ -197,7 +197,7 @@ export default function Customer360ProfilePage() {
       <div className="glass-panel-opaque p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-blue-600 text-white font-bold text-base flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-[#142E22] text-white font-bold text-base flex items-center justify-center">
               {customer.first_name.charAt(0)}
             </div>
             <div>
@@ -245,22 +245,22 @@ export default function Customer360ProfilePage() {
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
             <span className="text-slate-500">Travel Bookings</span>
-            <p className="text-base font-extrabold text-blue-700 mt-0.5">
+            <p className="text-base font-extrabold text-[#2E5A14] mt-0.5">
               {profile.bookings.length}
             </p>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
             <span className="text-slate-500">Visa Applications</span>
-            <p className="text-base font-extrabold text-blue-700 mt-0.5">
+            <p className="text-base font-extrabold text-[#2E5A14] mt-0.5">
               {profile.visas.length}
             </p>
           </div>
         </div>
 
         {/* Follow-up Reminder Scheduler */}
-        <div className="p-4 rounded-xl bg-blue-50/50 dark:bg-slate-800/50 border border-blue-100 dark:border-slate-700 space-y-2.5 text-xs">
+        <div className="p-4 rounded-xl bg-[#EBF7D8] dark:bg-slate-800/50 border border-[#E5EAE7] dark:border-slate-700 space-y-2.5 text-xs">
           <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
-            <Clock className="w-3.5 h-3.5 text-blue-600" />
+            <Clock className="w-3.5 h-3.5 text-[#2E5A14]" />
             <span>Follow-up Reminder</span>
           </div>
           <input
@@ -296,8 +296,8 @@ export default function Customer360ProfilePage() {
               onClick={() => setActiveTab(t.key as any)}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 cursor-pointer transition ${
                 active
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white/85 dark:bg-slate-900 text-slate-600 border border-blue-100 dark:border-slate-800'
+                  ? 'bg-[#142E22] text-white'
+                  : 'bg-white/85 dark:bg-slate-900 text-slate-600 border border-[#E5EAE7] dark:border-slate-800'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -324,7 +324,7 @@ export default function Customer360ProfilePage() {
             profile.bookings.map((b) => (
               <div key={b.id} className="p-3.5 rounded-xl border border-slate-200/70 flex items-center justify-between">
                 <div>
-                  <span className="font-mono font-bold text-blue-700">{b.booking_reference}</span>
+                  <span className="font-mono font-bold text-[#2E5A14]">{b.booking_reference}</span>
                   <p className="font-bold text-slate-900 dark:text-white">{b.title} — {b.destination}</p>
                   <p className="text-slate-500">Travel: {b.travel_start_date} • Status: {b.status}</p>
                 </div>
@@ -348,13 +348,13 @@ export default function Customer360ProfilePage() {
             profile.visas.map((v) => (
               <div key={v.id} className="p-3.5 rounded-xl border border-slate-200/70 flex items-center justify-between">
                 <div>
-                  <span className="font-mono font-bold text-blue-700">{v.application_reference}</span>
+                  <span className="font-mono font-bold text-[#2E5A14]">{v.application_reference}</span>
                   <p className="font-bold text-slate-900 dark:text-white">
                     {v.country} ({v.visa_category}) — {v.applicant_name}
                   </p>
                   <p className="text-slate-500 capitalize">Stage: {v.current_stage.replace(/_/g, ' ')}</p>
                 </div>
-                <span className="px-2.5 py-1 rounded-full font-bold bg-blue-50 text-blue-700 capitalize">
+                <span className="px-2.5 py-1 rounded-full font-bold bg-[#EBF7D8] text-[#2E5A14] capitalize">
                   {v.status.replace(/_/g, ' ')}
                 </span>
               </div>
@@ -371,12 +371,12 @@ export default function Customer360ProfilePage() {
             profile.quotations.map((q) => (
               <div key={q.id} className="p-3.5 rounded-xl border border-slate-200/70 flex items-center justify-between">
                 <div>
-                  <span className="font-mono font-bold text-blue-700">{q.quote_number}</span>
+                  <span className="font-mono font-bold text-[#2E5A14]">{q.quote_number}</span>
                   <p className="font-bold text-slate-900 dark:text-white">{q.title}</p>
                 </div>
                 <div className="text-right">
                   <p className="font-bold">{q.currency} {Number(q.total_amount).toLocaleString()}</p>
-                  <span className="uppercase text-[10px] font-bold text-blue-700">{q.status}</span>
+                  <span className="uppercase text-[10px] font-bold text-[#2E5A14]">{q.status}</span>
                 </div>
               </div>
             ))
@@ -392,7 +392,7 @@ export default function Customer360ProfilePage() {
             profile.invoices.map((inv) => (
               <div key={inv.id} className="p-3.5 rounded-xl border border-slate-200/70 flex items-center justify-between">
                 <div>
-                  <span className="font-mono font-bold text-blue-700">{inv.invoice_number}</span>
+                  <span className="font-mono font-bold text-[#2E5A14]">{inv.invoice_number}</span>
                   <p className="text-slate-500">Issued: {inv.issue_date} • Due: {inv.due_date}</p>
                 </div>
                 <div className="text-right">

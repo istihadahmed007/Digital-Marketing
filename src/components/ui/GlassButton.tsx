@@ -22,26 +22,26 @@ export function GlassButton({
   ...props
 }: GlassButtonProps) {
   const sizeClasses = {
-    sm: 'px-3 py-1.5 text-xs rounded-xl gap-1.5',
-    md: 'px-4 py-2 text-xs font-semibold rounded-xl gap-2',
-    lg: 'px-5 py-2.5 text-sm font-bold rounded-2xl gap-2.5',
+    sm: 'px-3 py-1.5 text-xs rounded-lg gap-1.5',
+    md: 'px-4 py-2 text-[13px] font-medium rounded-lg gap-2',
+    lg: 'px-5 py-2.5 text-sm font-medium rounded-xl gap-2',
   }[size];
 
   const variantClasses = {
     primary:
-      'bg-[#167AA0] hover:bg-[#126383] text-white shadow-xs focus-visible:ring-2 focus-visible:ring-[#75D2EE]',
+      'bg-[#142E22] hover:bg-[#1C3D2D] text-white dark:bg-[#9AE635] dark:hover:bg-[#8CD827] dark:text-[#0E2218] focus-visible:ring-2 focus-visible:ring-[#142E22]/30',
     secondary:
-      'bg-white/80 hover:bg-white text-[#17364A] dark:text-white border border-[#75D2EE]/50 dark:border-sky-800 shadow-xs focus-visible:ring-2 focus-visible:ring-[#167AA0]',
+      'bg-white hover:bg-[#F7F9F8] text-[#111C16] dark:bg-[#16231C] dark:hover:bg-[#1C2D24] dark:text-white border border-[#E5EAE7] dark:border-white/12 focus-visible:ring-2 focus-visible:ring-[#142E22]/20',
     ghost:
-      'bg-transparent hover:bg-[#D7F1FA]/40 dark:hover:bg-sky-950/40 text-[#526D7D] hover:text-[#17364A] dark:text-slate-300 dark:hover:text-white',
+      'bg-transparent hover:bg-[#F2F5F3] dark:hover:bg-white/[0.08] text-[#4A5951] hover:text-[#111C16] dark:text-[#A7BDB1] dark:hover:text-white',
     danger:
-      'bg-rose-600 hover:bg-rose-700 text-white shadow-xs focus-visible:ring-2 focus-visible:ring-rose-400',
+      'bg-[#DC2626] hover:bg-[#B91C1C] text-white focus-visible:ring-2 focus-visible:ring-rose-400',
   }[variant];
 
   return (
     <button
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center font-medium cursor-pointer transition-all duration-140 select-none glass-button-press disabled:opacity-50 disabled:cursor-not-allowed ${sizeClasses} ${variantClasses} ${className}`}
+      className={`inline-flex items-center justify-center font-medium cursor-pointer transition-colors duration-150 select-none disabled:opacity-50 disabled:cursor-not-allowed ${sizeClasses} ${variantClasses} ${className}`}
       {...props}
     >
       {loading ? (

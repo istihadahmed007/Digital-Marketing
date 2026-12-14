@@ -18,7 +18,7 @@ export default function CustomerPortalHomePage() {
       {/* Traveller Hero */}
       <section className="glass-panel-opaque p-6 sm:p-10 space-y-5">
         <div className="max-w-2xl space-y-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-sky-400">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#2E5A14] dark:text-[#9AE635]">
             Welcome to Azraq Trips
           </span>
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
@@ -106,7 +106,7 @@ export default function CustomerPortalHomePage() {
                 className="glass-panel p-5 flex flex-col justify-between gap-4 preview-tile-3d"
               >
                 <div className="space-y-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-sky-300 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-[#EBF7D8] dark:bg-[#1F3A2A] text-[#2E5A14] dark:text-[#9AE635] flex items-center justify-center">
                     <Icon className="w-4 h-4" />
                   </div>
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -116,7 +116,7 @@ export default function CustomerPortalHomePage() {
                     {card.desc}
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 dark:text-sky-400">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2E5A14] dark:text-[#9AE635]">
                   <span>{card.cta}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
@@ -132,7 +132,7 @@ export default function CustomerPortalHomePage() {
           Private customer access — your passport and booking records are strictly isolated to your account
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <CalendarClock className="w-4 h-4 text-blue-600" />
+          <CalendarClock className="w-4 h-4 text-[#2E5A14]" />
           Instant notifications for visa stage updates and upcoming travel dates
         </span>
       </div>

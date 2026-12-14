@@ -142,7 +142,7 @@ export function ContactModal({
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               placeholder="e.g. Alex"
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20"
             />
           </div>
 
@@ -155,7 +155,7 @@ export function ContactModal({
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               placeholder="e.g. Mercer"
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20"
             />
           </div>
         </div>
@@ -171,7 +171,7 @@ export function ContactModal({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="alex@example.com"
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20"
             />
           </div>
 
@@ -184,7 +184,7 @@ export function ContactModal({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+1 (555) 000-0000"
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20"
             />
           </div>
         </div>
@@ -199,7 +199,7 @@ export function ContactModal({
               value={jobTitle}
               onChange={(e) => setJobTitle(e.target.value)}
               placeholder="VP of Growth"
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20"
             />
           </div>
 
@@ -210,7 +210,7 @@ export function ContactModal({
             <select
               value={companyId}
               onChange={(e) => setCompanyId(e.target.value)}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20 cursor-pointer"
             >
               <option value="">None / Unassigned</option>
               {companies.map((c) => (
@@ -230,7 +230,7 @@ export function ContactModal({
             <select
               value={leadStatus}
               onChange={(e) => setLeadStatus(e.target.value as LeadStatus)}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20 cursor-pointer"
             >
               <option value="new">New</option>
               <option value="contacted">Contacted</option>
@@ -247,7 +247,7 @@ export function ContactModal({
             <select
               value={lifecycleStage}
               onChange={(e) => setLifecycleStage(e.target.value as LifecycleStage)}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20 cursor-pointer"
             >
               <option value="subscriber">Subscriber</option>
               <option value="lead">Lead</option>
@@ -268,7 +268,7 @@ export function ContactModal({
             value={tagsInput}
             onChange={(e) => setTagsInput(e.target.value)}
             placeholder="inbound, enterprise, tech"
-            className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+            className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20"
           />
         </div>
 
@@ -283,7 +283,7 @@ export function ContactModal({
           <button
             type="submit"
             disabled={loading}
-            className="flex items-center gap-2 px-5 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/20 transition-all disabled:opacity-60 cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2 text-xs font-semibold rounded-xl bg-[#142E22] hover:bg-[#1C3D2D] text-white shadow-sm shadow-black/5 transition-all disabled:opacity-60 cursor-pointer"
           >
             {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             <span>{isEditing ? 'Save Changes' : 'Create Contact'}</span>

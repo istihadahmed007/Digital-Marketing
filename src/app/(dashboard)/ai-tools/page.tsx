@@ -155,32 +155,32 @@ export default function AiToolsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#D7F1FA] text-[#167AA0] dark:bg-[#167AA0]/30 dark:text-[#75D2EE] border border-[#75D2EE]/40">
+            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#EBF7D8] text-[#142E22] dark:bg-[#142E22]/30 dark:text-[#9AE635] border border-[#9AE635]/40">
               Verified Intelligence
             </span>
-            <h1 className="text-2xl font-bold tracking-tight text-[#17364A] dark:text-white">
+            <h1 className="text-2xl font-bold tracking-tight text-[#111C16] dark:text-white">
               AI Growth Intelligence Hub
             </h1>
           </div>
-          <p className="text-sm text-[#526D7D] dark:text-slate-400 mt-1">
+          <p className="text-sm text-[#526058] dark:text-slate-400 mt-1">
             Grounded intelligence assistants powered strictly by verified workspace CRM contacts, deals, and activity records.
           </p>
         </div>
 
         {/* Grounding guarantee badge */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#D7F1FA] border border-[#75D2EE]/40 text-[#167AA0] dark:bg-[#167AA0]/25 dark:text-[#75D2EE] text-xs font-semibold shadow-xs">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#EBF7D8] border border-[#9AE635]/40 text-[#142E22] dark:bg-[#142E22]/25 dark:text-[#9AE635] text-xs font-semibold shadow-xs">
           <ShieldCheck className="w-4 h-4" /> Zero Hallucinated Metrics
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#75D2EE]/20 pb-2">
+      <div className="flex items-center gap-2 border-b border-[#9AE635]/20 pb-2">
         <button
           onClick={() => setActiveTab('outreach')}
           className={`px-3.5 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition cursor-pointer ${
             activeTab === 'outreach'
-              ? 'bg-[#167AA0] text-white shadow-sm shadow-[#167AA0]/25'
-              : 'text-[#526D7D] hover:text-[#17364A] hover:bg-[#D7F1FA]/30'
+              ? 'bg-[#142E22] text-white shadow-sm shadow-[#142E22]/25'
+              : 'text-[#526058] hover:text-[#111C16] hover:bg-[#EBF7D8]/30'
           }`}
         >
           <Mail className="w-3.5 h-3.5" />
@@ -191,8 +191,8 @@ export default function AiToolsPage() {
           onClick={() => setActiveTab('deals')}
           className={`px-3.5 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition cursor-pointer ${
             activeTab === 'deals'
-              ? 'bg-[#167AA0] text-white shadow-sm shadow-[#167AA0]/25'
-              : 'text-[#526D7D] hover:text-[#17364A] hover:bg-[#D7F1FA]/30'
+              ? 'bg-[#142E22] text-white shadow-sm shadow-[#142E22]/25'
+              : 'text-[#526058] hover:text-[#111C16] hover:bg-[#EBF7D8]/30'
           }`}
         >
           <Activity className="w-3.5 h-3.5" />
@@ -203,8 +203,8 @@ export default function AiToolsPage() {
           onClick={() => setActiveTab('briefing')}
           className={`px-3.5 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition cursor-pointer ${
             activeTab === 'briefing'
-              ? 'bg-[#167AA0] text-white shadow-sm shadow-[#167AA0]/25'
-              : 'text-[#526D7D] hover:text-[#17364A] hover:bg-[#D7F1FA]/30'
+              ? 'bg-[#142E22] text-white shadow-sm shadow-[#142E22]/25'
+              : 'text-[#526058] hover:text-[#111C16] hover:bg-[#EBF7D8]/30'
           }`}
         >
           <Building2 className="w-3.5 h-3.5" />
@@ -216,20 +216,20 @@ export default function AiToolsPage() {
       {activeTab === 'outreach' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-5 glass-panel rounded-2xl p-6 shadow-xs space-y-5">
-            <h2 className="text-base font-bold text-[#17364A] dark:text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#167AA0] dark:text-[#75D2EE]" />
+            <h2 className="text-base font-bold text-[#111C16] dark:text-white flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#142E22] dark:text-[#9AE635]" />
               Configure Outreach Target
             </h2>
 
             {/* Select Contact */}
             <div>
-              <label className="block text-xs font-semibold text-[#17364A] dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#111C16] dark:text-slate-300 mb-1.5">
                 Select Contact from CRM Directory
               </label>
               <select
                 value={selectedContactId}
                 onChange={(e) => setSelectedContactId(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#17364A]/50 border border-[#75D2EE]/30 focus:border-[#167AA0] rounded-xl text-[#17364A] dark:text-white focus:outline-hidden"
+                className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#111C16]/50 border border-[#9AE635]/30 focus:border-[#142E22] rounded-xl text-[#111C16] dark:text-white focus:outline-hidden"
               >
                 {contacts.length === 0 ? (
                   <option value="">No contacts in workspace</option>
@@ -245,13 +245,13 @@ export default function AiToolsPage() {
 
             {/* Outreach Objective */}
             <div>
-              <label className="block text-xs font-semibold text-[#17364A] dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#111C16] dark:text-slate-300 mb-1.5">
                 Outreach Objective
               </label>
               <select
                 value={objective}
                 onChange={(e) => setObjective(e.target.value as any)}
-                className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#17364A]/50 border border-[#75D2EE]/30 focus:border-[#167AA0] rounded-xl text-[#17364A] dark:text-white focus:outline-hidden"
+                className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#111C16]/50 border border-[#9AE635]/30 focus:border-[#142E22] rounded-xl text-[#111C16] dark:text-white focus:outline-hidden"
               >
                 <option value="cold_outreach">Initial Cold Outreach (Growth Proposition)</option>
                 <option value="proposal_followup">Proposal Follow-Up (Close Discussion)</option>
@@ -263,7 +263,7 @@ export default function AiToolsPage() {
             <button
               onClick={handleGenerateOutreach}
               disabled={outreachLoading || !selectedContactId}
-              className="w-full py-2.5 px-4 bg-[#167AA0] hover:bg-[#0E526E] disabled:opacity-50 text-white text-xs font-semibold rounded-xl shadow-sm shadow-[#167AA0]/25 transition flex items-center justify-center gap-2 glass-button-press cursor-pointer"
+              className="w-full py-2.5 px-4 bg-[#142E22] hover:bg-[#0E2218] disabled:opacity-50 text-white text-xs font-semibold rounded-xl shadow-sm shadow-[#142E22]/25 transition flex items-center justify-center gap-2 glass-button-press cursor-pointer"
             >
               {outreachLoading ? (
                 <>
@@ -280,18 +280,18 @@ export default function AiToolsPage() {
           <div className="lg:col-span-7 glass-panel-opaque rounded-2xl p-6 shadow-xs flex flex-col justify-between">
             {outreachDraft ? (
               <div className="space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#75D2EE]/20">
-                  <div className="text-xs text-[#526D7D]">
-                    Drafted for <strong className="text-[#17364A] dark:text-white">{outreachDraft.contactName}</strong> at{' '}
-                    <strong className="text-[#17364A] dark:text-white">{outreachDraft.companyName}</strong>
+                <div className="flex items-center justify-between pb-3 border-b border-[#9AE635]/20">
+                  <div className="text-xs text-[#526058]">
+                    Drafted for <strong className="text-[#111C16] dark:text-white">{outreachDraft.contactName}</strong> at{' '}
+                    <strong className="text-[#111C16] dark:text-white">{outreachDraft.companyName}</strong>
                   </div>
                   <button
                     onClick={() => copyText(`${outreachDraft.subject}\n\n${outreachDraft.body}`)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/80 dark:bg-slate-800 hover:bg-[#D7F1FA]/50 border border-[#75D2EE]/30 text-[#17364A] dark:text-slate-300 rounded-lg text-xs font-semibold transition glass-button-press cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/80 dark:bg-slate-800 hover:bg-[#EBF7D8]/50 border border-[#9AE635]/30 text-[#111C16] dark:text-slate-300 rounded-lg text-xs font-semibold transition glass-button-press cursor-pointer"
                   >
                     {copiedOutreach ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-[#167AA0]" /> Copied
+                        <Check className="w-3.5 h-3.5 text-[#142E22]" /> Copied
                       </>
                     ) : (
                       <>
@@ -302,11 +302,11 @@ export default function AiToolsPage() {
                 </div>
 
                 {/* Grounded facts box */}
-                <div className="p-3 bg-[#D7F1FA]/40 dark:bg-[#167AA0]/20 border border-[#75D2EE]/40 rounded-xl space-y-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#167AA0] dark:text-[#75D2EE] flex items-center gap-1">
+                <div className="p-3 bg-[#EBF7D8]/40 dark:bg-[#142E22]/20 border border-[#9AE635]/40 rounded-xl space-y-1">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#142E22] dark:text-[#9AE635] flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5" /> Grounded Database Evidence:
                   </span>
-                  <ul className="text-xs text-[#526D7D] dark:text-slate-400 space-y-0.5 list-disc list-inside">
+                  <ul className="text-xs text-[#526058] dark:text-slate-400 space-y-0.5 list-disc list-inside">
                     {outreachDraft.groundedFacts.map((fact, idx) => (
                       <li key={idx}>{fact}</li>
                     ))}
@@ -314,27 +314,27 @@ export default function AiToolsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#526D7D] mb-1">
+                  <label className="block text-xs font-semibold text-[#526058] mb-1">
                     Subject Line
                   </label>
-                  <p className="p-2.5 bg-white/70 dark:bg-slate-800/60 rounded-xl text-xs font-medium text-[#17364A] dark:text-white border border-[#75D2EE]/20">
+                  <p className="p-2.5 bg-white/70 dark:bg-slate-800/60 rounded-xl text-xs font-medium text-[#111C16] dark:text-white border border-[#9AE635]/20">
                     {outreachDraft.subject}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#526D7D] mb-1">
+                  <label className="block text-xs font-semibold text-[#526058] mb-1">
                     Email Body
                   </label>
-                  <pre className="p-3.5 bg-white/70 dark:bg-slate-800/60 rounded-xl text-xs font-sans whitespace-pre-wrap text-[#17364A] dark:text-slate-200 leading-relaxed border border-[#75D2EE]/20">
+                  <pre className="p-3.5 bg-white/70 dark:bg-slate-800/60 rounded-xl text-xs font-sans whitespace-pre-wrap text-[#111C16] dark:text-slate-200 leading-relaxed border border-[#9AE635]/20">
                     {outreachDraft.body}
                   </pre>
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center p-12 text-center text-[#526D7D] space-y-3">
-                <Mail className="w-10 h-10 text-[#75D2EE]" />
-                <p className="text-sm font-semibold text-[#17364A] dark:text-white">No draft generated yet</p>
+              <div className="flex flex-col items-center justify-center p-12 text-center text-[#526058] space-y-3">
+                <Mail className="w-10 h-10 text-[#9AE635]" />
+                <p className="text-sm font-semibold text-[#111C16] dark:text-white">No draft generated yet</p>
                 <p className="text-xs max-w-sm">
                   Select a contact and click &ldquo;Generate Personalized Draft&rdquo; to create grounded outreach emails based on their timeline notes.
                 </p>
@@ -350,19 +350,19 @@ export default function AiToolsPage() {
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#D7F1FA] text-[#167AA0] dark:bg-[#167AA0]/30 dark:text-[#75D2EE] border border-[#75D2EE]/30">
+                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#EBF7D8] text-[#142E22] dark:bg-[#142E22]/30 dark:text-[#9AE635] border border-[#9AE635]/30">
                   Rule-Based Engine
                 </span>
-                <span className="text-xs font-semibold text-[#17364A] dark:text-white">Deterministic Velocity & Inactivity Evaluation</span>
+                <span className="text-xs font-semibold text-[#111C16] dark:text-white">Deterministic Velocity & Inactivity Evaluation</span>
               </div>
-              <p className="text-xs text-[#526D7D] dark:text-slate-400 mt-1">
+              <p className="text-xs text-[#526058] dark:text-slate-400 mt-1">
                 Evaluates touchpoint recency, stage duration, and target close deadlines using deterministic CRM rules.
               </p>
             </div>
             <button
               onClick={handleScanDeals}
               disabled={dealsLoading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/80 dark:bg-slate-800 hover:bg-[#D7F1FA]/50 text-[#17364A] dark:text-slate-300 border border-[#75D2EE]/30 text-xs font-semibold rounded-xl transition glass-button-press cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/80 dark:bg-slate-800 hover:bg-[#EBF7D8]/50 text-[#111C16] dark:text-slate-300 border border-[#9AE635]/30 text-xs font-semibold rounded-xl transition glass-button-press cursor-pointer"
             >
               {dealsLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
               Re-scan Deals
@@ -371,11 +371,11 @@ export default function AiToolsPage() {
 
           {dealsLoading ? (
             <div className="flex flex-col items-center justify-center p-12 glass-panel rounded-2xl">
-              <Loader2 className="w-8 h-8 text-[#167AA0] animate-spin mb-3" />
-              <p className="text-sm text-[#526D7D]">Scanning deals for pipeline stagnation...</p>
+              <Loader2 className="w-8 h-8 text-[#142E22] animate-spin mb-3" />
+              <p className="text-sm text-[#526058]">Scanning deals for pipeline stagnation...</p>
             </div>
           ) : dealAssessments.length === 0 ? (
-            <div className="p-12 text-center glass-panel rounded-2xl text-[#526D7D]">
+            <div className="p-12 text-center glass-panel rounded-2xl text-[#526058]">
               No open deals found to analyze in this workspace. Create deals in the pipeline to run stagnation checks.
             </div>
           ) : (
@@ -387,10 +387,10 @@ export default function AiToolsPage() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-bold text-[#17364A] dark:text-white line-clamp-1">
+                      <h3 className="text-sm font-bold text-[#111C16] dark:text-white line-clamp-1">
                         {item.dealTitle}
                       </h3>
-                      <span className="text-xs text-[#526D7D]">{item.companyName}</span>
+                      <span className="text-xs text-[#526058]">{item.companyName}</span>
                     </div>
 
                     <span
@@ -400,7 +400,7 @@ export default function AiToolsPage() {
                           : item.riskScore === 'High'
                           ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400'
                           : item.riskScore === 'Medium'
-                          ? 'bg-[#D7F1FA] text-[#167AA0] border-[#75D2EE]/40'
+                          ? 'bg-[#EBF7D8] text-[#142E22] border-[#9AE635]/40'
                           : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400'
                       }`}
                     >
@@ -408,37 +408,37 @@ export default function AiToolsPage() {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-xs p-3 bg-white/70 dark:bg-slate-800/40 rounded-xl border border-[#75D2EE]/20">
+                  <div className="grid grid-cols-2 gap-2 text-xs p-3 bg-white/70 dark:bg-slate-800/40 rounded-xl border border-[#9AE635]/20">
                     <div>
-                      <span className="text-[#526D7D]">Amount:</span>
-                      <p className="font-bold text-[#17364A] dark:text-white">
+                      <span className="text-[#526058]">Amount:</span>
+                      <p className="font-bold text-[#111C16] dark:text-white">
                         ${item.amount.toLocaleString()}
                       </p>
                     </div>
                     <div>
-                      <span className="text-[#526D7D]">Silent Period:</span>
-                      <p className="font-bold text-[#17364A] dark:text-white">
+                      <span className="text-[#526058]">Silent Period:</span>
+                      <p className="font-bold text-[#111C16] dark:text-white">
                         {item.daysSinceLastActivity} days
                       </p>
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#526D7D]">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#526058]">
                       Observed Factors
                     </span>
-                    <ul className="text-xs text-[#526D7D] dark:text-slate-400 space-y-1 list-disc list-inside">
+                    <ul className="text-xs text-[#526058] dark:text-slate-400 space-y-1 list-disc list-inside">
                       {item.riskFactors.map((f, idx) => (
                         <li key={idx} className="line-clamp-2">{f}</li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="pt-3 border-t border-[#75D2EE]/20 text-xs">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#167AA0] dark:text-[#75D2EE] block mb-1">
+                  <div className="pt-3 border-t border-[#9AE635]/20 text-xs">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#142E22] dark:text-[#9AE635] block mb-1">
                       Recommended Action:
                     </span>
-                    <p className="text-[#17364A] dark:text-slate-200 font-medium">
+                    <p className="text-[#111C16] dark:text-slate-200 font-medium">
                       {item.recommendedAction}
                     </p>
                   </div>
@@ -453,19 +453,19 @@ export default function AiToolsPage() {
       {activeTab === 'briefing' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-4 glass-panel rounded-2xl p-6 shadow-xs space-y-5">
-            <h2 className="text-base font-bold text-[#17364A] dark:text-white flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-[#167AA0]" />
+            <h2 className="text-base font-bold text-[#111C16] dark:text-white flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-[#142E22]" />
               Target Organization
             </h2>
 
             <div>
-              <label className="block text-xs font-semibold text-[#17364A] dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#111C16] dark:text-slate-300 mb-1.5">
                 Select Company Account
               </label>
               <select
                 value={selectedCompanyId}
                 onChange={(e) => setSelectedCompanyId(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#17364A]/50 border border-[#75D2EE]/30 focus:border-[#167AA0] rounded-xl text-[#17364A] dark:text-white focus:outline-hidden"
+                className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#111C16]/50 border border-[#9AE635]/30 focus:border-[#142E22] rounded-xl text-[#111C16] dark:text-white focus:outline-hidden"
               >
                 {companies.length === 0 ? (
                   <option value="">No companies in workspace</option>
@@ -482,7 +482,7 @@ export default function AiToolsPage() {
             <button
               onClick={handleGenerateBriefing}
               disabled={briefingLoading || !selectedCompanyId}
-              className="w-full py-2.5 px-4 bg-[#167AA0] hover:bg-[#0E526E] disabled:opacity-50 text-white text-xs font-semibold rounded-xl shadow-sm shadow-[#167AA0]/25 transition flex items-center justify-center gap-2 glass-button-press cursor-pointer"
+              className="w-full py-2.5 px-4 bg-[#142E22] hover:bg-[#0E2218] disabled:opacity-50 text-white text-xs font-semibold rounded-xl shadow-sm shadow-[#142E22]/25 transition flex items-center justify-center gap-2 glass-button-press cursor-pointer"
             >
               {briefingLoading ? (
                 <>
@@ -500,11 +500,11 @@ export default function AiToolsPage() {
             {accountBriefing ? (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-bold text-[#17364A] dark:text-white">
+                  <h3 className="text-lg font-bold text-[#111C16] dark:text-white">
                     Executive Briefing: {accountBriefing.companyName}
                   </h3>
                   {accountBriefing.domain && (
-                    <span className="text-xs text-[#526D7D] font-mono">
+                    <span className="text-xs text-[#526058] font-mono">
                       {accountBriefing.domain}
                     </span>
                   )}
@@ -512,20 +512,20 @@ export default function AiToolsPage() {
 
                 {/* Account metrics */}
                 <div className="grid grid-cols-3 gap-3">
-                  <div className="p-3 bg-white/70 dark:bg-slate-800/40 border border-[#75D2EE]/20 rounded-xl">
-                    <span className="text-[11px] text-[#526D7D] uppercase font-bold">Contacts</span>
-                    <p className="text-base font-bold text-[#17364A] dark:text-white mt-0.5">
+                  <div className="p-3 bg-white/70 dark:bg-slate-800/40 border border-[#9AE635]/20 rounded-xl">
+                    <span className="text-[11px] text-[#526058] uppercase font-bold">Contacts</span>
+                    <p className="text-base font-bold text-[#111C16] dark:text-white mt-0.5">
                       {accountBriefing.totalContacts}
                     </p>
                   </div>
-                  <div className="p-3 bg-white/70 dark:bg-slate-800/40 border border-[#75D2EE]/20 rounded-xl">
-                    <span className="text-[11px] text-[#526D7D] uppercase font-bold">Open Pipeline</span>
-                    <p className="text-base font-bold text-[#167AA0] dark:text-[#75D2EE] mt-0.5">
+                  <div className="p-3 bg-white/70 dark:bg-slate-800/40 border border-[#9AE635]/20 rounded-xl">
+                    <span className="text-[11px] text-[#526058] uppercase font-bold">Open Pipeline</span>
+                    <p className="text-base font-bold text-[#142E22] dark:text-[#9AE635] mt-0.5">
                       ${accountBriefing.openPipelineValue.toLocaleString()}
                     </p>
                   </div>
-                  <div className="p-3 bg-white/70 dark:bg-slate-800/40 border border-[#75D2EE]/20 rounded-xl">
-                    <span className="text-[11px] text-[#526D7D] uppercase font-bold">Won Business</span>
+                  <div className="p-3 bg-white/70 dark:bg-slate-800/40 border border-[#9AE635]/20 rounded-xl">
+                    <span className="text-[11px] text-[#526058] uppercase font-bold">Won Business</span>
                     <p className="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
                       ${accountBriefing.wonRevenue.toLocaleString()}
                     </p>
@@ -533,31 +533,31 @@ export default function AiToolsPage() {
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#526D7D] mb-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#526058] mb-2">
                     Executive Narrative
                   </h4>
-                  <p className="text-sm text-[#17364A] dark:text-slate-300 leading-relaxed bg-white/70 dark:bg-slate-800/40 p-4 rounded-xl border border-[#75D2EE]/20">
+                  <p className="text-sm text-[#111C16] dark:text-slate-300 leading-relaxed bg-white/70 dark:bg-slate-800/40 p-4 rounded-xl border border-[#9AE635]/20">
                     {accountBriefing.summary}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 bg-white/70 dark:bg-slate-800/30 border border-[#75D2EE]/20 rounded-xl space-y-2">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#526D7D]">
+                  <div className="p-4 bg-white/70 dark:bg-slate-800/30 border border-[#9AE635]/20 rounded-xl space-y-2">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#526058]">
                       Key Account Insights
                     </h4>
-                    <ul className="text-xs text-[#526D7D] dark:text-slate-400 space-y-1.5 list-disc list-inside">
+                    <ul className="text-xs text-[#526058] dark:text-slate-400 space-y-1.5 list-disc list-inside">
                       {accountBriefing.keyInsights.map((ki, idx) => (
                         <li key={idx}>{ki}</li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="p-4 bg-white/70 dark:bg-slate-800/30 border border-[#75D2EE]/20 rounded-xl space-y-2">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#526D7D]">
+                  <div className="p-4 bg-white/70 dark:bg-slate-800/30 border border-[#9AE635]/20 rounded-xl space-y-2">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#526058]">
                       Strategic Next Steps
                     </h4>
-                    <ul className="text-xs text-[#526D7D] dark:text-slate-400 space-y-1.5 list-disc list-inside">
+                    <ul className="text-xs text-[#526058] dark:text-slate-400 space-y-1.5 list-disc list-inside">
                       {accountBriefing.actionItems.map((act, idx) => (
                         <li key={idx}>{act}</li>
                       ))}
@@ -566,9 +566,9 @@ export default function AiToolsPage() {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center p-12 text-center text-[#526D7D] space-y-3">
-                <Building2 className="w-10 h-10 text-[#75D2EE]" />
-                <p className="text-sm font-semibold text-[#17364A] dark:text-white">No account briefing loaded</p>
+              <div className="flex flex-col items-center justify-center p-12 text-center text-[#526058] space-y-3">
+                <Building2 className="w-10 h-10 text-[#9AE635]" />
+                <p className="text-sm font-semibold text-[#111C16] dark:text-white">No account briefing loaded</p>
                 <p className="text-xs max-w-sm">
                   Select an organization from your directory to aggregate stakeholders, active deal stages, and strategic next steps.
                 </p>

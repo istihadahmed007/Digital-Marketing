@@ -54,7 +54,7 @@ export function CompanyDetailClient({
           {/* Company Card */}
           <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-800/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold text-base uppercase shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-[#EBF7D8] dark:bg-[#1F3A2A] border border-[#E5EAE7] dark:border-white/15 flex items-center justify-center text-[#2E5A14] dark:text-[#9AE635] font-bold text-base uppercase shrink-0">
                 {company.name.substring(0, 2)}
               </div>
               <div>
@@ -75,7 +75,7 @@ export function CompanyDetailClient({
                     href={`https://${company.domain}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-indigo-600 dark:text-indigo-400 hover:underline font-mono"
+                    className="text-[#2E5A14] dark:text-[#9AE635] hover:underline font-mono"
                   >
                     {company.domain}
                   </a>
@@ -173,7 +173,7 @@ export function CompanyDetailClient({
                       <p className="font-semibold text-slate-900 dark:text-white">
                         {d.title}
                       </p>
-                      <p className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
+                      <p className="text-[11px] font-bold text-[#2E5A14] dark:text-[#9AE635]">
                         {d.currency} {d.amount.toLocaleString()}
                       </p>
                     </div>

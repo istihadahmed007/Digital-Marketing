@@ -161,7 +161,7 @@ function PortalAccountInner() {
   if (loading) {
     return (
       <div className="glass-panel-opaque p-14 flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-7 h-7 text-blue-600 animate-spin" />
+        <Loader2 className="w-7 h-7 text-[#2E5A14] animate-spin" />
         <p className="text-xs text-slate-500">Loading your travel account securely...</p>
       </div>
     );
@@ -170,7 +170,7 @@ function PortalAccountInner() {
   if (authError || !data) {
     return (
       <div className="max-w-lg mx-auto glass-panel-opaque p-8 text-center space-y-4">
-        <div className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-700 mx-auto flex items-center justify-center">
+        <div className="w-11 h-11 rounded-2xl bg-[#EBF7D8] text-[#2E5A14] mx-auto flex items-center justify-center">
           <Plane className="w-5 h-5" />
         </div>
         <h1 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -209,7 +209,7 @@ function PortalAccountInner() {
       {/* Customer Welcome Header */}
       <div className="glass-panel-opaque p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-blue-700 dark:text-sky-400">
+          <p className="text-xs font-semibold text-[#2E5A14] dark:text-[#9AE635]">
             Traveller Account • {data.workspaceName}
           </p>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
@@ -269,8 +269,8 @@ function PortalAccountInner() {
               onClick={() => setActiveTab(t.key)}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition cursor-pointer ${
                 active
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-white/85 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 border border-blue-100 dark:border-slate-800 hover:text-slate-900'
+                  ? 'bg-[#142E22] text-white shadow-xs'
+                  : 'bg-white/85 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 border border-[#E5EAE7] dark:border-slate-800 hover:text-slate-900'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -278,7 +278,7 @@ function PortalAccountInner() {
               {typeof t.badge === 'number' && t.badge > 0 && (
                 <span
                   className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                    active ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-700'
+                    active ? 'bg-white/20 text-white' : 'bg-[#EBF7D8] text-[#2E5A14]'
                   }`}
                 >
                   {t.badge}
@@ -301,7 +301,7 @@ function PortalAccountInner() {
             </div>
             <div className="glass-panel p-4">
               <span className="text-[11px] font-semibold text-slate-500">Active Visas</span>
-              <p className="text-2xl font-extrabold text-blue-700 dark:text-sky-400 mt-1">
+              <p className="text-2xl font-extrabold text-[#2E5A14] dark:text-[#9AE635] mt-1">
                 {data.visas.filter((v) => !['cancelled', 'rejected', 'delivered'].includes(v.status)).length}
               </p>
             </div>
@@ -347,7 +347,7 @@ function PortalAccountInner() {
                       </p>
                     </div>
                     <div className="flex items-center gap-3 text-xs">
-                      <span className="font-semibold text-blue-700 dark:text-sky-300">
+                      <span className="font-semibold text-[#2E5A14] dark:text-[#9AE635]">
                         Departs {trip.travel_start_date}
                       </span>
                       <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 capitalize">
@@ -375,12 +375,12 @@ function PortalAccountInner() {
                     className="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                   >
                     <div>
-                      <span className="font-mono font-bold text-blue-700">{enq.enquiry_number}</span>
+                      <span className="font-mono font-bold text-[#2E5A14]">{enq.enquiry_number}</span>
                       <span className="mx-2 text-slate-300">•</span>
                       <span className="font-semibold capitalize">{enq.service_type.replace('_', ' ')}</span>
                       <span> to {enq.destination}</span>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 capitalize w-fit">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EBF7D8] text-[#2E5A14] capitalize w-fit">
                       {enq.status}
                     </span>
                   </div>
@@ -407,7 +407,7 @@ function PortalAccountInner() {
               <div key={q.id} className="glass-panel-opaque p-5 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                   <div>
-                    <span className="text-[11px] font-mono font-bold text-blue-700">{q.quote_number}</span>
+                    <span className="text-[11px] font-mono font-bold text-[#2E5A14]">{q.quote_number}</span>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white">{q.title}</h3>
                     {q.valid_until && (
                       <p className="text-[11px] text-slate-500">Valid until {q.valid_until}</p>
@@ -417,7 +417,7 @@ function PortalAccountInner() {
                     <span className="text-base font-extrabold text-slate-900 dark:text-white">
                       {formatMoney(q.total_amount, q.currency)}
                     </span>
-                    <span className="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase bg-blue-50 text-blue-700">
+                    <span className="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase bg-[#EBF7D8] text-[#2E5A14]">
                       {q.status}
                     </span>
                   </div>
@@ -489,7 +489,7 @@ function PortalAccountInner() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-bold text-blue-700">{bk.booking_reference}</span>
+                      <span className="text-xs font-mono font-bold text-[#2E5A14]">{bk.booking_reference}</span>
                       <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold uppercase">
                         {bk.booking_type.replace('_', ' ')}
                       </span>
@@ -514,7 +514,7 @@ function PortalAccountInner() {
                 </div>
 
                 {bk.flight_details?.airline && (
-                  <div className="p-3 rounded-xl bg-blue-50/50 dark:bg-slate-800/50 text-xs grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div className="p-3 rounded-xl bg-[#EBF7D8] dark:bg-slate-800/50 text-xs grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <div>
                       <span className="text-slate-400 block text-[10px]">Airline / Flight</span>
                       <span className="font-semibold">{bk.flight_details.airline} {bk.flight_details.flight_number}</span>
@@ -556,7 +556,7 @@ function PortalAccountInner() {
                     <p className="font-bold text-slate-700 dark:text-slate-200">Travel Itinerary</p>
                     {bk.itinerary.map((day) => (
                       <div key={day.day} className="p-2.5 rounded-lg bg-slate-50/70 dark:bg-slate-800/40">
-                        <span className="font-bold text-blue-700">Day {day.day}: {day.title}</span>
+                        <span className="font-bold text-[#2E5A14]">Day {day.day}: {day.title}</span>
                         <p className="text-slate-600 dark:text-slate-300 mt-0.5">{day.activities}</p>
                       </div>
                     ))}
@@ -582,7 +582,7 @@ function PortalAccountInner() {
                 <div key={v.id} className="glass-panel-opaque p-5 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                     <div>
-                      <span className="text-xs font-mono font-bold text-blue-700">{v.application_reference}</span>
+                      <span className="text-xs font-mono font-bold text-[#2E5A14]">{v.application_reference}</span>
                       <h3 className="text-base font-bold text-slate-900 dark:text-white">
                         {v.country} — <span className="capitalize">{v.visa_category.replace('_', ' ')} Visa</span>
                       </h3>
@@ -592,7 +592,7 @@ function PortalAccountInner() {
                       </p>
                     </div>
                     <div className="text-left sm:text-right">
-                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 capitalize">
+                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#EBF7D8] text-[#2E5A14] capitalize">
                         {v.current_stage.replace(/_/g, ' ')}
                       </span>
                       <p className="text-xs text-slate-500 mt-1">
@@ -610,7 +610,7 @@ function PortalAccountInner() {
                           key={stage}
                           className={`p-2 rounded-lg text-center font-semibold capitalize border ${
                             done
-                              ? 'bg-blue-600 text-white border-blue-600'
+                              ? 'bg-[#142E22] text-white border-[#142E22]/30'
                               : 'bg-slate-50 dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700'
                           }`}
                         >
@@ -638,7 +638,7 @@ function PortalAccountInner() {
                                 <CheckCircle2 className="w-3.5 h-3.5" /> Verified
                               </span>
                             ) : item.received ? (
-                              <span className="text-blue-600 font-semibold">Received</span>
+                              <span className="text-[#2E5A14] font-semibold">Received</span>
                             ) : (
                               <span className="text-amber-600 font-semibold flex items-center gap-1">
                                 <Clock className="w-3.5 h-3.5" /> Needed
@@ -692,7 +692,7 @@ function PortalAccountInner() {
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
-                        <span className="font-mono font-bold text-blue-700">{inv.invoice_number}</span>
+                        <span className="font-mono font-bold text-[#2E5A14]">{inv.invoice_number}</span>
                         <p className="text-slate-500">
                           Issued: {inv.issue_date} • Due: {inv.due_date}
                         </p>
@@ -707,7 +707,7 @@ function PortalAccountInner() {
                             <strong className="text-rose-600">{formatMoney(inv.balance_due, inv.currency)}</strong>
                           </p>
                         </div>
-                        <span className="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase bg-blue-50 text-blue-700">
+                        <span className="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase bg-[#EBF7D8] text-[#2E5A14]">
                           {inv.status.replace('_', ' ')}
                         </span>
                         <button
@@ -901,7 +901,7 @@ function PortalAccountInner() {
                   className={`p-3.5 rounded-xl text-xs cursor-pointer transition ${
                     n.is_read
                       ? 'bg-slate-50/70 dark:bg-slate-800/30 text-slate-600'
-                      : 'bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 text-slate-900 dark:text-white'
+                      : 'bg-[#EBF7D8] dark:bg-[#1F3A2A] border border-[#E5EAE7] text-slate-900 dark:text-white'
                   }`}
                 >
                   <div className="flex items-center justify-between">

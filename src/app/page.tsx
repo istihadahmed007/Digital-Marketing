@@ -25,13 +25,13 @@ export default function HomePage() {
           <Logo size="md" subtitle="Platform" />
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <a href="#modules" className="hover:text-blue-700 dark:hover:text-sky-400 transition-colors">
+            <a href="#modules" className="hover:text-[#142E22] dark:hover:text-[#9AE635] transition-colors">
               ERP Modules
             </a>
-            <a href="#portal" className="hover:text-blue-700 dark:hover:text-sky-400 transition-colors">
+            <a href="#portal" className="hover:text-[#142E22] dark:hover:text-[#9AE635] transition-colors">
               Customer Portal
             </a>
-            <Link href="/portal/enquiry" className="hover:text-blue-700 dark:hover:text-sky-400 transition-colors">
+            <Link href="/portal/enquiry" className="hover:text-[#142E22] dark:hover:text-[#9AE635] transition-colors">
               Request Travel Quote
             </Link>
           </nav>
@@ -58,12 +58,12 @@ export default function HomePage() {
       <main className="flex-1">
         <section className="py-16 md:py-24 px-4 sm:px-6">
           <div className="max-w-5xl mx-auto text-center space-y-6">
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-700 dark:text-sky-400">
-              Azraq Trips • Central Business Management &amp; Customer Service Platform
+            <p className="text-xs font-medium text-[#2E5A14] dark:text-[#9AE635]">
+              NexusERP Operations &amp; Customer Service Platform
             </p>
 
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight max-w-4xl mx-auto">
-              One unified platform for travel bookings, visa processing, accounting, and customer care.
+            <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#111C16] dark:text-white leading-tight max-w-4xl mx-auto">
+              One unified platform for travel bookings, visa processing, accounting, and customer care
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
@@ -85,7 +85,7 @@ export default function HomePage() {
                 href="/portal"
                 className="inline-flex items-center gap-2 px-6 py-3 text-sm rounded-xl erp-btn-secondary"
               >
-                <Smartphone className="w-4 h-4 text-blue-600" />
+                <Smartphone className="w-4 h-4 text-[#2E5A14]" />
                 <span>Open Customer Self-Service Portal</span>
               </Link>
             </div>
@@ -96,7 +96,7 @@ export default function HomePage() {
         <section id="portal" className="py-10 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="glass-panel-opaque p-7 space-y-4">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-sky-300 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#EBF7D8] dark:bg-[#1F3A2A] text-[#2E5A14] dark:text-[#9AE635] flex items-center justify-center">
                 <BookOpenCheck className="w-5 h-5" />
               </div>
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -108,7 +108,7 @@ export default function HomePage() {
               <div className="pt-1">
                 <Link
                   href="/dashboard"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-sky-400 hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2E5A14] dark:text-[#9AE635] hover:underline"
                 >
                   <span>Go to Staff Dashboard</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -117,7 +117,7 @@ export default function HomePage() {
             </div>
 
             <div className="glass-panel-opaque p-7 space-y-4">
-              <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#EBF7D8] dark:bg-[#1F3A2A] text-[#2E5A14] dark:text-[#9AE635] flex items-center justify-center">
                 <Smartphone className="w-5 h-5" />
               </div>
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -129,7 +129,7 @@ export default function HomePage() {
               <div className="flex items-center gap-4 pt-1">
                 <Link
                   href="/portal"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-sky-400 hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2E5A14] dark:text-[#9AE635] hover:underline"
                 >
                   <span>Visit Customer Portal</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -215,7 +215,7 @@ export default function HomePage() {
                     href={mod.href}
                     className="glass-panel p-5 space-y-2.5 preview-tile-3d block"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-sky-300 flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-[#EBF7D8] dark:bg-[#1F3A2A] text-[#2E5A14] dark:text-[#9AE635] flex items-center justify-center">
                       <Icon className="w-4 h-4" />
                     </div>
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -235,7 +235,7 @@ export default function HomePage() {
                 PostgreSQL Row-Level Security &amp; 8-Role Access Control
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-blue-600" />
+                <Sparkles className="w-4 h-4 text-[#2E5A14]" />
                 Default Currency: BDT (Multi-Currency Enabled) • Timezone: Asia/Dhaka
               </span>
             </div>
@@ -244,18 +244,18 @@ export default function HomePage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-blue-100 dark:border-slate-800 py-6 px-4 sm:px-6 glass-header">
+      <footer className="border-t border-[#E5EAE7] dark:border-slate-800 py-6 px-4 sm:px-6 glass-header">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <Logo size="sm" subtitle="ERP" />
           <p>© {new Date().getFullYear()} Azraq Trips. All business data protected by tenant &amp; customer isolation.</p>
           <div className="flex items-center gap-4 font-semibold">
-            <Link href="/portal" className="hover:text-blue-700">
+            <Link href="/portal" className="hover:text-[#142E22]">
               Customer Portal
             </Link>
-            <Link href="/portal/enquiry" className="hover:text-blue-700">
+            <Link href="/portal/enquiry" className="hover:text-[#142E22]">
               Travel Enquiry
             </Link>
-            <Link href="/dashboard" className="hover:text-blue-700">
+            <Link href="/dashboard" className="hover:text-[#142E22]">
               Staff ERP
             </Link>
           </div>

@@ -283,17 +283,17 @@ export default function SeoAnalyticsPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Top Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#D7F1FA] dark:border-slate-800">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#EBF7D8] dark:border-slate-800">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#167AA0]/10 text-[#167AA0] dark:text-[#75D2EE] border border-[#167AA0]/20">
+            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#142E22]/10 text-[#142E22] dark:text-[#9AE635] border border-[#142E22]/20">
               SEO Analytics & Reporting
             </span>
-            <h1 className="text-2xl font-bold tracking-tight text-[#17364A] dark:text-white">
+            <h1 className="text-2xl font-bold tracking-tight text-[#111C16] dark:text-white">
               Google Search Console & GA4
             </h1>
           </div>
-          <p className="text-xs text-[#526D7D] dark:text-slate-400 mt-1">
+          <p className="text-xs text-[#526058] dark:text-slate-400 mt-1">
             Track organic clicks, search impressions, average position, and visitor traffic directly from Google.
           </p>
         </div>
@@ -301,12 +301,12 @@ export default function SeoAnalyticsPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Website Filter */}
           {websites.length > 0 && (
-            <div className="flex items-center gap-1.5 bg-white/90 dark:bg-slate-900 border border-[#75D2EE]/30 rounded-xl px-2.5 py-1.5 shadow-xs">
-              <Globe className="w-3.5 h-3.5 text-[#167AA0]" />
+            <div className="flex items-center gap-1.5 bg-white/90 dark:bg-slate-900 border border-[#9AE635]/30 rounded-xl px-2.5 py-1.5 shadow-xs">
+              <Globe className="w-3.5 h-3.5 text-[#142E22]" />
               <select
                 value={selectedWebsiteId}
                 onChange={(e) => setSelectedWebsiteId(e.target.value)}
-                className="text-xs font-medium bg-transparent text-[#17364A] dark:text-slate-300 focus:outline-none cursor-pointer"
+                className="text-xs font-medium bg-transparent text-[#111C16] dark:text-slate-300 focus:outline-none cursor-pointer"
               >
                 <option value="all">All Domains</option>
                 {websites.map((w) => (
@@ -322,7 +322,7 @@ export default function SeoAnalyticsPage() {
           <button
             onClick={() => fetchData(workspaceId, selectedWebsiteId)}
             disabled={loading}
-            className="p-2 text-[#526D7D] hover:text-[#17364A] dark:hover:text-white bg-white/90 dark:bg-slate-900 border border-[#75D2EE]/30 rounded-xl hover:bg-[#D7F1FA]/50 transition shadow-xs cursor-pointer"
+            className="p-2 text-[#526058] hover:text-[#111C16] dark:hover:text-white bg-white/90 dark:bg-slate-900 border border-[#9AE635]/30 rounded-xl hover:bg-[#EBF7D8]/50 transition shadow-xs cursor-pointer"
             title="Refresh Data"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -333,8 +333,8 @@ export default function SeoAnalyticsPage() {
             onClick={() => setActiveTab('connect')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border transition shadow-xs cursor-pointer ${
               activeTab === 'connect'
-                ? 'bg-[#167AA0] text-white border-[#167AA0]'
-                : 'bg-white/90 dark:bg-slate-900 border-[#75D2EE]/30 text-[#17364A] dark:text-slate-300 hover:bg-[#D7F1FA]/50'
+                ? 'bg-[#142E22] text-white border-[#142E22]'
+                : 'bg-white/90 dark:bg-slate-900 border-[#9AE635]/30 text-[#111C16] dark:text-slate-300 hover:bg-[#EBF7D8]/50'
             }`}
           >
             <Plug className="w-3.5 h-3.5" />
@@ -344,19 +344,19 @@ export default function SeoAnalyticsPage() {
       </div>
 
       {/* Primary Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#D7F1FA] dark:border-slate-800 pb-2">
+      <div className="flex items-center gap-2 border-b border-[#EBF7D8] dark:border-slate-800 pb-2">
         <button
           onClick={() => setActiveTab('gsc')}
           className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl transition cursor-pointer ${
             activeTab === 'gsc'
-              ? 'bg-[#167AA0] text-white shadow-xs'
-              : 'text-[#526D7D] hover:bg-[#D7F1FA]/50 dark:hover:bg-slate-800'
+              ? 'bg-[#142E22] text-white shadow-xs'
+              : 'text-[#526058] hover:bg-[#EBF7D8]/50 dark:hover:bg-slate-800'
           }`}
         >
           <Search className="w-3.5 h-3.5" />
           <span>Google Search Console</span>
           {gscIntegration?.is_connected && (
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
           )}
         </button>
 
@@ -364,14 +364,14 @@ export default function SeoAnalyticsPage() {
           onClick={() => setActiveTab('ga4')}
           className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl transition cursor-pointer ${
             activeTab === 'ga4'
-              ? 'bg-[#167AA0] text-white shadow-xs'
-              : 'text-[#526D7D] hover:bg-[#D7F1FA]/50 dark:hover:bg-slate-800'
+              ? 'bg-[#142E22] text-white shadow-xs'
+              : 'text-[#526058] hover:bg-[#EBF7D8]/50 dark:hover:bg-slate-800'
           }`}
         >
           <BarChart3 className="w-3.5 h-3.5" />
           <span>Google Analytics 4 (Organic)</span>
           {ga4Integration?.is_connected && (
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
           )}
         </button>
 
@@ -379,8 +379,8 @@ export default function SeoAnalyticsPage() {
           onClick={() => setActiveTab('connect')}
           className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl transition cursor-pointer ${
             activeTab === 'connect'
-              ? 'bg-[#167AA0] text-white shadow-xs'
-              : 'text-[#526D7D] hover:bg-[#D7F1FA]/50 dark:hover:bg-slate-800'
+              ? 'bg-[#142E22] text-white shadow-xs'
+              : 'text-[#526058] hover:bg-[#EBF7D8]/50 dark:hover:bg-slate-800'
           }`}
         >
           <Key className="w-3.5 h-3.5" />
@@ -395,7 +395,7 @@ export default function SeoAnalyticsPage() {
         <div className="space-y-6">
           {!gscIntegration?.is_connected ? (
             <div className="p-8 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs space-y-5">
-              <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto shadow-xs border border-blue-100 dark:border-blue-900">
+              <div className="w-14 h-14 rounded-2xl bg-[#EBF7D8] dark:bg-[#1F3A2A] text-[#2E5A14] dark:text-[#9AE635] flex items-center justify-center mx-auto shadow-xs border border-[#E5EAE7] dark:border-white/15">
                 <Search className="w-7 h-7" />
               </div>
               <div className="max-w-lg mx-auto">
@@ -411,7 +411,7 @@ export default function SeoAnalyticsPage() {
                 <button
                   onClick={handleConnectGscDemo}
                   disabled={savingGsc}
-                  className="w-full sm:w-auto px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-2 shadow-sm transition"
+                  className="w-full sm:w-auto px-5 py-2.5 bg-[#142E22] hover:bg-[#1C3D2D] text-white text-xs font-medium rounded-lg inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   {savingGsc ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                   <span>⚡ Connect Instant Demo Mode (digi.vartualtutor.com)</span>
@@ -472,12 +472,12 @@ export default function SeoAnalyticsPage() {
 
               {/* KPI Summary Cards */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="p-4 glass-panel border border-[#75D2EE]/30 rounded-2xl shadow-xs preview-tile-3d">
-                  <div className="flex items-center justify-between text-[#526D7D] text-xs">
+                <div className="p-4 glass-panel border border-[#9AE635]/30 rounded-2xl shadow-xs preview-tile-3d">
+                  <div className="flex items-center justify-between text-[#526058] text-xs">
                     <span>Total Clicks</span>
-                    <MousePointerClick className="w-4 h-4 text-[#167AA0]" />
+                    <MousePointerClick className="w-4 h-4 text-[#142E22]" />
                   </div>
-                  <div className="text-2xl font-bold text-[#17364A] dark:text-white mt-2">
+                  <div className="text-2xl font-bold text-[#111C16] dark:text-white mt-2">
                     {gscStats.totalClicks.toLocaleString()}
                   </div>
                   <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1 inline-block">
@@ -485,38 +485,38 @@ export default function SeoAnalyticsPage() {
                   </span>
                 </div>
 
-                <div className="p-4 glass-panel border border-[#75D2EE]/30 rounded-2xl shadow-xs preview-tile-3d">
-                  <div className="flex items-center justify-between text-[#526D7D] text-xs">
+                <div className="p-4 glass-panel border border-[#9AE635]/30 rounded-2xl shadow-xs preview-tile-3d">
+                  <div className="flex items-center justify-between text-[#526058] text-xs">
                     <span>Total Impressions</span>
-                    <Eye className="w-4 h-4 text-[#75D2EE]" />
+                    <Eye className="w-4 h-4 text-[#9AE635]" />
                   </div>
-                  <div className="text-2xl font-bold text-[#17364A] dark:text-white mt-2">
+                  <div className="text-2xl font-bold text-[#111C16] dark:text-white mt-2">
                     {gscStats.totalImpressions.toLocaleString()}
                   </div>
-                  <span className="text-[11px] text-[#167AA0] dark:text-[#75D2EE] font-medium mt-1 inline-block">
+                  <span className="text-[11px] text-[#142E22] dark:text-[#9AE635] font-medium mt-1 inline-block">
                     SERP appearances
                   </span>
                 </div>
 
-                <div className="p-4 glass-panel border border-[#75D2EE]/30 rounded-2xl shadow-xs preview-tile-3d">
-                  <div className="flex items-center justify-between text-[#526D7D] text-xs">
+                <div className="p-4 glass-panel border border-[#9AE635]/30 rounded-2xl shadow-xs preview-tile-3d">
+                  <div className="flex items-center justify-between text-[#526058] text-xs">
                     <span>Average CTR</span>
                     <TrendingUp className="w-4 h-4 text-emerald-500" />
                   </div>
-                  <div className="text-2xl font-bold text-[#17364A] dark:text-white mt-2">
+                  <div className="text-2xl font-bold text-[#111C16] dark:text-white mt-2">
                     {gscStats.avgCtr}%
                   </div>
-                  <span className="text-[11px] text-[#526D7D] font-medium mt-1 inline-block">
+                  <span className="text-[11px] text-[#526058] font-medium mt-1 inline-block">
                     Click-Through Rate
                   </span>
                 </div>
 
-                <div className="p-4 glass-panel border border-[#75D2EE]/30 rounded-2xl shadow-xs preview-tile-3d">
-                  <div className="flex items-center justify-between text-[#526D7D] text-xs">
+                <div className="p-4 glass-panel border border-[#9AE635]/30 rounded-2xl shadow-xs preview-tile-3d">
+                  <div className="flex items-center justify-between text-[#526058] text-xs">
                     <span>Average Position</span>
                     <Layers className="w-4 h-4 text-amber-500" />
                   </div>
-                  <div className="text-2xl font-bold text-[#17364A] dark:text-white mt-2">
+                  <div className="text-2xl font-bold text-[#111C16] dark:text-white mt-2">
                     {gscStats.avgPosition}
                   </div>
                   <span className="text-[11px] text-amber-600 dark:text-amber-400 font-medium mt-1 inline-block">
@@ -528,30 +528,30 @@ export default function SeoAnalyticsPage() {
               {/* Data Table Toolbar */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="relative flex-1 max-w-sm">
-                  <Search className="w-4 h-4 text-[#526D7D] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-[#526058] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={querySearch}
                     onChange={(e) => setQuerySearch(e.target.value)}
                     placeholder="Search queries or landing pages..."
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-white/90 dark:bg-slate-900 border border-[#75D2EE]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#167AA0]"
+                    className="w-full pl-9 pr-3 py-2 text-xs bg-white/90 dark:bg-slate-900 border border-[#9AE635]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#142E22]"
                   />
                 </div>
-                <div className="text-xs text-[#526D7D]">
+                <div className="text-xs text-[#526058]">
                   Showing <strong>{filteredGscData.length}</strong> of {gscData.length} queries
                 </div>
               </div>
 
               {/* GSC Query Table */}
               {filteredGscData.length === 0 ? (
-                <div className="p-8 text-center glass-panel border border-[#75D2EE]/30 rounded-2xl text-xs text-[#526D7D]">
+                <div className="p-8 text-center glass-panel border border-[#9AE635]/30 rounded-2xl text-xs text-[#526058]">
                   {querySearch ? 'No search queries matched your filter.' : 'No search query data found for this property.'}
                 </div>
               ) : (
-                <div className="glass-panel-opaque border border-[#75D2EE]/30 rounded-2xl overflow-hidden shadow-xs">
+                <div className="glass-panel-opaque border border-[#9AE635]/30 rounded-2xl overflow-hidden shadow-xs">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#EDF9FD]/80 dark:bg-slate-800/60 border-b border-[#D7F1FA] dark:border-slate-800 font-semibold text-[#17364A] dark:text-slate-300">
+                      <thead className="bg-[#F7F9F8]/80 dark:bg-slate-800/60 border-b border-[#EBF7D8] dark:border-slate-800 font-semibold text-[#111C16] dark:text-slate-300">
                         <tr>
                           <th className="p-3.5">Top Search Queries</th>
                           <th className="p-3.5">Landing Page</th>
@@ -561,16 +561,16 @@ export default function SeoAnalyticsPage() {
                           <th className="p-3.5 text-right">Avg. Position</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#D7F1FA]/50 dark:divide-slate-800 text-[#17364A] dark:text-slate-300">
+                      <tbody className="divide-y divide-[#EBF7D8]/50 dark:divide-slate-800 text-[#111C16] dark:text-slate-300">
                         {filteredGscData.map((row) => (
-                          <tr key={row.id} className="hover:bg-[#F8FDFF]/80 dark:hover:bg-slate-800/40 transition">
-                            <td className="p-3.5 font-bold text-[#17364A] dark:text-white">
+                          <tr key={row.id} className="hover:bg-[#F7F9F8]/80 dark:hover:bg-slate-800/40 transition">
+                            <td className="p-3.5 font-bold text-[#111C16] dark:text-white">
                               {row.query}
                             </td>
-                            <td className="p-3.5 text-[#526D7D] max-w-xs truncate" title={row.page}>
+                            <td className="p-3.5 text-[#526058] max-w-xs truncate" title={row.page}>
                               {row.page}
                             </td>
-                            <td className="p-3.5 text-right font-semibold text-[#167AA0] dark:text-[#75D2EE]">
+                            <td className="p-3.5 text-right font-semibold text-[#142E22] dark:text-[#9AE635]">
                               {row.clicks.toLocaleString()}
                             </td>
                             <td className="p-3.5 text-right">
@@ -584,8 +584,8 @@ export default function SeoAnalyticsPage() {
                                 row.average_position <= 3
                                   ? 'bg-emerald-500/10 text-emerald-600 font-bold'
                                   : row.average_position <= 10
-                                  ? 'bg-[#167AA0]/10 text-[#167AA0]'
-                                  : 'bg-[#D7F1FA]/40 text-[#526D7D] dark:bg-slate-800 dark:text-slate-400'
+                                  ? 'bg-[#142E22]/10 text-[#142E22]'
+                                  : 'bg-[#EBF7D8]/40 text-[#526058] dark:bg-slate-800 dark:text-slate-400'
                               }`}>
                                 {row.average_position.toFixed(1)}
                               </span>
@@ -625,7 +625,7 @@ export default function SeoAnalyticsPage() {
                 <button
                   onClick={handleConnectGa4Demo}
                   disabled={savingGa4}
-                  className="w-full sm:w-auto px-5 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-2 shadow-sm transition"
+                  className="w-full sm:w-auto px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium rounded-lg inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   {savingGa4 ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                   <span>⚡ Connect GA4 Instant Demo Mode</span>
@@ -682,25 +682,25 @@ export default function SeoAnalyticsPage() {
 
               {/* GA4 KPI Cards */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="p-4 glass-panel border border-[#75D2EE]/30 rounded-2xl shadow-xs preview-tile-3d">
-                  <div className="flex items-center justify-between text-[#526D7D] text-xs">
+                <div className="p-4 glass-panel border border-[#9AE635]/30 rounded-2xl shadow-xs preview-tile-3d">
+                  <div className="flex items-center justify-between text-[#526058] text-xs">
                     <span>Total Sessions</span>
-                    <Globe className="w-4 h-4 text-[#167AA0]" />
+                    <Globe className="w-4 h-4 text-[#142E22]" />
                   </div>
-                  <div className="text-2xl font-bold text-[#17364A] dark:text-white mt-2">
+                  <div className="text-2xl font-bold text-[#111C16] dark:text-white mt-2">
                     {ga4Stats.totalSessions.toLocaleString()}
                   </div>
-                  <span className="text-[11px] text-[#526D7D] font-medium mt-1 inline-block">
+                  <span className="text-[11px] text-[#526058] font-medium mt-1 inline-block">
                     All acquisition channels
                   </span>
                 </div>
 
-                <div className="p-4 glass-panel border border-[#75D2EE]/30 rounded-2xl shadow-xs preview-tile-3d">
-                  <div className="flex items-center justify-between text-[#526D7D] text-xs">
+                <div className="p-4 glass-panel border border-[#9AE635]/30 rounded-2xl shadow-xs preview-tile-3d">
+                  <div className="flex items-center justify-between text-[#526058] text-xs">
                     <span>Organic Sessions</span>
                     <Search className="w-4 h-4 text-emerald-500" />
                   </div>
-                  <div className="text-2xl font-bold text-[#17364A] dark:text-white mt-2">
+                  <div className="text-2xl font-bold text-[#111C16] dark:text-white mt-2">
                     {ga4Stats.totalOrganic.toLocaleString()}
                   </div>
                   <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1 inline-block">
@@ -708,28 +708,28 @@ export default function SeoAnalyticsPage() {
                   </span>
                 </div>
 
-                <div className="p-4 glass-panel border border-[#75D2EE]/30 rounded-2xl shadow-xs preview-tile-3d">
-                  <div className="flex items-center justify-between text-[#526D7D] text-xs">
+                <div className="p-4 glass-panel border border-[#9AE635]/30 rounded-2xl shadow-xs preview-tile-3d">
+                  <div className="flex items-center justify-between text-[#526058] text-xs">
                     <span>Conversions</span>
-                    <CheckCircle2 className="w-4 h-4 text-[#75D2EE]" />
+                    <CheckCircle2 className="w-4 h-4 text-[#9AE635]" />
                   </div>
-                  <div className="text-2xl font-bold text-[#17364A] dark:text-white mt-2">
+                  <div className="text-2xl font-bold text-[#111C16] dark:text-white mt-2">
                     {ga4Stats.totalConversions.toLocaleString()}
                   </div>
-                  <span className="text-[11px] text-[#167AA0] dark:text-[#75D2EE] font-medium mt-1 inline-block">
+                  <span className="text-[11px] text-[#142E22] dark:text-[#9AE635] font-medium mt-1 inline-block">
                     Goal events completed
                   </span>
                 </div>
 
-                <div className="p-4 glass-panel border border-[#75D2EE]/30 rounded-2xl shadow-xs preview-tile-3d">
-                  <div className="flex items-center justify-between text-[#526D7D] text-xs">
+                <div className="p-4 glass-panel border border-[#9AE635]/30 rounded-2xl shadow-xs preview-tile-3d">
+                  <div className="flex items-center justify-between text-[#526058] text-xs">
                     <span>Avg. Bounce Rate</span>
-                    <TrendingUp className="w-4 h-4 text-purple-500" />
+                    <TrendingUp className="w-4 h-4 text-[#4A5951]" />
                   </div>
-                  <div className="text-2xl font-bold text-[#17364A] dark:text-white mt-2">
+                  <div className="text-2xl font-bold text-[#111C16] dark:text-white mt-2">
                     {ga4Stats.avgBounce}%
                   </div>
-                  <span className="text-[11px] text-[#526D7D] font-medium mt-1 inline-block">
+                  <span className="text-[11px] text-[#526058] font-medium mt-1 inline-block">
                     Session engagement rate
                   </span>
                 </div>
@@ -737,14 +737,14 @@ export default function SeoAnalyticsPage() {
 
               {/* GA4 Table */}
               {ga4Data.length === 0 ? (
-                <div className="p-8 text-center glass-panel border border-[#75D2EE]/30 rounded-2xl text-xs text-[#526D7D]">
+                <div className="p-8 text-center glass-panel border border-[#9AE635]/30 rounded-2xl text-xs text-[#526058]">
                   No GA4 traffic rows recorded yet.
                 </div>
               ) : (
-                <div className="glass-panel-opaque border border-[#75D2EE]/30 rounded-2xl overflow-hidden shadow-xs">
+                <div className="glass-panel-opaque border border-[#9AE635]/30 rounded-2xl overflow-hidden shadow-xs">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#EDF9FD]/80 dark:bg-slate-800/60 border-b border-[#D7F1FA] dark:border-slate-800 font-semibold text-[#17364A] dark:text-slate-300">
+                      <thead className="bg-[#F7F9F8]/80 dark:bg-slate-800/60 border-b border-[#EBF7D8] dark:border-slate-800 font-semibold text-[#111C16] dark:text-slate-300">
                         <tr>
                           <th className="p-3.5">Date</th>
                           <th className="p-3.5 text-right">Total Sessions</th>
@@ -753,10 +753,10 @@ export default function SeoAnalyticsPage() {
                           <th className="p-3.5 text-right">Bounce Rate</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#D7F1FA]/50 dark:divide-slate-800 text-[#17364A] dark:text-slate-300">
+                      <tbody className="divide-y divide-[#EBF7D8]/50 dark:divide-slate-800 text-[#111C16] dark:text-slate-300">
                         {ga4Data.map((row) => (
-                          <tr key={row.id} className="hover:bg-[#F8FDFF]/80 dark:hover:bg-slate-800/40 transition">
-                            <td className="p-3.5 font-mono text-[#17364A] dark:text-white font-medium">
+                          <tr key={row.id} className="hover:bg-[#F7F9F8]/80 dark:hover:bg-slate-800/40 transition">
+                            <td className="p-3.5 font-mono text-[#111C16] dark:text-white font-medium">
                               {row.date}
                             </td>
                             <td className="p-3.5 text-right font-medium">
@@ -765,7 +765,7 @@ export default function SeoAnalyticsPage() {
                             <td className="p-3.5 text-right font-semibold text-emerald-600 dark:text-emerald-400">
                               {row.organic_sessions.toLocaleString()}
                             </td>
-                            <td className="p-3.5 text-right font-medium text-[#167AA0] dark:text-[#75D2EE]">
+                            <td className="p-3.5 text-right font-medium text-[#142E22] dark:text-[#9AE635]">
                               {row.conversions.toLocaleString()}
                             </td>
                             <td className="p-3.5 text-right font-mono">
@@ -792,7 +792,7 @@ export default function SeoAnalyticsPage() {
           <div className="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-[#EBF7D8] dark:bg-[#1F3A2A] text-[#2E5A14] dark:text-[#9AE635] flex items-center justify-center">
                   <Search className="w-4 h-4" />
                 </div>
                 <div>
@@ -812,21 +812,21 @@ export default function SeoAnalyticsPage() {
             </div>
 
             {/* 1-Click Demo Option */}
-            <div className="p-4 rounded-xl bg-blue-50/60 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-800/40 space-y-2">
+            <div className="p-4 rounded-xl bg-[#EBF7D8] dark:bg-[#1F3A2A] border border-[#E5EAE7] dark:border-white/15 space-y-2">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                <h4 className="text-xs font-bold text-blue-900 dark:text-blue-300">
+                <Sparkles className="w-4 h-4 text-[#2E5A14] dark:text-[#9AE635]" />
+                <h4 className="text-xs font-bold text-[#2E5A14] dark:text-[#9AE635]">
                   Option 1: Instant Demonstration Mode
                 </h4>
               </div>
-              <p className="text-[11px] text-blue-700/80 dark:text-blue-400 leading-relaxed">
+              <p className="text-[11px] text-[#2E5A14]/80 dark:text-[#9AE635] leading-relaxed">
                 Connect immediately without Google Cloud Console setup. Automatically loads authentic search queries, clicks, impressions, and ranking positions for your domain.
               </p>
               <button
                 type="button"
                 onClick={handleConnectGscDemo}
                 disabled={savingGsc}
-                className="w-full mt-2 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center justify-center gap-2"
+                className="w-full mt-2 py-2 px-3 bg-[#142E22] hover:bg-[#1C3D2D] text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center justify-center gap-2"
               >
                 {savingGsc ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                 <span>⚡ Connect Instant Demo Mode</span>
@@ -853,10 +853,10 @@ export default function SeoAnalyticsPage() {
                   value={gscPropertyId}
                   onChange={(e) => setGscPropertyId(e.target.value)}
                   placeholder="sc-domain:digi.vartualtutor.com or https://digi.vartualtutor.com/"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#142E22]/20 font-mono"
                 />
                 <p className="text-[10px] text-slate-400 mt-1">
-                  Prefix domain properties with <code className="text-blue-500">sc-domain:</code>, or provide full URL <code className="text-blue-500">https://yourdomain.com/</code>.
+                  Prefix domain properties with <code className="text-[#4A5951]">sc-domain:</code>, or provide full URL <code className="text-[#4A5951]">https://yourdomain.com/</code>.
                 </p>
               </div>
 
@@ -871,7 +871,7 @@ export default function SeoAnalyticsPage() {
                     onClick={() => setGscAuthType('access_token')}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border text-center transition ${
                       gscAuthType === 'access_token'
-                        ? 'bg-blue-600 text-white border-blue-600'
+                        ? 'bg-[#142E22] text-white border-[#142E22]/30'
                         : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                     }`}
                   >
@@ -882,7 +882,7 @@ export default function SeoAnalyticsPage() {
                     onClick={() => setGscAuthType('refresh_token')}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border text-center transition ${
                       gscAuthType === 'refresh_token'
-                        ? 'bg-blue-600 text-white border-blue-600'
+                        ? 'bg-[#142E22] text-white border-[#142E22]/30'
                         : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                     }`}
                   >
@@ -893,7 +893,7 @@ export default function SeoAnalyticsPage() {
                     onClick={() => setGscAuthType('service_account')}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border text-center transition ${
                       gscAuthType === 'service_account'
-                        ? 'bg-blue-600 text-white border-blue-600'
+                        ? 'bg-[#142E22] text-white border-[#142E22]/30'
                         : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                     }`}
                   >
@@ -914,11 +914,11 @@ export default function SeoAnalyticsPage() {
                       value={gscAccessToken}
                       onChange={(e) => setGscAccessToken(e.target.value)}
                       placeholder="ya29.a0AfH6SM..."
-                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
+                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#142E22]/20 font-mono"
                     />
                   </div>
 
-                  <div className="p-2.5 bg-blue-500/10 border border-blue-500/20 rounded-lg text-[11px] text-blue-700 dark:text-blue-300 space-y-1">
+                  <div className="p-2.5 bg-[#2E5A14] border border-[#142E22]/30 rounded-lg text-[11px] text-[#2E5A14] dark:text-[#9AE635] space-y-1">
                     <p className="font-semibold flex items-center gap-1">
                       <HelpCircle className="w-3.5 h-3.5" />
                       Quick 30-Second Token Instructions:
@@ -930,7 +930,7 @@ export default function SeoAnalyticsPage() {
                           href="https://developers.google.com/oauthplayground/"
                           target="_blank"
                           rel="noreferrer"
-                          className="text-blue-600 dark:text-blue-400 underline font-medium inline-flex items-center gap-0.5"
+                          className="text-[#2E5A14] dark:text-[#9AE635] underline font-medium inline-flex items-center gap-0.5"
                         >
                           Google OAuth Playground <ArrowUpRight className="w-2.5 h-2.5" />
                         </a>
@@ -1009,7 +1009,7 @@ export default function SeoAnalyticsPage() {
               <button
                 type="submit"
                 disabled={savingGsc}
-                className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center justify-center gap-2"
+                className="w-full py-2.5 bg-[#142E22] hover:bg-[#1C3D2D] text-white rounded-xl text-xs font-semibold shadow-xs transition flex items-center justify-center gap-2"
               >
                 {savingGsc ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Lock className="w-3.5 h-3.5" />}
                 <span>Verify &amp; Save Live GSC Credentials</span>

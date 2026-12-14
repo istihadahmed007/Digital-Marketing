@@ -152,7 +152,7 @@ export function DealModal({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Annual Cloud License - Acme Corp"
-            className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+            className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20"
           />
         </div>
 
@@ -170,7 +170,7 @@ export function DealModal({
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="10000.00"
-                className="w-full pl-3 pr-16 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-3 pr-16 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20"
               />
               <div className="absolute inset-y-0 right-0 flex items-center pr-2">
                 <select
@@ -196,7 +196,7 @@ export function DealModal({
               type="date"
               value={expectedCloseDate}
               onChange={(e) => setExpectedCloseDate(e.target.value)}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20 cursor-pointer"
             />
           </div>
         </div>
@@ -209,7 +209,7 @@ export function DealModal({
             <select
               value={stage}
               onChange={(e) => handleStageChange(e.target.value as DealStage)}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20 cursor-pointer"
             >
               <option value="lead">Lead (10%)</option>
               <option value="qualified">Qualified (30%)</option>
@@ -231,7 +231,7 @@ export function DealModal({
               step="5"
               value={probability}
               onChange={(e) => setProbability(parseInt(e.target.value, 10))}
-              className="w-full mt-2 accent-indigo-600 cursor-pointer"
+              className="w-full mt-2 accent-[#142E22] dark:accent-[#9AE635] cursor-pointer"
             />
           </div>
         </div>
@@ -244,7 +244,7 @@ export function DealModal({
             <select
               value={contactId}
               onChange={(e) => setContactId(e.target.value)}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20 cursor-pointer"
             >
               <option value="">None / Unassigned</option>
               {contacts.map((c) => (
@@ -262,7 +262,7 @@ export function DealModal({
             <select
               value={companyId}
               onChange={(e) => setCompanyId(e.target.value)}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20 cursor-pointer"
             >
               <option value="">None / Unassigned</option>
               {companies.map((c) => (
@@ -285,7 +285,7 @@ export function DealModal({
           <button
             type="submit"
             disabled={loading}
-            className="flex items-center gap-2 px-5 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/20 transition-all disabled:opacity-60 cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2 text-xs font-semibold rounded-xl bg-[#142E22] hover:bg-[#1C3D2D] text-white shadow-sm shadow-black/5 transition-all disabled:opacity-60 cursor-pointer"
           >
             {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             <span>{isEditing ? 'Save Changes' : 'Create Deal'}</span>

@@ -29,17 +29,17 @@ export function JourneyTimeline({
   const getChannelIcon = (channel: string) => {
     switch (channel) {
       case 'video':
-        return <Video className="w-3.5 h-3.5 text-[#167AA0] dark:text-[#75D2EE]" />;
+        return <Video className="w-3.5 h-3.5 text-[#142E22] dark:text-[#9AE635]" />;
       case 'email':
-        return <Mail className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />;
+        return <Mail className="w-3.5 h-3.5 text-[#2E5A14] dark:text-[#9AE635]" />;
       case 'seo':
         return <Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />;
       case 'forms':
         return <FileText className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />;
       case 'crm':
-        return <DollarSign className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />;
+        return <DollarSign className="w-3.5 h-3.5 text-[#2E5A14] dark:text-[#9AE635]" />;
       default:
-        return <Clock className="w-3.5 h-3.5 text-sky-600" />;
+        return <Clock className="w-3.5 h-3.5 text-[#2E5A14]" />;
     }
   };
 
@@ -50,7 +50,7 @@ export function JourneyTimeline({
       case 'live':
         return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
       case 'completed':
-        return 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200 dark:border-sky-800';
+        return 'bg-[#EBF7D8] text-[#2E5A14] dark:bg-[#1F3A2A] dark:text-[#9AE635] border-[#E5EAE7] dark:border-white/15';
       default:
         return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
     }
@@ -58,7 +58,7 @@ export function JourneyTimeline({
 
   if (activities.length === 0) {
     return (
-      <div className="glass-panel rounded-2xl p-8 text-center border border-sky-200/70 text-slate-500">
+      <div className="glass-panel rounded-2xl p-8 text-center border border-[#E5EAE7] text-slate-500">
         No campaign activities match your selected filters. Try broadening your criteria.
       </div>
     );
@@ -67,8 +67,8 @@ export function JourneyTimeline({
   return (
     <div className="space-y-4">
       {/* Desktop Matrix View (md and up) */}
-      <div className="hidden md:block glass-panel rounded-2xl border border-sky-200/70 overflow-hidden shadow-xs">
-        <div className="px-5 py-4 border-b border-sky-100 dark:border-sky-900/60 flex items-center justify-between">
+      <div className="hidden md:block glass-panel rounded-2xl border border-[#E5EAE7] overflow-hidden shadow-xs">
+        <div className="px-5 py-4 border-b border-[#E5EAE7] dark:border-white/15 flex items-center justify-between">
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
             Chronological Journey Touchpoints
           </h4>
@@ -77,7 +77,7 @@ export function JourneyTimeline({
           </span>
         </div>
 
-        <div className="divide-y divide-sky-100/80 dark:divide-sky-900/40">
+        <div className="divide-y divide-[#EFF3F1] dark:divide-white/10">
           {activities.map((act) => {
             const isSelected = selectedActivityId === act.id;
             return (
@@ -86,13 +86,13 @@ export function JourneyTimeline({
                 onClick={() => onSelectActivity(act)}
                 className={`p-4 flex items-center justify-between gap-4 transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-sky-50/80 dark:bg-sky-950/40 border-l-4 border-l-sky-600'
-                    : 'hover:bg-sky-50/40 dark:hover:bg-slate-800/40'
+                    ? 'bg-[#EBF7D8] dark:bg-[#1F3A2A] border-l-4 border-l-[#142E22] dark:border-l-[#9AE635]'
+                    : 'hover:bg-[#EBF7D8] dark:hover:bg-slate-800/40'
                 }`}
               >
                 {/* Channel Icon & Title */}
                 <div className="flex items-center gap-3.5 min-w-0 max-w-md">
-                  <div className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-sky-100 dark:border-sky-800 shrink-0 shadow-xs">
+                  <div className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-[#E5EAE7] dark:border-white/15 shrink-0 shadow-xs">
                     {getChannelIcon(act.channel)}
                   </div>
                   <div className="min-w-0">
@@ -130,7 +130,7 @@ export function JourneyTimeline({
                 </div>
 
                 {/* Inspect arrow */}
-                <div className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 shrink-0">
+                <div className="p-1.5 rounded-lg text-slate-400 hover:text-[#142E22] shrink-0">
                   <ArrowRight className="w-4 h-4" />
                 </div>
               </div>
@@ -149,13 +149,13 @@ export function JourneyTimeline({
               onClick={() => onSelectActivity(act)}
               className={`glass-panel rounded-2xl p-4 border transition-all cursor-pointer ${
                 isSelected
-                  ? 'border-sky-500 dark:border-sky-400 bg-sky-50/90 dark:bg-sky-950/50 shadow-md ring-2 ring-sky-400/30'
-                  : 'border-sky-200/70 hover:border-sky-300 dark:hover:border-sky-700'
+                  ? 'border-[#142E22]/30 dark:border-[#142E22]/30 bg-[#EBF7D8] dark:bg-[#1F3A2A] shadow-md ring-2 ring-[#142E22]/15'
+                  : 'border-[#E5EAE7] hover:border-[#B8C7BE] dark:hover:border-[#142E22]/30'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-sky-100 dark:border-sky-800 shrink-0">
+                  <div className="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-[#E5EAE7] dark:border-white/15 shrink-0">
                     {getChannelIcon(act.channel)}
                   </div>
                   <div className="min-w-0">
@@ -177,9 +177,9 @@ export function JourneyTimeline({
                 </span>
               </div>
 
-              <div className="mt-3 pt-2.5 border-t border-sky-100 dark:border-sky-900/60 flex items-center justify-between text-[11px]">
+              <div className="mt-3 pt-2.5 border-t border-[#E5EAE7] dark:border-white/15 flex items-center justify-between text-[11px]">
                 <span className="text-slate-500">{act.displayDate}</span>
-                <span className="font-bold text-sky-700 dark:text-sky-300">
+                <span className="font-bold text-[#2E5A14] dark:text-[#9AE635]">
                   {act.outcome.primaryValue}
                 </span>
               </div>

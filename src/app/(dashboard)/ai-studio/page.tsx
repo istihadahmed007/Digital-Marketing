@@ -167,18 +167,18 @@ export default function AiContentStudioPage() {
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#75D2EE]/25">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#9AE635]/25">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#D7F1FA] text-[#167AA0] dark:bg-[#167AA0]/30 dark:text-[#75D2EE] border border-[#75D2EE]/40 flex items-center gap-1">
+            <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#EBF7D8] text-[#142E22] dark:bg-[#142E22]/30 dark:text-[#9AE635] border border-[#9AE635]/40 flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5" />
               GrowthPilot AI Studio
             </span>
-            <h1 className="text-2xl font-black tracking-tight text-[#17364A] dark:text-white">
+            <h1 className="text-2xl font-black tracking-tight text-[#111C16] dark:text-white">
               AI Content Studio
             </h1>
           </div>
-          <p className="text-xs text-[#526D7D] dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
+          <p className="text-xs text-[#526058] dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
             Generate high-retention marketing captions, video shot lists, and SEO briefs formatted specifically for each channel in Bangla and English.
           </p>
         </div>
@@ -186,9 +186,9 @@ export default function AiContentStudioPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/calendar"
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-white/80 dark:bg-slate-800 border border-[#75D2EE]/40 text-[#17364A] dark:text-slate-200 hover:bg-[#D7F1FA]/30 transition shadow-xs"
+            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-white/80 dark:bg-slate-800 border border-[#9AE635]/40 text-[#111C16] dark:text-slate-200 hover:bg-[#EBF7D8]/30 transition shadow-xs"
           >
-            <Calendar className="w-3.5 h-3.5 text-[#167AA0]" />
+            <Calendar className="w-3.5 h-3.5 text-[#142E22]" />
             <span>Open Marketing Calendar</span>
           </Link>
         </div>
@@ -199,8 +199,8 @@ export default function AiContentStudioPage() {
         {/* Left Column: Configuration Controls (5 Cols) */}
         <div className="lg:col-span-5 glass-panel rounded-2xl p-6 shadow-xs space-y-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-[#17364A] dark:text-white flex items-center gap-2">
-              <Languages className="w-4 h-4 text-[#167AA0]" />
+            <h2 className="text-sm font-bold text-[#111C16] dark:text-white flex items-center gap-2">
+              <Languages className="w-4 h-4 text-[#142E22]" />
               Campaign &amp; Target Setup
             </h2>
             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200">
@@ -211,7 +211,7 @@ export default function AiContentStudioPage() {
           <form onSubmit={handleGenerate} className="space-y-4">
             {/* Target Platform */}
             <div>
-              <label className="block text-xs font-bold text-[#17364A] dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-bold text-[#111C16] dark:text-slate-300 mb-1.5">
                 Target Channel &amp; Format
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -225,8 +225,8 @@ export default function AiContentStudioPage() {
                       onClick={() => setPlatform(p)}
                       className={`p-2.5 rounded-xl border text-left text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                         isSelected
-                          ? 'bg-[#167AA0] text-white border-[#167AA0] shadow-2xs'
-                          : 'bg-white/60 dark:bg-slate-800/40 text-[#526D7D] dark:text-slate-300 border-[#75D2EE]/30 hover:border-[#167AA0]'
+                          ? 'bg-[#142E22] text-white border-[#142E22] shadow-2xs'
+                          : 'bg-white/60 dark:bg-slate-800/40 text-[#526058] dark:text-slate-300 border-[#9AE635]/30 hover:border-[#142E22]'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -239,7 +239,7 @@ export default function AiContentStudioPage() {
 
             {/* Source Type & Topic */}
             <div>
-              <label className="block text-xs font-bold text-[#17364A] dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-bold text-[#111C16] dark:text-slate-300 mb-1.5">
                 Target Topic, Page, or Offer
               </label>
               <input
@@ -247,14 +247,14 @@ export default function AiContentStudioPage() {
                 value={topicOrPage}
                 onChange={(e) => setTopicOrPage(e.target.value)}
                 placeholder="e.g. Free SEO Audit & Growth Consulting"
-                className="w-full px-3 py-2 text-xs rounded-xl bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/40 text-[#17364A] dark:text-white focus:outline-hidden focus:border-[#167AA0]"
+                className="w-full px-3 py-2 text-xs rounded-xl bg-white/70 dark:bg-slate-800 border border-[#9AE635]/40 text-[#111C16] dark:text-white focus:outline-hidden focus:border-[#142E22]"
                 required
               />
             </div>
 
             {/* Target URL */}
             <div>
-              <label className="block text-xs font-bold text-[#17364A] dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-bold text-[#111C16] dark:text-slate-300 mb-1.5">
                 Destination URL / Landing Page
               </label>
               <input
@@ -262,20 +262,20 @@ export default function AiContentStudioPage() {
                 value={targetUrl}
                 onChange={(e) => setTargetUrl(e.target.value)}
                 placeholder="https://digi.vartualtutor.com/offer"
-                className="w-full px-3 py-2 text-xs rounded-xl bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/40 text-[#17364A] dark:text-white focus:outline-hidden focus:border-[#167AA0]"
+                className="w-full px-3 py-2 text-xs rounded-xl bg-white/70 dark:bg-slate-800 border border-[#9AE635]/40 text-[#111C16] dark:text-white focus:outline-hidden focus:border-[#142E22]"
               />
             </div>
 
             {/* Dual Language & Brand Voice */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#17364A] dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-[#111C16] dark:text-slate-300 mb-1.5">
                   Output Language
                 </label>
                 <select
                   value={language}
                   onChange={(e) => setLanguage(e.target.value as ContentLanguage)}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/40 text-[#17364A] dark:text-white focus:outline-hidden focus:border-[#167AA0]"
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-white/70 dark:bg-slate-800 border border-[#9AE635]/40 text-[#111C16] dark:text-white focus:outline-hidden focus:border-[#142E22]"
                 >
                   <option value="both">Bilingual (English + বাংলা)</option>
                   <option value="bn">বাংলা (Bangla Only)</option>
@@ -284,13 +284,13 @@ export default function AiContentStudioPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#17364A] dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-[#111C16] dark:text-slate-300 mb-1.5">
                   Brand Voice Tone
                 </label>
                 <select
                   value={brandVoice}
                   onChange={(e) => setBrandVoice(e.target.value as BrandVoice)}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/40 text-[#17364A] dark:text-white focus:outline-hidden focus:border-[#167AA0]"
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-white/70 dark:bg-slate-800 border border-[#9AE635]/40 text-[#111C16] dark:text-white focus:outline-hidden focus:border-[#142E22]"
                 >
                   <option value="persuasive">Persuasive / High-Converting</option>
                   <option value="b2b_professional">B2B Professional &amp; Authoritative</option>
@@ -303,7 +303,7 @@ export default function AiContentStudioPage() {
 
             {/* Preferred CTA */}
             <div>
-              <label className="block text-xs font-bold text-[#17364A] dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-bold text-[#111C16] dark:text-slate-300 mb-1.5">
                 Preferred Call to Action (CTA)
               </label>
               <input
@@ -311,7 +311,7 @@ export default function AiContentStudioPage() {
                 value={callToAction}
                 onChange={(e) => setCallToAction(e.target.value)}
                 placeholder="e.g. Click link below to claim free access"
-                className="w-full px-3 py-2 text-xs rounded-xl bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/40 text-[#17364A] dark:text-white focus:outline-hidden focus:border-[#167AA0]"
+                className="w-full px-3 py-2 text-xs rounded-xl bg-white/70 dark:bg-slate-800 border border-[#9AE635]/40 text-[#111C16] dark:text-white focus:outline-hidden focus:border-[#142E22]"
               />
             </div>
 
@@ -319,16 +319,16 @@ export default function AiContentStudioPage() {
             <button
               type="submit"
               disabled={isGenerating || !topicOrPage.trim()}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#167AA0] hover:bg-[#0E526E] disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition glass-button-press cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#142E22] hover:bg-[#0E2218] disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition glass-button-press cursor-pointer"
             >
               {isGenerating ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-[#75D2EE]" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[#9AE635]" />
                   <span>Synthesizing Multi-Format Content...</span>
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4 text-[#75D2EE]" />
+                  <Sparkles className="w-4 h-4 text-[#9AE635]" />
                   <span>Generate Platform Variations</span>
                 </>
               )}
@@ -336,12 +336,12 @@ export default function AiContentStudioPage() {
           </form>
 
           {/* Provider & Cost Disclosure */}
-          <div className="p-3 bg-[#D7F1FA]/30 dark:bg-slate-800/40 rounded-xl border border-[#75D2EE]/30 text-[11px] text-[#526D7D] flex items-center justify-between">
+          <div className="p-3 bg-[#EBF7D8]/30 dark:bg-slate-800/40 rounded-xl border border-[#9AE635]/30 text-[11px] text-[#526058] flex items-center justify-between">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
               Provider-Independent Engine
             </span>
-            <span className="font-mono text-[#167AA0] font-bold">
+            <span className="font-mono text-[#142E22] font-bold">
               {result ? `${result.modelUsed}` : 'OpenAI / Gemini / Formulas'}
             </span>
           </div>
@@ -352,17 +352,17 @@ export default function AiContentStudioPage() {
           {result && result.variations.length > 0 ? (
             <div className="space-y-4">
               {/* Variation Selector Tabs */}
-              <div className="flex items-center justify-between pb-3 border-b border-[#75D2EE]/25">
+              <div className="flex items-center justify-between pb-3 border-b border-[#9AE635]/25">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-[#17364A] dark:text-white">Variations:</span>
+                  <span className="text-xs font-bold text-[#111C16] dark:text-white">Variations:</span>
                   {result.variations.map((v, idx) => (
                     <button
                       key={v.id}
                       onClick={() => selectVariation(v)}
                       className={`px-3 py-1 text-xs font-bold rounded-xl transition cursor-pointer ${
                         selectedVariationId === v.id
-                          ? 'bg-[#167AA0] text-white shadow-2xs'
-                          : 'bg-white/60 dark:bg-slate-800 text-[#526D7D] hover:text-[#17364A]'
+                          ? 'bg-[#142E22] text-white shadow-2xs'
+                          : 'bg-white/60 dark:bg-slate-800 text-[#526058] hover:text-[#111C16]'
                       }`}
                     >
                       Option {idx + 1}
@@ -371,12 +371,12 @@ export default function AiContentStudioPage() {
                 </div>
 
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="font-mono text-[#526D7D]">
+                  <span className="font-mono text-[#526058]">
                     {editableBody.length} chars
                   </span>
                   <button
                     onClick={() => handleCopy(`${editableHook}\n\n${editableBody}\n\n${editableHashtags.join(' ')}`, 'all')}
-                    className="p-1.5 rounded-lg bg-white/80 dark:bg-slate-800 hover:bg-[#D7F1FA]/50 border border-[#75D2EE]/30 text-[#17364A] dark:text-slate-300 transition cursor-pointer"
+                    className="p-1.5 rounded-lg bg-white/80 dark:bg-slate-800 hover:bg-[#EBF7D8]/50 border border-[#9AE635]/30 text-[#111C16] dark:text-slate-300 transition cursor-pointer"
                     title="Copy full copy"
                   >
                     {copiedKey === 'all' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -386,26 +386,26 @@ export default function AiContentStudioPage() {
 
               {/* Hook Editor */}
               <div>
-                <label className="block text-xs font-bold text-[#526D7D] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-[#526058] uppercase tracking-wider mb-1">
                   Opening Hook (Scroll Stopper)
                 </label>
                 <input
                   type="text"
                   value={editableHook}
                   onChange={(e) => setEditableHook(e.target.value)}
-                  className="w-full p-2.5 text-xs font-bold rounded-xl bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/30 text-[#17364A] dark:text-white focus:outline-hidden focus:border-[#167AA0]"
+                  className="w-full p-2.5 text-xs font-bold rounded-xl bg-white/70 dark:bg-slate-800 border border-[#9AE635]/30 text-[#111C16] dark:text-white focus:outline-hidden focus:border-[#142E22]"
                 />
               </div>
 
               {/* Main Body (English / Platform Native) */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-bold text-[#526D7D] uppercase tracking-wider">
+                  <label className="text-xs font-bold text-[#526058] uppercase tracking-wider">
                     Content Body (English Draft)
                   </label>
                   <button
                     onClick={() => handleCopy(editableBody, 'body')}
-                    className="text-[11px] text-[#167AA0] font-bold hover:underline"
+                    className="text-[11px] text-[#142E22] font-bold hover:underline"
                   >
                     {copiedKey === 'body' ? 'Copied!' : 'Copy Body'}
                   </button>
@@ -414,7 +414,7 @@ export default function AiContentStudioPage() {
                   rows={6}
                   value={editableBody}
                   onChange={(e) => setEditableBody(e.target.value)}
-                  className="w-full p-3 text-xs font-sans rounded-xl bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/30 text-[#17364A] dark:text-white focus:outline-hidden focus:border-[#167AA0] leading-relaxed resize-y"
+                  className="w-full p-3 text-xs font-sans rounded-xl bg-white/70 dark:bg-slate-800 border border-[#9AE635]/30 text-[#111C16] dark:text-white focus:outline-hidden focus:border-[#142E22] leading-relaxed resize-y"
                 />
               </div>
 
@@ -422,13 +422,13 @@ export default function AiContentStudioPage() {
               {editableBodyBn && (
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-xs font-bold text-[#167AA0] dark:text-[#75D2EE] uppercase tracking-wider flex items-center gap-1">
+                    <label className="text-xs font-bold text-[#142E22] dark:text-[#9AE635] uppercase tracking-wider flex items-center gap-1">
                       <Languages className="w-3.5 h-3.5" />
                       বাংলা কনটেন্ট সংস্করণ (Bangla Adaptation)
                     </label>
                     <button
                       onClick={() => handleCopy(editableBodyBn, 'bodyBn')}
-                      className="text-[11px] text-[#167AA0] font-bold hover:underline"
+                      className="text-[11px] text-[#142E22] font-bold hover:underline"
                     >
                       {copiedKey === 'bodyBn' ? 'Copied!' : 'কপি করুন'}
                     </button>
@@ -437,21 +437,21 @@ export default function AiContentStudioPage() {
                     rows={4}
                     value={editableBodyBn}
                     onChange={(e) => setEditableBodyBn(e.target.value)}
-                    className="w-full p-3 text-xs font-sans rounded-xl bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/30 text-[#17364A] dark:text-white focus:outline-hidden focus:border-[#167AA0] leading-relaxed resize-y"
+                    className="w-full p-3 text-xs font-sans rounded-xl bg-white/70 dark:bg-slate-800 border border-[#9AE635]/30 text-[#111C16] dark:text-white focus:outline-hidden focus:border-[#142E22] leading-relaxed resize-y"
                   />
                 </div>
               )}
 
               {/* Hashtag Suggestions */}
               <div>
-                <label className="block text-xs font-bold text-[#526D7D] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-[#526058] uppercase tracking-wider mb-1">
                   Recommended Hashtags
                 </label>
-                <div className="flex flex-wrap gap-1.5 p-2 bg-white/50 dark:bg-slate-800/40 rounded-xl border border-[#75D2EE]/25">
+                <div className="flex flex-wrap gap-1.5 p-2 bg-white/50 dark:bg-slate-800/40 rounded-xl border border-[#9AE635]/25">
                   {editableHashtags.map((h, i) => (
                     <span
                       key={i}
-                      className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#D7F1FA] text-[#167AA0] dark:bg-[#167AA0]/30 dark:text-[#75D2EE]"
+                      className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#EBF7D8] text-[#142E22] dark:bg-[#142E22]/30 dark:text-[#9AE635]"
                     >
                       {h}
                     </span>
@@ -460,23 +460,23 @@ export default function AiContentStudioPage() {
               </div>
 
               {/* Action Buttons: Save to Calendar & Submit Approval */}
-              <div className="pt-4 border-t border-[#75D2EE]/25 flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-4 border-t border-[#9AE635]/25 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleSaveToCalendar('draft')}
                     disabled={saveStatus === 'saving'}
-                    className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-white/80 dark:bg-slate-800 hover:bg-[#D7F1FA]/40 border border-[#75D2EE]/40 text-[#17364A] dark:text-slate-200 transition shadow-xs cursor-pointer"
+                    className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-white/80 dark:bg-slate-800 hover:bg-[#EBF7D8]/40 border border-[#9AE635]/40 text-[#111C16] dark:text-slate-200 transition shadow-xs cursor-pointer"
                   >
-                    <Save className="w-3.5 h-3.5 text-[#167AA0]" />
+                    <Save className="w-3.5 h-3.5 text-[#142E22]" />
                     <span>Save to Calendar Drafts</span>
                   </button>
 
                   <button
                     onClick={() => handleSaveToCalendar('pending_approval')}
                     disabled={saveStatus === 'saving'}
-                    className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-[#167AA0] hover:bg-[#0E526E] text-white transition shadow-xs cursor-pointer glass-button-press"
+                    className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-[#142E22] hover:bg-[#0E2218] text-white transition shadow-xs cursor-pointer glass-button-press"
                   >
-                    <Send className="w-3.5 h-3.5 text-[#75D2EE]" />
+                    <Send className="w-3.5 h-3.5 text-[#9AE635]" />
                     <span>Submit for Approval</span>
                   </button>
                 </div>
@@ -491,13 +491,13 @@ export default function AiContentStudioPage() {
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center p-16 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#D7F1FA] dark:bg-sky-950/60 text-[#167AA0] dark:text-sky-400 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-[#EBF7D8] dark:bg-[#1F3A2A] text-[#142E22] dark:text-[#9AE635] flex items-center justify-center">
                 <Sparkles className="w-6 h-6" />
               </div>
-              <h3 className="text-sm font-bold text-[#17364A] dark:text-white">
+              <h3 className="text-sm font-bold text-[#111C16] dark:text-white">
                 Content Studio Ready
               </h3>
-              <p className="text-xs text-[#526D7D] max-w-sm leading-relaxed">
+              <p className="text-xs text-[#526058] max-w-sm leading-relaxed">
                 Configure your target channel on the left and click &ldquo;Generate Platform Variations&rdquo; to draft high-converting copy in English and Bangla.
               </p>
             </div>

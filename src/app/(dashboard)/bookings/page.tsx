@@ -272,12 +272,12 @@ function TravelBookingsInner() {
 
       {loading ? (
         <div className="glass-panel-opaque p-12 flex flex-col items-center justify-center gap-2">
-          <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
+          <Loader2 className="w-6 h-6 text-[#2E5A14] animate-spin" />
           <p className="text-xs text-slate-500">Loading travel bookings...</p>
         </div>
       ) : bookings.length === 0 ? (
         <div className="glass-panel-opaque p-12 text-center space-y-3">
-          <Plane className="w-8 h-8 text-blue-600 mx-auto" />
+          <Plane className="w-8 h-8 text-[#2E5A14] mx-auto" />
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">No travel bookings recorded yet</h2>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
             Record flight tickets, hotel vouchers, or multi-day tour itineraries with passenger manifests and supplier margin tracking.
@@ -304,9 +304,9 @@ function TravelBookingsInner() {
               {bookings.map((bk) => {
                 const profit = Number(bk.customer_price || 0) - Number(bk.supplier_cost || 0);
                 return (
-                  <tr key={bk.id} className="hover:bg-blue-50/30">
+                  <tr key={bk.id} className="hover:bg-[#EBF7D8]">
                     <td className="p-3.5">
-                      <span className="font-mono font-bold text-blue-700 block">{bk.booking_reference}</span>
+                      <span className="font-mono font-bold text-[#2E5A14] block">{bk.booking_reference}</span>
                       <span className="text-[10px] uppercase font-semibold text-slate-500">
                         {bk.booking_type.replace('_', ' ')}
                         {bk.pnr_or_confirmation ? ` • PNR: ${bk.pnr_or_confirmation}` : ''}
@@ -314,7 +314,7 @@ function TravelBookingsInner() {
                     </td>
                     <td className="p-3.5">
                       {bk.contact ? (
-                        <Link href={`/customers/${bk.contact.id}`} className="font-bold hover:text-blue-700">
+                        <Link href={`/customers/${bk.contact.id}`} className="font-bold hover:text-[#142E22]">
                           {bk.contact.first_name} {bk.contact.last_name}
                         </Link>
                       ) : (
@@ -385,7 +385,7 @@ function TravelBookingsInner() {
 
       {/* New Travel Booking Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50">
           <div className="w-full max-w-3xl glass-panel-opaque p-6 max-h-[92vh] overflow-y-auto space-y-4 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -594,7 +594,7 @@ function TravelBookingsInner() {
               </div>
 
               {bookingType === 'flight' && (
-                <div className="p-3 rounded-xl bg-blue-50/50 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-3 rounded-xl bg-[#EBF7D8] grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block font-semibold mb-1">Airline</label>
                     <input
@@ -631,7 +631,7 @@ function TravelBookingsInner() {
               )}
 
               {bookingType === 'hotel' && (
-                <div className="p-3 rounded-xl bg-blue-50/50 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3 rounded-xl bg-[#EBF7D8] grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-semibold mb-1">Hotel Name</label>
                     <input
@@ -667,7 +667,7 @@ function TravelBookingsInner() {
                         { full_name: '', passenger_type: 'adult', passport_number: '', ticket_number: '' },
                       ])
                     }
-                    className="text-blue-700 font-bold hover:underline cursor-pointer"
+                    className="text-[#2E5A14] font-bold hover:underline cursor-pointer"
                   >
                     + Add Passenger
                   </button>
@@ -744,7 +744,7 @@ function TravelBookingsInner() {
                         { day: prev.length + 1, title: `Day ${prev.length + 1}`, activities: '' },
                       ])
                     }
-                    className="text-blue-700 font-bold hover:underline cursor-pointer"
+                    className="text-[#2E5A14] font-bold hover:underline cursor-pointer"
                   >
                     + Add Itinerary Day
                   </button>

@@ -73,25 +73,25 @@ export function SupabaseConfigBanner({ isConfigured }: SupabaseConfigBannerProps
           <div className="bg-white/60 dark:bg-slate-900/60 p-3 rounded-lg border border-amber-500/20">
             <div className="flex items-center justify-between mb-1">
               <h4 className="font-semibold text-slate-800 dark:text-slate-200">2. Configure .env.local</h4>
-              <button
-                onClick={handleCopyEnv}
-                className="flex items-center gap-1 text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline"
-              >
-                {copied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-                {copied ? 'Copied' : 'Copy sample'}
-              </button>
+                <button
+                  onClick={handleCopyEnv}
+                  className="flex items-center gap-1 text-[11px] text-[#142E22] dark:text-[#9AE635] hover:underline"
+                >
+                  {copied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                  {copied ? 'Copied' : 'Copy sample'}
+                </button>
+              </div>
+              <p className="text-slate-600 dark:text-slate-400 font-mono text-[11px] bg-slate-100 dark:bg-slate-800 p-1.5 rounded">
+                NEXT_PUBLIC_SUPABASE_URL=...<br />
+                NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+              </p>
             </div>
-            <p className="text-slate-600 dark:text-slate-400 font-mono text-[11px] bg-slate-100 dark:bg-slate-800 p-1.5 rounded">
-              NEXT_PUBLIC_SUPABASE_URL=...<br />
-              NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-            </p>
-          </div>
 
-          <div className="bg-white/60 dark:bg-slate-900/60 p-3 rounded-lg border border-amber-500/20">
-            <h4 className="font-semibold mb-1 text-slate-800 dark:text-slate-200">3. Run SQL Migration</h4>
-            <p className="text-slate-600 dark:text-slate-400">
-              Paste <code className="text-sky-600 dark:text-sky-400 font-mono">supabase/COMPLETE_SCHEMA.sql</code> into your Supabase SQL Editor and click Run. All CRM, SEO, and Video Studio tables and RLS policies will be instantly initialized.
-            </p>
+            <div className="bg-white/60 dark:bg-slate-900/60 p-3 rounded-lg border border-amber-500/20">
+              <h4 className="font-semibold mb-1 text-slate-800 dark:text-slate-200">3. Run SQL Migration</h4>
+              <p className="text-slate-600 dark:text-slate-400">
+                Paste <code className="text-[#142E22] dark:text-[#9AE635] font-mono">supabase/COMPLETE_SCHEMA.sql</code> into your Supabase SQL Editor and click Run. All CRM, SEO, and Video Studio tables and RLS policies will be instantly initialized.
+              </p>
           </div>
         </div>
       )}

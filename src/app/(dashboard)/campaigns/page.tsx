@@ -107,7 +107,7 @@ export default function CampaignsPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Top Header & Navigation View Switcher */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-sky-100 dark:border-sky-900/60">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E5EAE7] dark:border-white/15">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
@@ -117,24 +117,24 @@ export default function CampaignsPage() {
               Multi-Channel
             </span>
           </div>
-          <p className="text-xs text-[#526D7D] dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
+          <p className="text-xs text-[#526058] dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
             Design targeted email broadcasts or view your connected marketing touchpoints in the Campaign Journey.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {/* View Switcher Tabs */}
-          <div className="flex items-center p-1 rounded-xl bg-white/70 dark:bg-slate-900 border border-[#75D2EE]/40 dark:border-sky-800">
+          <div className="flex items-center p-1 rounded-xl bg-white/70 dark:bg-slate-900 border border-[#9AE635]/40 dark:border-white/15">
             <Link
               href="/campaigns/journey"
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg text-[#526D7D] dark:text-slate-400 hover:text-[#167AA0] dark:hover:text-sky-300 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg text-[#526058] dark:text-slate-400 hover:text-[#142E22] dark:hover:text-[#9AE635] transition-colors"
             >
               <Compass className="w-3.5 h-3.5" />
               <span>Campaign Journey</span>
             </Link>
             <Link
               href="/campaigns"
-              className="px-3 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 shadow-xs"
+              className="px-3 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-800 text-[#2E5A14] dark:text-[#9AE635] shadow-xs"
             >
               Email Broadcasts
             </Link>
@@ -142,7 +142,7 @@ export default function CampaignsPage() {
 
           <button
             onClick={() => fetchCampaigns(workspaceId)}
-            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-sky-50 dark:hover:bg-slate-800 transition cursor-pointer"
+            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-[#EBF7D8] dark:hover:bg-slate-800 transition cursor-pointer"
             title="Refresh"
           >
             <RefreshCw className="w-4 h-4" />
@@ -153,7 +153,7 @@ export default function CampaignsPage() {
               setEditingCampaign(null);
               setIsModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#142E22] hover:bg-[#1C3D2D] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Create Campaign</span>
@@ -170,7 +170,7 @@ export default function CampaignsPage() {
 
       {/* Aggregate Deliverability Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-        <div className="glass-panel p-4 md:p-5 rounded-2xl border border-sky-200/70 shadow-xs">
+        <div className="glass-panel p-4 md:p-5 rounded-2xl border border-[#E5EAE7] shadow-xs">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Total Delivered
           </span>
@@ -180,11 +180,11 @@ export default function CampaignsPage() {
           <span className="text-[11px] text-slate-500">Confirmed inbox sends</span>
         </div>
 
-        <div className="glass-panel p-4 md:p-5 rounded-2xl border border-sky-200/70 shadow-xs">
+        <div className="glass-panel p-4 md:p-5 rounded-2xl border border-[#E5EAE7] shadow-xs">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Avg. Open Rate
           </span>
-          <p className="text-2xl font-bold text-sky-600 dark:text-sky-400 mt-1">
+          <p className="text-2xl font-bold text-[#2E5A14] dark:text-[#9AE635] mt-1">
             {totalDelivered > 0 ? `${avgOpenRate}%` : 'Not available'}
           </p>
           <span className="text-[11px] text-slate-500">
@@ -192,11 +192,11 @@ export default function CampaignsPage() {
           </span>
         </div>
 
-        <div className="glass-panel p-4 md:p-5 rounded-2xl border border-sky-200/70 shadow-xs">
+        <div className="glass-panel p-4 md:p-5 rounded-2xl border border-[#E5EAE7] shadow-xs">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Click-To-Open
           </span>
-          <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">
+          <p className="text-2xl font-bold text-[#2E5A14] dark:text-[#9AE635] mt-1">
             {totalOpened > 0 ? `${avgClickRate}%` : 'Not available'}
           </p>
           <span className="text-[11px] text-slate-500">
@@ -204,7 +204,7 @@ export default function CampaignsPage() {
           </span>
         </div>
 
-        <div className="glass-panel p-4 md:p-5 rounded-2xl border border-sky-200/70 shadow-xs">
+        <div className="glass-panel p-4 md:p-5 rounded-2xl border border-[#E5EAE7] shadow-xs">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Unsubscribe Rate
           </span>
@@ -216,15 +216,15 @@ export default function CampaignsPage() {
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-1.5 border-b border-sky-100 dark:border-sky-900/60 pb-3">
+      <div className="flex items-center gap-1.5 border-b border-[#E5EAE7] dark:border-white/15 pb-3">
         {(['all', 'sent', 'draft', 'scheduled'] as const).map((tab) => (
           <button
             key={tab}
             onClick={() => setFilter(tab)}
             className={`px-3 py-1.5 text-xs font-semibold rounded-xl capitalize transition cursor-pointer ${
               filter === tab
-                ? 'bg-sky-600 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-sky-50 dark:hover:bg-slate-800'
+                ? 'bg-[#142E22] text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-[#EBF7D8] dark:hover:bg-slate-800'
             }`}
           >
             {tab} ({campaigns.filter((c) => (tab === 'all' ? true : c.status === tab)).length})
@@ -234,8 +234,8 @@ export default function CampaignsPage() {
 
       {/* Campaigns Listing */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center p-12 glass-panel border border-sky-200/70 rounded-2xl">
-          <Loader2 className="w-6 h-6 text-sky-600 animate-spin mb-3" />
+        <div className="flex flex-col items-center justify-center p-12 glass-panel border border-[#E5EAE7] rounded-2xl">
+          <Loader2 className="w-6 h-6 text-[#2E5A14] animate-spin mb-3" />
           <p className="text-xs text-slate-500">Loading campaigns...</p>
         </div>
       ) : filteredCampaigns.length === 0 ? (
@@ -256,7 +256,7 @@ export default function CampaignsPage() {
           {filteredCampaigns.map((camp) => (
             <div
               key={camp.id}
-              className="glass-panel p-5 rounded-2xl border border-sky-200/70 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 glass-panel-interactive"
+              className="glass-panel p-5 rounded-2xl border border-[#E5EAE7] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 glass-panel-interactive"
             >
               <div className="space-y-1.5 flex-1 min-w-0">
                 <div className="flex items-center gap-2">
@@ -286,7 +286,7 @@ export default function CampaignsPage() {
                 {camp.status === 'sent' && (
                   <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-2">
                     <span className="flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300">
-                      <Send className="w-3.5 h-3.5 text-sky-500" />
+                      <Send className="w-3.5 h-3.5 text-[#4A5951]" />
                       {camp.recipient_count} Sent
                     </span>
                     {camp.delivered_count > 0 ? (
@@ -296,11 +296,11 @@ export default function CampaignsPage() {
                           {camp.delivered_count} Delivered
                         </span>
                         <span className="flex items-center gap-1">
-                          <Eye className="w-3.5 h-3.5 text-sky-500" />
+                          <Eye className="w-3.5 h-3.5 text-[#4A5951]" />
                           {camp.opened_count} Opens ({Math.round((camp.opened_count / camp.delivered_count) * 100)}%)
                         </span>
                         <span className="flex items-center gap-1">
-                          <MousePointerClick className="w-3.5 h-3.5 text-indigo-500" />
+                          <MousePointerClick className="w-3.5 h-3.5 text-[#4A5951]" />
                           {camp.clicked_count} Clicks
                         </span>
                         <span className="flex items-center gap-1">
@@ -323,7 +323,7 @@ export default function CampaignsPage() {
                   <button
                     onClick={() => handleSendNow(camp)}
                     disabled={sendingId === camp.id}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#142E22] hover:bg-[#1C3D2D] disabled:opacity-50 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer"
                   >
                     {sendingId === camp.id ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -339,7 +339,7 @@ export default function CampaignsPage() {
                     setEditingCampaign(camp);
                     setIsModalOpen(true);
                   }}
-                  className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-sky-50 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
+                  className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-[#EBF7D8] dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
                   title="Edit Campaign"
                 >
                   <Edit2 className="w-4 h-4" />
@@ -347,7 +347,7 @@ export default function CampaignsPage() {
 
                 <button
                   onClick={() => handleDelete(camp.id)}
-                  className="p-2 text-slate-400 hover:text-red-500 hover:bg-sky-50 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
+                  className="p-2 text-slate-400 hover:text-red-500 hover:bg-[#EBF7D8] dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
                   title="Delete Campaign"
                 >
                   <Trash2 className="w-4 h-4" />

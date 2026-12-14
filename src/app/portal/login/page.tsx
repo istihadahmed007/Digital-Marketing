@@ -147,7 +147,7 @@ export default function CustomerPortalLoginPage() {
               setMode(mode === 'signin' ? 'signup' : 'signin');
               setError(null);
             }}
-            className="text-blue-700 dark:text-sky-400 font-semibold hover:underline cursor-pointer"
+            className="text-[#2E5A14] dark:text-[#9AE635] font-semibold hover:underline cursor-pointer"
           >
             {mode === 'signin'
               ? 'First time checking your trip? Create portal password'

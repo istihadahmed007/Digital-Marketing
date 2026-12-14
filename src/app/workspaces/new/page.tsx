@@ -40,28 +40,25 @@ export default function NewWorkspacePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#EDF9FD] via-[#F8FDFF] to-[#D7F1FA] dark:from-[#0a1824] dark:via-[#102434] dark:to-[#0a1824] flex flex-col justify-center items-center p-4 relative overflow-hidden">
-      {/* Ambient background glow orbs */}
-      <div className="absolute top-1/4 left-1/4 w-80 h-80 rounded-full bg-[#75D2EE]/25 blur-3xl pointer-events-none -translate-x-1/2 -translate-y-1/2" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-[#167AA0]/15 blur-3xl pointer-events-none translate-x-1/3 translate-y-1/3" />
+    <div className="min-h-screen bg-[#F7F9F8] dark:bg-[#0D1511] flex flex-col justify-center items-center p-4 relative overflow-hidden">
 
       <div className="w-full max-w-md space-y-6 relative z-10 animate-in fade-in zoom-in-95 duration-200">
         <div className="text-center">
           <div className="flex justify-center mb-4">
             <Logo size="lg" />
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-[#75D2EE]/15 border border-[#75D2EE]/30 flex items-center justify-center text-[#167AA0] dark:text-[#75D2EE] mx-auto mb-3 shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-[#9AE635]/15 border border-[#9AE635]/30 flex items-center justify-center text-[#142E22] dark:text-[#9AE635] mx-auto mb-3 shadow-xs">
             <Building2 className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#17364A] dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-[#111C16] dark:text-white">
             Create Your Workspace
           </h1>
-          <p className="text-xs text-[#526D7D] dark:text-slate-300 mt-1 max-w-xs mx-auto">
+          <p className="text-xs text-[#526058] dark:text-slate-300 mt-1 max-w-xs mx-auto">
             Every CRM contact, deal, company, and campaign belongs strictly to your isolated workspace.
           </p>
         </div>
 
-        <div className="p-8 rounded-3xl glass-panel-opaque border border-[#75D2EE]/40 shadow-xl">
+        <div className="p-8 rounded-3xl glass-panel-opaque border border-[#9AE635]/40 shadow-xl">
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
               <div className="p-3 text-xs bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900 rounded-xl">
@@ -70,7 +67,7 @@ export default function NewWorkspacePage() {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-[#17364A] dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#111C16] dark:text-slate-300 mb-1">
                 Workspace / Organization Name *
               </label>
               <input
@@ -79,12 +76,12 @@ export default function NewWorkspacePage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Acme Marketing, Alpha Global"
-                className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#75D2EE]/30 dark:border-slate-700 bg-white/80 dark:bg-slate-800 text-[#17364A] dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#167AA0]"
+                className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#9AE635]/30 dark:border-slate-700 bg-white/80 dark:bg-slate-800 text-[#111C16] dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]"
               />
             </div>
 
-            <div className="p-3 rounded-xl bg-[#D7F1FA]/35 dark:bg-slate-800/50 border border-[#75D2EE]/25 flex items-start gap-2.5 text-[11px] text-[#526D7D] dark:text-slate-300">
-              <Sparkles className="w-4 h-4 text-[#167AA0] dark:text-[#75D2EE] shrink-0 mt-0.5" />
+            <div className="p-3 rounded-xl bg-[#EBF7D8]/35 dark:bg-slate-800/50 border border-[#9AE635]/25 flex items-start gap-2.5 text-[11px] text-[#526058] dark:text-slate-300">
+              <Sparkles className="w-4 h-4 text-[#142E22] dark:text-[#9AE635] shrink-0 mt-0.5" />
               <span>
                 You will automatically become the <strong>Owner</strong> of this workspace with full team management rights.
               </span>
@@ -93,7 +90,7 @@ export default function NewWorkspacePage() {
             <button
               type="submit"
               disabled={loading || !name.trim()}
-              className="flex items-center justify-center gap-2 w-full py-3 text-xs font-bold rounded-xl bg-[#167AA0] hover:bg-[#0E526E] text-white shadow-md shadow-[#167AA0]/20 glass-button-press transition-all disabled:opacity-50 cursor-pointer"
+              className="flex items-center justify-center gap-2 w-full py-3 text-xs font-bold rounded-xl bg-[#142E22] hover:bg-[#0E2218] text-white shadow-md shadow-[#142E22]/20 glass-button-press transition-all disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

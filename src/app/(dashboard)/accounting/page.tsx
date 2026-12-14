@@ -232,7 +232,7 @@ function AccountingWorkspaceInner() {
             key={t.key}
             onClick={() => setTab(t.key as AccountingTab)}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 cursor-pointer ${
-              tab === t.key ? 'bg-blue-600 text-white' : 'erp-btn-secondary'
+              tab === t.key ? 'bg-[#142E22] text-white' : 'erp-btn-secondary'
             }`}
           >
             {t.label}
@@ -242,7 +242,7 @@ function AccountingWorkspaceInner() {
 
       {loading ? (
         <div className="glass-panel-opaque p-12 flex flex-col items-center justify-center gap-2">
-          <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
+          <Loader2 className="w-6 h-6 text-[#2E5A14] animate-spin" />
           <p className="text-xs text-slate-500">Loading General Ledger...</p>
         </div>
       ) : tab === 'coa' ? (
@@ -259,8 +259,8 @@ function AccountingWorkspaceInner() {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {accounts.map((acc) => (
-                <tr key={acc.id} className="hover:bg-blue-50/30">
-                  <td className="p-3.5 font-mono font-bold text-blue-700">{acc.code}</td>
+                <tr key={acc.id} className="hover:bg-[#EBF7D8]">
+                  <td className="p-3.5 font-mono font-bold text-[#2E5A14]">{acc.code}</td>
                   <td className="p-3.5 font-semibold text-slate-900 dark:text-white">{acc.name}</td>
                   <td className="p-3.5 uppercase text-[10px] font-bold text-slate-600">{acc.account_type}</td>
                   <td className="p-3.5 capitalize text-slate-500">{acc.subtype.replace('_', ' ')}</td>
@@ -283,7 +283,7 @@ function AccountingWorkspaceInner() {
               <div key={je.id} className="glass-panel-opaque p-4 space-y-2.5 text-xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
                   <div>
-                    <span className="font-mono font-bold text-blue-700">{je.entry_number}</span>
+                    <span className="font-mono font-bold text-[#2E5A14]">{je.entry_number}</span>
                     <span className="mx-2 text-slate-300">•</span>
                     <span className="font-bold text-slate-900 dark:text-white">{je.description}</span>
                   </div>
@@ -336,7 +336,7 @@ function AccountingWorkspaceInner() {
                 {receivables.map((inv) => (
                   <div key={inv.id} className="py-2.5 flex items-center justify-between">
                     <div>
-                      <span className="font-mono font-bold text-blue-700">{inv.invoice_number}</span>
+                      <span className="font-mono font-bold text-[#2E5A14]">{inv.invoice_number}</span>
                       <p className="text-slate-500">Due: {inv.due_date}</p>
                     </div>
                     <span className="font-extrabold text-rose-600">
@@ -359,7 +359,7 @@ function AccountingWorkspaceInner() {
                 {payables.map((bill) => (
                   <div key={bill.id} className="py-2.5 flex items-center justify-between gap-2">
                     <div>
-                      <span className="font-mono font-bold text-blue-700">{bill.bill_number}</span>
+                      <span className="font-mono font-bold text-[#2E5A14]">{bill.bill_number}</span>
                       <p className="text-slate-500">
                         {bill.supplier?.name || 'Supplier'} • Due {bill.due_date}
                       </p>
@@ -399,7 +399,7 @@ function AccountingWorkspaceInner() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {banks.map((b) => (
               <div key={b.id} className="glass-panel-opaque p-5 space-y-1.5">
-                <span className="text-[10px] uppercase font-bold text-blue-700">{b.account_type.replace('_', ' ')}</span>
+                <span className="text-[10px] uppercase font-bold text-[#2E5A14]">{b.account_type.replace('_', ' ')}</span>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">{b.name}</h3>
                 <p className="text-lg font-extrabold text-emerald-700">
                   {b.currency} {Number(b.current_balance).toLocaleString()}
@@ -419,7 +419,7 @@ function AccountingWorkspaceInner() {
                 {payments.map((p) => (
                   <div key={p.id} className="py-2.5 flex items-center justify-between">
                     <div>
-                      <span className="font-mono font-bold text-blue-700">{p.payment_number}</span>
+                      <span className="font-mono font-bold text-[#2E5A14]">{p.payment_number}</span>
                       <span className="mx-2 text-slate-300">•</span>
                       <span className="uppercase font-semibold">{p.direction}</span>
                       <span className="text-slate-500"> ({p.payment_date})</span>
@@ -491,7 +491,7 @@ function AccountingWorkspaceInner() {
                     <span>Cost of Bookings (Supplier COGS)</span>
                     <span>৳{pnl.totalCogsBdt.toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between font-extrabold text-blue-700 pt-2 border-t border-slate-100">
+                  <div className="flex justify-between font-extrabold text-[#2E5A14] pt-2 border-t border-slate-100">
                     <span>Gross Profit</span>
                     <span>৳{pnl.grossProfitBdt.toLocaleString()}</span>
                   </div>
@@ -545,7 +545,7 @@ function AccountingWorkspaceInner() {
                     <span>Net Period Cash Movement</span>
                     <span>৳{cashFlow.netCashMovementBdt.toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between text-sm font-extrabold text-blue-700 pt-2 border-t border-slate-200">
+                  <div className="flex justify-between text-sm font-extrabold text-[#2E5A14] pt-2 border-t border-slate-200">
                     <span>Current Closing Cash &amp; Bank Balance</span>
                     <span>৳{cashFlow.closingCashBdt.toLocaleString()}</span>
                   </div>
@@ -558,7 +558,7 @@ function AccountingWorkspaceInner() {
 
       {/* Manual Double-Entry Journal Modal */}
       {jeModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50">
           <div className="w-full max-w-2xl glass-panel-opaque p-6 space-y-4 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h2 className="text-base font-bold">Post Balanced Journal Entry</h2>
@@ -648,7 +648,7 @@ function AccountingWorkspaceInner() {
                 <button
                   type="button"
                   onClick={() => setJeLines((prev) => [...prev, { account_id: '', debit: 0, credit: 0 }])}
-                  className="text-blue-700 font-bold hover:underline cursor-pointer"
+                  className="text-[#2E5A14] font-bold hover:underline cursor-pointer"
                 >
                   + Add Journal Line
                 </button>
@@ -679,7 +679,7 @@ function AccountingWorkspaceInner() {
 
       {/* Add Custom GL Account Modal */}
       {accModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50">
           <div className="w-full max-w-md glass-panel-opaque p-6 space-y-4 text-xs">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <h2 className="text-base font-bold">Add Chart of Accounts Ledger</h2>
@@ -760,7 +760,7 @@ function AccountingWorkspaceInner() {
 
       {/* Add Bank / Cash Account Modal */}
       {bankModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50">
           <div className="w-full max-w-md glass-panel-opaque p-6 space-y-4 text-xs">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <h2 className="text-base font-bold">Add Cash / Bank Register</h2>
@@ -836,7 +836,7 @@ function AccountingWorkspaceInner() {
 
       {/* Record Supplier Payable Bill Modal */}
       {billModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50">
           <div className="w-full max-w-md glass-panel-opaque p-6 space-y-4 text-xs">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <h2 className="text-base font-bold">Record Supplier Payable Bill (AP)</h2>

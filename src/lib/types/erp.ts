@@ -850,9 +850,15 @@ export interface ErpOverviewSnapshot {
   monthlyRevenueBdt: number;
   outstandingInvoicesCount: number;
   outstandingInvoicesAmountBdt: number;
+  accountsPayableBdt: number;
+  accountsPayableCount: number;
   monthlyExpensesBdt: number;
+  cashBankBalanceBdt: number;
+  cashBankAccountsCount: number;
   pendingTasksCount: number;
+  activeStaffCount: number;
   automationFailuresCount: number;
+  refreshedAt: string;
   recentActivities: Array<{
     id: string;
     type: string;

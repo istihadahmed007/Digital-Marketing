@@ -137,7 +137,7 @@ export default function SocialMarketingSettingsPage() {
   const isConnected = settings?.connection_status === 'connected';
 
   if (loading) {
-    return <div className="p-16 text-center text-xs text-[#526D7D]">Loading settings...</div>;
+    return <div className="p-16 text-center text-xs text-[#526058]">Loading settings...</div>;
   }
 
   return (
@@ -163,14 +163,14 @@ export default function SocialMarketingSettingsPage() {
       )}
 
       {/* Provider Status Header Card */}
-      <div className="p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/80 dark:border-sky-800/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/80 dark:border-white/15 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-[#D7F1FA] text-[#167AA0] dark:bg-sky-950 dark:text-[#75D2EE] flex items-center justify-center border border-[#75D2EE]/40">
+          <div className="w-14 h-14 rounded-2xl bg-[#EBF7D8] text-[#142E22] dark:bg-[#1F3A2A] dark:text-[#9AE635] flex items-center justify-center border border-[#9AE635]/40">
             <Server className="w-7 h-7" />
           </div>
           <div>
             <div className="flex items-center gap-2.5">
-              <h2 className="text-base font-black text-[#17364A] dark:text-white">
+              <h2 className="text-base font-black text-[#111C16] dark:text-white">
                 SMMFollows Provider Infrastructure
               </h2>
               <span
@@ -183,7 +183,7 @@ export default function SocialMarketingSettingsPage() {
                 {isConnected ? 'Connected & Verified' : 'Configuration Required'}
               </span>
             </div>
-            <p className="text-xs text-[#526D7D] dark:text-slate-400 mt-1">
+            <p className="text-xs text-[#526058] dark:text-slate-400 mt-1">
               Endpoint: <code className="font-mono text-[11px]">https://smmfollows.com/api/v2</code>
             </p>
           </div>
@@ -191,24 +191,24 @@ export default function SocialMarketingSettingsPage() {
 
         {/* Live Provider Balance (Admin only) */}
         {providerBalance && (
-          <div className="p-4 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-[#75D2EE]/40 text-right self-start md:self-auto">
-            <p className="text-[10px] uppercase font-bold text-[#526D7D] dark:text-slate-400">
+          <div className="p-4 rounded-2xl bg-[#EBF7D8] dark:bg-[#1F3A2A] border border-[#9AE635]/40 text-right self-start md:self-auto">
+            <p className="text-[10px] uppercase font-bold text-[#526058] dark:text-slate-400">
               Provider Wholesale Balance
             </p>
-            <p className="text-xl font-black text-[#167AA0] dark:text-[#75D2EE] font-mono mt-0.5">
+            <p className="text-xl font-black text-[#142E22] dark:text-[#9AE635] font-mono mt-0.5">
               ${parseFloat(providerBalance.balance).toFixed(2)} {providerBalance.currency}
             </p>
-            <span className="text-[10px] text-[#526D7D]">Restricted to authorized admins</span>
+            <span className="text-[10px] text-[#526058]">Restricted to authorized admins</span>
           </div>
         )}
       </div>
 
       {/* Main Settings Form */}
-      <form onSubmit={handleSaveSettings} className="p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/80 dark:border-sky-800/80 shadow-xs space-y-6">
-        <div className="flex items-center justify-between pb-4 border-b border-[#75D2EE]/25">
+      <form onSubmit={handleSaveSettings} className="p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/80 dark:border-white/15 shadow-xs space-y-6">
+        <div className="flex items-center justify-between pb-4 border-b border-[#9AE635]/25">
           <div className="flex items-center gap-2">
-            <Key className="w-5 h-5 text-[#167AA0]" />
-            <h3 className="text-sm font-black text-[#17364A] dark:text-white">
+            <Key className="w-5 h-5 text-[#142E22]" />
+            <h3 className="text-sm font-black text-[#111C16] dark:text-white">
               Credentials & Secret Vault
             </h3>
           </div>
@@ -220,7 +220,7 @@ export default function SocialMarketingSettingsPage() {
 
         {/* API Key Field */}
         <div>
-          <label className="block text-xs font-bold text-[#17364A] dark:text-white mb-1.5">
+          <label className="block text-xs font-bold text-[#111C16] dark:text-white mb-1.5">
             SMMFollows API Key
           </label>
           <div className="relative">
@@ -233,10 +233,10 @@ export default function SocialMarketingSettingsPage() {
                   ? '•••••••••••••••••••••••••••••••• (Configured)'
                   : 'Enter SMMFollows API Key...'
               }
-              className="w-full px-3.5 py-2.5 text-xs rounded-2xl bg-white/90 dark:bg-slate-800/90 border border-[#75D2EE]/50 text-[#17364A] dark:text-white font-mono focus:outline-hidden focus:ring-2 focus:ring-[#167AA0]/40"
+              className="w-full px-3.5 py-2.5 text-xs rounded-2xl bg-white/90 dark:bg-slate-800/90 border border-[#9AE635]/50 text-[#111C16] dark:text-white font-mono focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/40"
             />
           </div>
-          <p className="text-[11px] text-[#526D7D] dark:text-slate-400 mt-1">
+          <p className="text-[11px] text-[#526058] dark:text-slate-400 mt-1">
             API key is stored encrypted and never returned in plaintext to browser code. You may also provide{' '}
             <code className="font-mono">SMMFOLLOWS_API_KEY</code> in server environment variables.
           </p>
@@ -248,7 +248,7 @@ export default function SocialMarketingSettingsPage() {
             type="button"
             onClick={handleTestConnection}
             disabled={testingConnection}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#D7F1FA] hover:bg-[#BBE6F6] text-[#167AA0] dark:bg-sky-950 dark:text-[#75D2EE] text-xs font-bold border border-[#75D2EE]/40 transition-all cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#EBF7D8] hover:bg-[#BBE6F6] text-[#142E22] dark:bg-[#1F3A2A] dark:text-[#9AE635] text-xs font-bold border border-[#9AE635]/40 transition-all cursor-pointer disabled:opacity-50"
           >
             <Activity className={`w-4 h-4 ${testingConnection ? 'animate-spin' : ''}`} />
             <span>{testingConnection ? 'Testing Connection...' : 'Test API Connection'}</span>
@@ -256,17 +256,17 @@ export default function SocialMarketingSettingsPage() {
         </div>
 
         {/* Retail Pricing & Markup Section */}
-        <div className="pt-6 border-t border-[#75D2EE]/25 space-y-4">
+        <div className="pt-6 border-t border-[#9AE635]/25 space-y-4">
           <div className="flex items-center gap-2">
-            <Percent className="w-5 h-5 text-[#167AA0]" />
-            <h3 className="text-sm font-black text-[#17364A] dark:text-white">
+            <Percent className="w-5 h-5 text-[#142E22]" />
+            <h3 className="text-sm font-black text-[#111C16] dark:text-white">
               Global Retail Markup & Pricing Rules
             </h3>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#17364A] dark:text-white mb-1.5">
+              <label className="block text-xs font-bold text-[#111C16] dark:text-white mb-1.5">
                 Default Retail Markup (%)
               </label>
               <div className="relative">
@@ -277,16 +277,16 @@ export default function SocialMarketingSettingsPage() {
                   step="1"
                   value={markupPercent}
                   onChange={(e) => setMarkupPercent(parseFloat(e.target.value) || 0)}
-                  className="w-full px-3.5 py-2.5 text-xs rounded-2xl bg-white/90 dark:bg-slate-800/90 border border-[#75D2EE]/50 text-[#17364A] dark:text-white font-mono font-bold focus:outline-hidden focus:ring-2 focus:ring-[#167AA0]/40"
+                  className="w-full px-3.5 py-2.5 text-xs rounded-2xl bg-white/90 dark:bg-slate-800/90 border border-[#9AE635]/50 text-[#111C16] dark:text-white font-mono font-bold focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/40"
                 />
               </div>
-              <p className="text-[11px] text-[#526D7D] dark:text-slate-400 mt-1">
+              <p className="text-[11px] text-[#526058] dark:text-slate-400 mt-1">
                 Markup percentage added to provider wholesale rates across synchronized services.
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#17364A] dark:text-white mb-1.5">
+              <label className="block text-xs font-bold text-[#111C16] dark:text-white mb-1.5">
                 Minimum Guaranteed Order Margin (USD)
               </label>
               <div className="relative">
@@ -296,10 +296,10 @@ export default function SocialMarketingSettingsPage() {
                   step="0.01"
                   value={minMargin}
                   onChange={(e) => setMinMargin(parseFloat(e.target.value) || 0)}
-                  className="w-full px-3.5 py-2.5 text-xs rounded-2xl bg-white/90 dark:bg-slate-800/90 border border-[#75D2EE]/50 text-[#17364A] dark:text-white font-mono font-bold focus:outline-hidden focus:ring-2 focus:ring-[#167AA0]/40"
+                  className="w-full px-3.5 py-2.5 text-xs rounded-2xl bg-white/90 dark:bg-slate-800/90 border border-[#9AE635]/50 text-[#111C16] dark:text-white font-mono font-bold focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/40"
                 />
               </div>
-              <p className="text-[11px] text-[#526D7D] dark:text-slate-400 mt-1">
+              <p className="text-[11px] text-[#526058] dark:text-slate-400 mt-1">
                 Ensures low-cost orders always retain a minimum gross margin (e.g. $0.05).
               </p>
             </div>
@@ -307,12 +307,12 @@ export default function SocialMarketingSettingsPage() {
         </div>
 
         {/* Enable / Disable Module Toggle */}
-        <div className="pt-6 border-t border-[#75D2EE]/25 flex items-center justify-between">
+        <div className="pt-6 border-t border-[#9AE635]/25 flex items-center justify-between">
           <div>
-            <h4 className="text-xs font-bold text-[#17364A] dark:text-white">
+            <h4 className="text-xs font-bold text-[#111C16] dark:text-white">
               Enable Social Marketing for Workspace Users
             </h4>
-            <p className="text-[11px] text-[#526D7D] dark:text-slate-400">
+            <p className="text-[11px] text-[#526058] dark:text-slate-400">
               When disabled, regular workspace members cannot submit new orders.
             </p>
           </div>
@@ -320,7 +320,7 @@ export default function SocialMarketingSettingsPage() {
             type="button"
             onClick={() => setIsEnabled(!isEnabled)}
             className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer ${
-              isEnabled ? 'bg-[#167AA0]' : 'bg-slate-300 dark:bg-slate-700'
+              isEnabled ? 'bg-[#142E22]' : 'bg-slate-300 dark:bg-slate-700'
             }`}
           >
             <span
@@ -337,7 +337,7 @@ export default function SocialMarketingSettingsPage() {
             type="button"
             onClick={handleSyncServices}
             disabled={syncingCatalog}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/80 dark:bg-slate-800/80 hover:bg-white text-[#17364A] dark:text-white text-xs font-bold border border-[#75D2EE]/40 cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/80 dark:bg-slate-800/80 hover:bg-white text-[#111C16] dark:text-white text-xs font-bold border border-[#9AE635]/40 cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncingCatalog ? 'animate-spin' : ''}`} />
             <span>{syncingCatalog ? 'Syncing Catalog...' : 'Synchronize Services'}</span>
@@ -346,7 +346,7 @@ export default function SocialMarketingSettingsPage() {
           <button
             type="submit"
             disabled={saving}
-            className="px-6 py-2.5 rounded-2xl bg-[#167AA0] hover:bg-[#0E526E] text-white text-xs font-bold shadow-md shadow-[#167AA0]/20 transition-all cursor-pointer disabled:opacity-50"
+            className="px-6 py-2.5 rounded-2xl bg-[#142E22] hover:bg-[#0E2218] text-white text-xs font-bold shadow-md shadow-[#142E22]/20 transition-all cursor-pointer disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save Configuration'}
           </button>

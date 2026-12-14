@@ -62,22 +62,22 @@ export default function SocialMarketingLayout({
   return (
     <div className="space-y-6 pt-2">
       {/* Top Header Banner with Glassmorphic Design */}
-      <div className="p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/80 dark:border-sky-800/80 shadow-[0_8px_30px_rgba(117,210,238,0.12)]">
+      <div className="p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/80 dark:border-white/15 shadow-[0_8px_30px_rgba(117,210,238,0.12)]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#167AA0] to-[#75D2EE] flex items-center justify-center text-white shadow-md shadow-[#167AA0]/20">
+            <div className="w-12 h-12 rounded-xl bg-[#142E22] flex items-center justify-center text-[#9AE635]">
               <Share2 className="w-6 h-6 text-white" />
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-xl sm:text-2xl font-black text-[#17364A] dark:text-white tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-black text-[#111C16] dark:text-white tracking-tight">
                   Social Marketing Hub
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[#D7F1FA] text-[#167AA0] dark:bg-sky-950/80 dark:text-[#75D2EE] border border-[#75D2EE]/40">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[#EBF7D8] text-[#142E22] dark:bg-[#1F3A2A] dark:text-[#9AE635] border border-[#9AE635]/40">
                   SMMFollows v2
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-[#526D7D] dark:text-slate-300 mt-0.5">
+              <p className="text-xs sm:text-sm text-[#526058] dark:text-slate-300 mt-0.5">
                 Discover social growth services, place reliable orders, and track live provider delivery.
               </p>
             </div>
@@ -88,16 +88,16 @@ export default function SocialMarketingLayout({
             {/* Wallet Quick Pill */}
             <Link
               href="/social-marketing/wallet"
-              className="flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-[#75D2EE]/50 shadow-xs hover:border-[#167AA0] transition-colors"
+              className="flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-[#9AE635]/50 shadow-xs hover:border-[#142E22] transition-colors"
             >
               <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <Wallet className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#526D7D] dark:text-slate-400">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#526058] dark:text-slate-400">
                   Wallet Balance
                 </p>
-                <p className="text-sm font-black text-[#17364A] dark:text-white">
+                <p className="text-sm font-black text-[#111C16] dark:text-white">
                   ${wallet ? wallet.balance.toFixed(2) : '0.00'}
                 </p>
               </div>
@@ -126,7 +126,7 @@ export default function SocialMarketingLayout({
             >
               <span
                 className={`w-2 h-2 rounded-full ${
-                  isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+                  isConnected ? 'bg-emerald-500' : 'bg-amber-500'
                 }`}
               />
               <span className="hidden sm:inline">
@@ -137,7 +137,7 @@ export default function SocialMarketingLayout({
         </div>
 
         {/* Navigation Tabs Bar */}
-        <div className="flex items-center gap-1.5 mt-6 pt-4 border-t border-[#75D2EE]/25 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 mt-6 pt-4 border-t border-[#9AE635]/25 overflow-x-auto no-scrollbar">
           {navTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = tab.exact
@@ -150,8 +150,8 @@ export default function SocialMarketingLayout({
                 href={tab.href}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-150 cursor-pointer ${
                   isActive
-                    ? 'bg-[#167AA0] text-white shadow-xs shadow-[#167AA0]/30'
-                    : 'text-[#526D7D] dark:text-slate-300 hover:text-[#17364A] dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/50'
+                    ? 'bg-[#142E22] text-white shadow-xs shadow-[#142E22]/30'
+                    : 'text-[#526058] dark:text-slate-300 hover:text-[#111C16] dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/50'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />

@@ -25,12 +25,14 @@ export default async function DashboardPage() {
     );
   }
 
+  const activeWorkspace = workspaces.find((w) => w.id === activeWsId) || workspaces[0];
   const snapshot = await getErpOverviewSnapshot(activeWsId, '30d');
 
   return (
     <ErpOverviewClient
       initialSnapshot={snapshot}
       workspaceId={activeWsId}
+      workspaceName={activeWorkspace?.name || 'NexusERP'}
     />
   );
 }

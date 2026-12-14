@@ -111,45 +111,45 @@ export default function SocialMarketingOverviewPage() {
       {/* Hero Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1 */}
-        <div className="p-5 rounded-3xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/80 dark:border-sky-800/80 shadow-xs">
+        <div className="p-5 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/80 dark:border-white/15 shadow-xs">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#526D7D] dark:text-slate-400">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#526058] dark:text-slate-400">
               Active Services
             </p>
-            <div className="p-2 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+            <div className="p-2 rounded-xl bg-[#2E5A14] text-[#2E5A14] dark:text-[#9AE635]">
               <Package className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-2xl font-black text-[#17364A] dark:text-white">
+            <p className="text-2xl font-black text-[#111C16] dark:text-white">
               {services.length}
             </p>
-            <span className="text-[11px] text-[#526D7D] dark:text-slate-400">available in catalog</span>
+            <span className="text-[11px] text-[#526058] dark:text-slate-400">available in catalog</span>
           </div>
         </div>
 
         {/* Metric 2 */}
-        <div className="p-5 rounded-3xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/80 dark:border-sky-800/80 shadow-xs">
+        <div className="p-5 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/80 dark:border-white/15 shadow-xs">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#526D7D] dark:text-slate-400">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#526058] dark:text-slate-400">
               Recent Orders
             </p>
-            <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <div className="p-2 rounded-xl bg-[#2E5A14] text-[#2E5A14] dark:text-[#9AE635]">
               <Clock className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-2xl font-black text-[#17364A] dark:text-white">
+            <p className="text-2xl font-black text-[#111C16] dark:text-white">
               {totalOrdersCount}
             </p>
-            <span className="text-[11px] text-[#526D7D] dark:text-slate-400">in workspace</span>
+            <span className="text-[11px] text-[#526058] dark:text-slate-400">in workspace</span>
           </div>
         </div>
 
         {/* Metric 3 */}
-        <div className="p-5 rounded-3xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/80 dark:border-sky-800/80 shadow-xs">
+        <div className="p-5 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/80 dark:border-white/15 shadow-xs">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#526D7D] dark:text-slate-400">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#526058] dark:text-slate-400">
               Total Spent
             </p>
             <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
@@ -157,17 +157,17 @@ export default function SocialMarketingOverviewPage() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-2xl font-black text-[#17364A] dark:text-white">
+            <p className="text-2xl font-black text-[#111C16] dark:text-white">
               ${totalSpent.toFixed(2)}
             </p>
-            <span className="text-[11px] text-[#526D7D] dark:text-slate-400">USD</span>
+            <span className="text-[11px] text-[#526058] dark:text-slate-400">USD</span>
           </div>
         </div>
 
         {/* Metric 4 */}
-        <div className="p-5 rounded-3xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/80 dark:border-sky-800/80 shadow-xs">
+        <div className="p-5 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/80 dark:border-white/15 shadow-xs">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#526D7D] dark:text-slate-400">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#526058] dark:text-slate-400">
               Fulfillment Rate
             </p>
             <div className="p-2 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400">
@@ -175,28 +175,28 @@ export default function SocialMarketingOverviewPage() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-2xl font-black text-[#17364A] dark:text-white">
+            <p className="text-2xl font-black text-[#111C16] dark:text-white">
               {successRate}%
             </p>
-            <span className="text-[11px] text-[#526D7D] dark:text-slate-400">completion</span>
+            <span className="text-[11px] text-[#526058] dark:text-slate-400">completion</span>
           </div>
         </div>
       </div>
 
       {/* Quick Actions Strip */}
-      <div className="p-6 rounded-3xl bg-gradient-to-r from-[#167AA0]/10 via-[#75D2EE]/10 to-[#167AA0]/5 border border-[#75D2EE]/40 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="p-6 rounded-2xl bg-[#142E22] text-white border border-[#1E4231] flex flex-col md:flex-row items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-black text-[#17364A] dark:text-white">
+          <h2 className="text-base font-black text-[#111C16] dark:text-white">
             Ready to boost your social presence?
           </h2>
-          <p className="text-xs text-[#526D7D] dark:text-slate-300 mt-0.5">
+          <p className="text-xs text-[#526058] dark:text-slate-300 mt-0.5">
             Select high-speed followers, likes, comments, or views with automated order verification.
           </p>
         </div>
         <div className="flex items-center gap-3 w-full md:w-auto">
           <Link
             href="/social-marketing/new-order"
-            className="flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-[#167AA0] hover:bg-[#0E526E] text-white text-xs font-bold shadow-md shadow-[#167AA0]/20 transition-all cursor-pointer"
+            className="flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-[#142E22] hover:bg-[#0E2218] text-white text-xs font-bold shadow-md shadow-[#142E22]/20 transition-all cursor-pointer"
           >
             <PlusCircle className="w-4 h-4" />
             <span>New Order</span>
@@ -204,7 +204,7 @@ export default function SocialMarketingOverviewPage() {
           <button
             onClick={handleSyncServices}
             disabled={syncing}
-            className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white/80 dark:bg-slate-800/80 hover:bg-white text-[#17364A] dark:text-white border border-[#75D2EE]/50 text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
+            className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white/80 dark:bg-slate-800/80 hover:bg-white text-[#111C16] dark:text-white border border-[#9AE635]/50 text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
             <span>{syncing ? 'Syncing...' : 'Sync Catalog'}</span>
@@ -216,16 +216,16 @@ export default function SocialMarketingOverviewPage() {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-black text-[#17364A] dark:text-white">
+            <h2 className="text-lg font-black text-[#111C16] dark:text-white">
               Featured Growth Services
             </h2>
-            <p className="text-xs text-[#526D7D] dark:text-slate-400">
+            <p className="text-xs text-[#526058] dark:text-slate-400">
               Top curated social marketing packages ready for instant delivery.
             </p>
           </div>
           <Link
             href="/social-marketing/services"
-            className="text-xs font-bold text-[#167AA0] dark:text-[#75D2EE] flex items-center gap-1 hover:underline self-start sm:self-auto"
+            className="text-xs font-bold text-[#142E22] dark:text-[#9AE635] flex items-center gap-1 hover:underline self-start sm:self-auto"
           >
             <span>View Full Catalog</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -240,8 +240,8 @@ export default function SocialMarketingOverviewPage() {
               onClick={() => setSelectedChannel(channel)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 selectedChannel === channel
-                  ? 'bg-[#167AA0] text-white shadow-xs'
-                  : 'bg-white/70 dark:bg-slate-800/70 text-[#526D7D] dark:text-slate-300 hover:bg-white border border-[#75D2EE]/30'
+                  ? 'bg-[#142E22] text-white shadow-xs'
+                  : 'bg-white/70 dark:bg-slate-800/70 text-[#526058] dark:text-slate-300 hover:bg-white border border-[#9AE635]/30'
               }`}
             >
               {channel}
@@ -251,29 +251,29 @@ export default function SocialMarketingOverviewPage() {
 
         {/* Services Cards Grid */}
         {loading ? (
-          <div className="p-12 text-center text-xs text-[#526D7D]">Loading service catalog...</div>
+          <div className="p-12 text-center text-xs text-[#526058]">Loading service catalog...</div>
         ) : filteredServices.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredServices.map((service) => (
               <div
                 key={service.id || service.service_id}
-                className="p-5 rounded-3xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/80 dark:border-sky-800/80 shadow-xs hover:border-[#167AA0]/40 transition-all flex flex-col justify-between"
+                className="p-5 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/80 dark:border-white/15 shadow-xs hover:border-[#142E22]/40 transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#D7F1FA] text-[#167AA0] dark:bg-sky-950/80 dark:text-[#75D2EE] truncate">
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#EBF7D8] text-[#142E22] dark:bg-[#1F3A2A] dark:text-[#9AE635] truncate">
                       {service.category}
                     </span>
-                    <span className="text-[10px] text-[#526D7D] font-mono">
+                    <span className="text-[10px] text-[#526058] font-mono">
                       #{service.service_id}
                     </span>
                   </div>
 
-                  <h3 className="text-sm font-bold text-[#17364A] dark:text-white line-clamp-2">
+                  <h3 className="text-sm font-bold text-[#111C16] dark:text-white line-clamp-2">
                     {service.name}
                   </h3>
 
-                  <div className="mt-3 flex items-center gap-3 text-[11px] text-[#526D7D] dark:text-slate-300">
+                  <div className="mt-3 flex items-center gap-3 text-[11px] text-[#526058] dark:text-slate-300">
                     <span>Min: {service.min_quantity.toLocaleString()}</span>
                     <span>•</span>
                     <span>Max: {service.max_quantity.toLocaleString()}</span>
@@ -286,25 +286,25 @@ export default function SocialMarketingOverviewPage() {
                       </span>
                     )}
                     {service.cancel && (
-                      <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                      <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-[#EBF7D8] text-[#2E5A14] dark:bg-[#1F3A2A] dark:text-[#9AE635] border border-[#E5EAE7] dark:border-white/15">
                         Cancel
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#75D2EE]/25 flex items-center justify-between">
+                <div className="mt-4 pt-3 border-t border-[#9AE635]/25 flex items-center justify-between">
                   <div>
-                    <p className="text-[10px] uppercase font-bold text-[#526D7D] dark:text-slate-400">
+                    <p className="text-[10px] uppercase font-bold text-[#526058] dark:text-slate-400">
                       Rate per 1k
                     </p>
-                    <p className="text-base font-black text-[#167AA0] dark:text-[#75D2EE]">
+                    <p className="text-base font-black text-[#142E22] dark:text-[#9AE635]">
                       ${service.retail_rate.toFixed(3)}
                     </p>
                   </div>
                   <Link
                     href={`/social-marketing/new-order?serviceId=${service.service_id}`}
-                    className="px-3.5 py-1.5 rounded-xl bg-[#167AA0] hover:bg-[#0E526E] text-white text-xs font-bold transition-all shadow-xs"
+                    className="px-3.5 py-1.5 rounded-xl bg-[#142E22] hover:bg-[#0E2218] text-white text-xs font-bold transition-all shadow-xs"
                   >
                     Order
                   </Link>
@@ -313,18 +313,18 @@ export default function SocialMarketingOverviewPage() {
             ))}
           </div>
         ) : (
-          <div className="p-12 rounded-3xl bg-white/60 dark:bg-slate-900/60 border border-dashed border-[#75D2EE]/40 text-center space-y-3">
-            <Package className="w-10 h-10 text-[#526D7D]/60 mx-auto" />
-            <h3 className="text-sm font-bold text-[#17364A] dark:text-white">
+          <div className="p-12 rounded-3xl bg-white/60 dark:bg-slate-900/60 border border-dashed border-[#9AE635]/40 text-center space-y-3">
+            <Package className="w-10 h-10 text-[#526058]/60 mx-auto" />
+            <h3 className="text-sm font-bold text-[#111C16] dark:text-white">
               No services found in this category
             </h3>
-            <p className="text-xs text-[#526D7D] dark:text-slate-400 max-w-sm mx-auto">
+            <p className="text-xs text-[#526058] dark:text-slate-400 max-w-sm mx-auto">
               Synchronize the live catalog from SMMFollows to discover all supported social marketing packages.
             </p>
             <button
               onClick={handleSyncServices}
               disabled={syncing}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#167AA0] text-white text-xs font-bold"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#142E22] text-white text-xs font-bold"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
               <span>Sync Services Now</span>
@@ -337,16 +337,16 @@ export default function SocialMarketingOverviewPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-black text-[#17364A] dark:text-white">
+            <h2 className="text-lg font-black text-[#111C16] dark:text-white">
               Recent Workspace Orders
             </h2>
-            <p className="text-xs text-[#526D7D] dark:text-slate-400">
+            <p className="text-xs text-[#526058] dark:text-slate-400">
               Live status and delivery tracking for recent submissions.
             </p>
           </div>
           <Link
             href="/social-marketing/orders"
-            className="text-xs font-bold text-[#167AA0] dark:text-[#75D2EE] flex items-center gap-1 hover:underline"
+            className="text-xs font-bold text-[#142E22] dark:text-[#9AE635] flex items-center gap-1 hover:underline"
           >
             <span>View All</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -354,10 +354,10 @@ export default function SocialMarketingOverviewPage() {
         </div>
 
         {orders.length > 0 ? (
-          <div className="overflow-x-auto rounded-3xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/80 dark:border-sky-800/80 shadow-xs">
+          <div className="overflow-x-auto rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/80 dark:border-white/15 shadow-xs">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#75D2EE]/25 text-[#526D7D] dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                <tr className="border-b border-[#9AE635]/25 text-[#526058] dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
                   <th className="py-3 px-4">Order ID</th>
                   <th className="py-3 px-4">Service</th>
                   <th className="py-3 px-4">Target Link</th>
@@ -367,22 +367,22 @@ export default function SocialMarketingOverviewPage() {
                   <th className="py-3 px-4 text-right">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#75D2EE]/15">
+              <tbody className="divide-y divide-[#9AE635]/15">
                 {orders.map((order) => (
                   <tr key={order.id} className="hover:bg-white/40 dark:hover:bg-slate-800/40 transition-colors">
-                    <td className="py-3 px-4 font-mono font-bold text-[#17364A] dark:text-white">
+                    <td className="py-3 px-4 font-mono font-bold text-[#111C16] dark:text-white">
                       {order.internal_order_id}
                     </td>
-                    <td className="py-3 px-4 max-w-xs truncate text-[#17364A] dark:text-white">
+                    <td className="py-3 px-4 max-w-xs truncate text-[#111C16] dark:text-white">
                       {order.service_name}
                     </td>
-                    <td className="py-3 px-4 max-w-xs truncate text-[#526D7D] dark:text-slate-300 font-mono text-[11px]">
+                    <td className="py-3 px-4 max-w-xs truncate text-[#526058] dark:text-slate-300 font-mono text-[11px]">
                       {order.link}
                     </td>
-                    <td className="py-3 px-4 font-bold text-[#17364A] dark:text-white">
+                    <td className="py-3 px-4 font-bold text-[#111C16] dark:text-white">
                       {order.quantity.toLocaleString()}
                     </td>
-                    <td className="py-3 px-4 font-bold text-[#167AA0] dark:text-[#75D2EE]">
+                    <td className="py-3 px-4 font-bold text-[#142E22] dark:text-[#9AE635]">
                       ${order.customer_charge.toFixed(2)}
                     </td>
                     <td className="py-3 px-4">
@@ -391,7 +391,7 @@ export default function SocialMarketingOverviewPage() {
                     <td className="py-3 px-4 text-right">
                       <Link
                         href={`/social-marketing/orders/${order.id}`}
-                        className="p-1 rounded-lg hover:bg-[#D7F1FA] text-[#167AA0] dark:hover:bg-sky-950 inline-flex items-center"
+                        className="p-1 rounded-lg hover:bg-[#EBF7D8] text-[#142E22] dark:hover:bg-[#254432] inline-flex items-center"
                         title="View order details"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -403,10 +403,10 @@ export default function SocialMarketingOverviewPage() {
             </table>
           </div>
         ) : (
-          <div className="p-8 rounded-3xl bg-white/60 dark:bg-slate-900/60 border border-[#75D2EE]/30 text-center space-y-2">
-            <Clock className="w-8 h-8 text-[#526D7D]/60 mx-auto" />
-            <p className="text-xs font-bold text-[#17364A] dark:text-white">No orders placed yet</p>
-            <p className="text-[11px] text-[#526D7D] dark:text-slate-400">
+          <div className="p-8 rounded-3xl bg-white/60 dark:bg-slate-900/60 border border-[#9AE635]/30 text-center space-y-2">
+            <Clock className="w-8 h-8 text-[#526058]/60 mx-auto" />
+            <p className="text-xs font-bold text-[#111C16] dark:text-white">No orders placed yet</p>
+            <p className="text-[11px] text-[#526058] dark:text-slate-400">
               Select a service from the catalog above to place your first social marketing order.
             </p>
           </div>

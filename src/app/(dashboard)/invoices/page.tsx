@@ -270,7 +270,7 @@ function InvoicesAndPaymentsInner() {
               key={t.key}
               onClick={() => setTab(t.key as any)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
-                tab === t.key ? 'bg-blue-600 text-white' : 'erp-btn-secondary'
+                tab === t.key ? 'bg-[#142E22] text-white' : 'erp-btn-secondary'
               }`}
             >
               {t.label}
@@ -307,13 +307,13 @@ function InvoicesAndPaymentsInner() {
 
       {loading ? (
         <div className="glass-panel-opaque p-12 flex flex-col items-center justify-center gap-2">
-          <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
+          <Loader2 className="w-6 h-6 text-[#2E5A14] animate-spin" />
           <p className="text-xs text-slate-500">Loading billing ledger...</p>
         </div>
       ) : tab === 'invoices' ? (
         invoices.length === 0 ? (
           <div className="glass-panel-opaque p-12 text-center space-y-3">
-            <Receipt className="w-8 h-8 text-blue-600 mx-auto" />
+            <Receipt className="w-8 h-8 text-[#2E5A14] mx-auto" />
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">No invoices found</h2>
             <p className="text-xs text-slate-500">Create your first customer invoice to post automatically to Accounts Receivable and Revenue.</p>
           </div>
@@ -334,11 +334,11 @@ function InvoicesAndPaymentsInner() {
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {invoices.map((inv) => (
-                  <tr key={inv.id} className="hover:bg-blue-50/30">
-                    <td className="p-3.5 font-mono font-bold text-blue-700">{inv.invoice_number}</td>
+                  <tr key={inv.id} className="hover:bg-[#EBF7D8]">
+                    <td className="p-3.5 font-mono font-bold text-[#2E5A14]">{inv.invoice_number}</td>
                     <td className="p-3.5">
                       {inv.contact ? (
-                        <Link href={`/customers/${inv.contact.id}`} className="font-bold hover:text-blue-700">
+                        <Link href={`/customers/${inv.contact.id}`} className="font-bold hover:text-[#142E22]">
                           {inv.contact.first_name} {inv.contact.last_name}
                         </Link>
                       ) : (
@@ -358,7 +358,7 @@ function InvoicesAndPaymentsInner() {
                       {inv.currency} {Number(inv.balance_due).toLocaleString()}
                     </td>
                     <td className="p-3.5">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-blue-50 text-blue-700">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[#EBF7D8] text-[#2E5A14]">
                         {inv.status.replace('_', ' ')}
                       </span>
                     </td>
@@ -409,7 +409,7 @@ function InvoicesAndPaymentsInner() {
                 .filter((p) => p.direction === 'inbound')
                 .map((p) => (
                   <tr key={p.id}>
-                    <td className="p-3.5 font-mono font-bold text-blue-700">{p.payment_number}</td>
+                    <td className="p-3.5 font-mono font-bold text-[#2E5A14]">{p.payment_number}</td>
                     <td className="p-3.5">{p.payment_date}</td>
                     <td className="p-3.5 capitalize">
                       {p.payment_method.replace('_', ' ')}
@@ -503,7 +503,7 @@ function InvoicesAndPaymentsInner() {
 
       {/* Create Invoice Modal */}
       {invModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50">
           <div className="w-full max-w-2xl glass-panel-opaque p-6 max-h-[90vh] overflow-y-auto space-y-4 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">Create Customer Invoice</h2>
@@ -581,7 +581,7 @@ function InvoicesAndPaymentsInner() {
                     onClick={() =>
                       setItems((prev) => [...prev, { description: '', quantity: 1, unit_price: 0, tax_rate: 0 }])
                     }
-                    className="text-blue-700 font-bold hover:underline cursor-pointer"
+                    className="text-[#2E5A14] font-bold hover:underline cursor-pointer"
                   >
                     + Add Line
                   </button>
@@ -668,7 +668,7 @@ function InvoicesAndPaymentsInner() {
 
       {/* Record Payment Modal */}
       {payInvoice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50">
           <div className="w-full max-w-md glass-panel-opaque p-6 space-y-4 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -749,7 +749,7 @@ function InvoicesAndPaymentsInner() {
 
       {/* Issue Refund Modal */}
       {refundPayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50">
           <div className="w-full max-w-md glass-panel-opaque p-6 space-y-4 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">

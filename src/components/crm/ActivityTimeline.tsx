@@ -78,13 +78,13 @@ export function ActivityTimeline({
       case 'note':
         return <FileText className="w-4 h-4 text-amber-500" />;
       case 'call':
-        return <Phone className="w-4 h-4 text-blue-500" />;
+        return <Phone className="w-4 h-4 text-[#4A5951]" />;
       case 'meeting':
-        return <Calendar className="w-4 h-4 text-[#167AA0]" />;
+        return <Calendar className="w-4 h-4 text-[#142E22]" />;
       case 'email':
         return <Mail className="w-4 h-4 text-emerald-500" />;
       case 'stage_change':
-        return <TrendingUp className="w-4 h-4 text-indigo-500" />;
+        return <TrendingUp className="w-4 h-4 text-[#4A5951]" />;
       case 'deal_created':
         return <GitCommit className="w-4 h-4 text-teal-500" />;
       default:
@@ -109,7 +109,7 @@ export function ActivityTimeline({
               onClick={() => setActiveType(item.type)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeType === item.type
-                  ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800'
+                  ? 'bg-[#EBF7D8] dark:bg-[#1F3A2A] text-[#2E5A14] dark:text-[#9AE635] border border-[#E5EAE7] dark:border-white/15'
                   : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
@@ -130,7 +130,7 @@ export function ActivityTimeline({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={`Log a ${activeType}... (e.g. Discussed Q4 budget expansion)`}
-            className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+            className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20"
           />
 
           <textarea
@@ -138,14 +138,14 @@ export function ActivityTimeline({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Additional details, action items, or meeting notes..."
-            className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500 resize-none"
+            className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/20 resize-none"
           />
 
           <div className="flex justify-end">
             <button
               type="submit"
               disabled={loading || !title.trim()}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/20 transition-all disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-[#142E22] hover:bg-[#1C3D2D] text-white shadow-sm shadow-black/5 transition-all disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

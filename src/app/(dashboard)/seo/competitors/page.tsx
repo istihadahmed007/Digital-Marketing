@@ -87,43 +87,43 @@ export default function CompetitorsAndBacklinksPage() {
     <div className="space-y-8 max-w-7xl mx-auto pb-12">
       {/* Header */}
       <div>
-        <div className="flex items-center gap-2.5 text-xs font-semibold text-[#167AA0] dark:text-[#75D2EE] uppercase tracking-wider mb-1">
+        <div className="flex items-center gap-2.5 text-xs font-semibold text-[#142E22] dark:text-[#9AE635] uppercase tracking-wider mb-1">
           <GitCompare className="w-4 h-4" />
           <span>Competitive Intelligence & Links</span>
         </div>
-        <h1 className="text-2xl font-bold text-[#17364A] dark:text-white">
+        <h1 className="text-2xl font-bold text-[#111C16] dark:text-white">
           Backlinks & Competitor Architecture
         </h1>
-        <p className="text-sm text-[#526D7D] dark:text-slate-400 mt-1">
+        <p className="text-sm text-[#526058] dark:text-slate-400 mt-1">
           Compare live page architectures against organic rivals and audit external backlink provider status.
         </p>
       </div>
 
       {/* Backlink Data Source Card */}
       <div className="rounded-2xl glass-panel p-6 shadow-xs">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-5 border-b border-[#75D2EE]/20">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-5 border-b border-[#9AE635]/20">
           <div className="flex items-start gap-3">
             <div className={`p-2.5 rounded-xl ${
               backlinkStatus?.isConnected
-                ? 'bg-[#D7F1FA] text-[#167AA0] dark:bg-[#167AA0]/30 dark:text-[#75D2EE]'
+                ? 'bg-[#EBF7D8] text-[#142E22] dark:bg-[#142E22]/30 dark:text-[#9AE635]'
                 : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
             }`}>
               <Link2 className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-semibold text-[#17364A] dark:text-white">
+                <h2 className="text-base font-semibold text-[#111C16] dark:text-white">
                   Backlink Indexing Provider
                 </h2>
                 <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
                   backlinkStatus?.isConnected
-                    ? 'bg-[#D7F1FA] text-[#167AA0] border border-[#75D2EE]/40 dark:bg-[#167AA0]/30 dark:text-[#75D2EE]'
+                    ? 'bg-[#EBF7D8] text-[#142E22] border border-[#9AE635]/40 dark:bg-[#142E22]/30 dark:text-[#9AE635]'
                     : 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300'
                 }`}>
                   {backlinkStatus?.isConnected ? 'Active Provider' : 'Unconfigured'}
                 </span>
               </div>
-              <p className="text-xs text-[#526D7D] dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-[#526058] dark:text-slate-400 mt-0.5">
                 {backlinkStatus?.message || 'Loading provider connection status...'}
               </p>
             </div>
@@ -131,7 +131,7 @@ export default function CompetitorsAndBacklinksPage() {
 
           <a
             href="/integrations"
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border border-[#75D2EE]/30 bg-white/80 dark:bg-slate-800/80 hover:bg-[#D7F1FA]/30 text-[#17364A] dark:text-slate-200 transition-colors glass-button-press"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border border-[#9AE635]/30 bg-white/80 dark:bg-slate-800/80 hover:bg-[#EBF7D8]/30 text-[#111C16] dark:text-slate-200 transition-colors glass-button-press"
           >
             <Plug className="w-3.5 h-3.5" />
             <span>Configure Provider</span>
@@ -147,8 +147,8 @@ export default function CompetitorsAndBacklinksPage() {
             <p className="leading-relaxed">
               NexusMark strictly prohibits generating mock link graphs, synthetic domain ratings, or fabricated competitor backlink profiles. To access backlink indices, configure an authorized data provider (e.g. DataForSEO API or OpenPageRank).
             </p>
-            <div className="text-[11px] font-mono bg-white/80 dark:bg-slate-950 p-2.5 rounded-lg border border-amber-200/60 dark:border-amber-900/50 text-[#17364A] dark:text-slate-300">
-              Required Environment Variables: <span className="text-[#167AA0] dark:text-[#75D2EE] font-semibold">DATAFORSEO_LOGIN</span>, <span className="text-[#167AA0] dark:text-[#75D2EE] font-semibold">DATAFORSEO_PASSWORD</span>
+            <div className="text-[11px] font-mono bg-white/80 dark:bg-slate-950 p-2.5 rounded-lg border border-amber-200/60 dark:border-amber-900/50 text-[#111C16] dark:text-slate-300">
+              Required Environment Variables: <span className="text-[#142E22] dark:text-[#9AE635] font-semibold">DATAFORSEO_LOGIN</span>, <span className="text-[#142E22] dark:text-[#9AE635] font-semibold">DATAFORSEO_PASSWORD</span>
             </div>
           </div>
         )}
@@ -157,11 +157,11 @@ export default function CompetitorsAndBacklinksPage() {
       {/* Live Site-Crawl Comparison Section */}
       <div className="rounded-2xl glass-panel p-6 shadow-xs space-y-6">
         <div>
-          <h2 className="text-base font-semibold text-[#17364A] dark:text-white flex items-center gap-2">
-            <GitCompare className="w-4 h-4 text-[#167AA0]" />
+          <h2 className="text-base font-semibold text-[#111C16] dark:text-white flex items-center gap-2">
+            <GitCompare className="w-4 h-4 text-[#142E22]" />
             <span>Live Competitor On-Page Architecture Comparison</span>
           </h2>
-          <p className="text-xs text-[#526D7D] dark:text-slate-400 mt-1">
+          <p className="text-xs text-[#526058] dark:text-slate-400 mt-1">
             Perform an authentic, direct HTML crawl comparing your landing page against any public competitor page. Inspect content depth, speed signals, heading hierarchy, and structured data differences.
           </p>
         </div>
@@ -169,7 +169,7 @@ export default function CompetitorsAndBacklinksPage() {
         <form onSubmit={handleCompare} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#17364A] dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#111C16] dark:text-slate-300 mb-1.5">
                 Your Page URL
               </label>
               <input
@@ -177,18 +177,18 @@ export default function CompetitorsAndBacklinksPage() {
                 value={myUrl}
                 onChange={(e) => setMyUrl(e.target.value)}
                 placeholder="https://yourdomain.com/landing-page"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#75D2EE]/30 bg-white/70 dark:bg-[#17364A]/50 text-xs font-mono text-[#17364A] dark:text-white focus:outline-hidden focus:border-[#167AA0]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#9AE635]/30 bg-white/70 dark:bg-[#111C16]/50 text-xs font-mono text-[#111C16] dark:text-white focus:outline-hidden focus:border-[#142E22]"
                 required
               />
               {websites.length > 0 && (
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  <span className="text-[10px] text-[#526D7D]">Verified sites:</span>
+                  <span className="text-[10px] text-[#526058]">Verified sites:</span>
                   {websites.map((w) => (
                     <button
                       key={w.id}
                       type="button"
                       onClick={() => setMyUrl(`https://${w.domain}`)}
-                      className="text-[10px] text-[#167AA0] dark:text-[#75D2EE] hover:underline cursor-pointer"
+                      className="text-[10px] text-[#142E22] dark:text-[#9AE635] hover:underline cursor-pointer"
                     >
                       {w.domain}
                     </button>
@@ -198,7 +198,7 @@ export default function CompetitorsAndBacklinksPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#17364A] dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#111C16] dark:text-slate-300 mb-1.5">
                 Competitor URL
               </label>
               <input
@@ -206,7 +206,7 @@ export default function CompetitorsAndBacklinksPage() {
                 value={competitorUrl}
                 onChange={(e) => setCompetitorUrl(e.target.value)}
                 placeholder="https://competitor.com/competing-page"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#75D2EE]/30 bg-white/70 dark:bg-[#17364A]/50 text-xs font-mono text-[#17364A] dark:text-white focus:outline-hidden focus:border-[#167AA0]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#9AE635]/30 bg-white/70 dark:bg-[#111C16]/50 text-xs font-mono text-[#111C16] dark:text-white focus:outline-hidden focus:border-[#142E22]"
                 required
               />
             </div>
@@ -222,7 +222,7 @@ export default function CompetitorsAndBacklinksPage() {
           <button
             type="submit"
             disabled={isComparing}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#167AA0] hover:bg-[#0E526E] disabled:opacity-50 text-white text-xs font-semibold shadow-sm shadow-[#167AA0]/20 transition-all cursor-pointer glass-button-press"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#142E22] hover:bg-[#0E2218] disabled:opacity-50 text-white text-xs font-semibold shadow-sm shadow-[#142E22]/20 transition-all cursor-pointer glass-button-press"
           >
             {isComparing ? (
               <>
@@ -240,18 +240,18 @@ export default function CompetitorsAndBacklinksPage() {
 
         {/* Comparison Output */}
         {comparison && (
-          <div className="space-y-6 pt-4 border-t border-[#75D2EE]/20">
+          <div className="space-y-6 pt-4 border-t border-[#9AE635]/20">
             {/* Actionable Insights */}
             {comparison.insights.length > 0 && (
-              <div className="p-4 rounded-xl bg-[#D7F1FA]/40 dark:bg-[#167AA0]/20 border border-[#75D2EE]/40 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#17364A] dark:text-white">
-                  <Sparkles className="w-4 h-4 text-[#167AA0]" />
+              <div className="p-4 rounded-xl bg-[#EBF7D8]/40 dark:bg-[#142E22]/20 border border-[#9AE635]/40 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#111C16] dark:text-white">
+                  <Sparkles className="w-4 h-4 text-[#142E22]" />
                   <span>Comparative Architectural Insights</span>
                 </div>
                 <ul className="space-y-1.5">
                   {comparison.insights.map((insight, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-xs text-[#17364A] dark:text-slate-300">
-                      <ArrowRight className="w-3 h-3 text-[#167AA0] shrink-0 mt-0.5" />
+                    <li key={idx} className="flex items-start gap-2 text-xs text-[#111C16] dark:text-slate-300">
+                      <ArrowRight className="w-3 h-3 text-[#142E22] shrink-0 mt-0.5" />
                       <span>{insight}</span>
                     </li>
                   ))}
@@ -263,78 +263,78 @@ export default function CompetitorsAndBacklinksPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* My Page Card */}
               <div className="p-5 rounded-2xl glass-panel-opaque space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#75D2EE]/20">
+                <div className="flex items-center justify-between pb-3 border-b border-[#9AE635]/20">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#167AA0] dark:text-[#75D2EE]">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#142E22] dark:text-[#9AE635]">
                       Your Page
                     </span>
-                    <h3 className="text-xs font-mono text-[#17364A] dark:text-slate-200 truncate max-w-xs" title={comparison.myUrl}>
+                    <h3 className="text-xs font-mono text-[#111C16] dark:text-slate-200 truncate max-w-xs" title={comparison.myUrl}>
                       {comparison.myUrl}
                     </h3>
                   </div>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#D7F1FA] text-[#167AA0] dark:bg-[#167AA0]/30 dark:text-[#75D2EE] border border-[#75D2EE]/30">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#EBF7D8] text-[#142E22] dark:bg-[#142E22]/30 dark:text-[#9AE635] border border-[#9AE635]/30">
                     HTTP {comparison.myPage?.status_code || 200}
                   </span>
                 </div>
 
                 <div className="space-y-3 text-xs">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-[#526D7D] block">Title Tag</span>
-                    <p className="font-medium text-[#17364A] dark:text-white">
+                    <span className="text-[10px] uppercase font-bold text-[#526058] block">Title Tag</span>
+                    <p className="font-medium text-[#111C16] dark:text-white">
                       {comparison.myPage?.title || <span className="text-rose-500">Missing Title</span>}
                     </p>
-                    <span className="text-[10px] text-[#526D7D]">{comparison.myPage?.title_length || 0} characters</span>
+                    <span className="text-[10px] text-[#526058]">{comparison.myPage?.title_length || 0} characters</span>
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-[#526D7D] block">Primary Heading (H1)</span>
-                    <p className="font-medium text-[#17364A] dark:text-white">
+                    <span className="text-[10px] uppercase font-bold text-[#526058] block">Primary Heading (H1)</span>
+                    <p className="font-medium text-[#111C16] dark:text-white">
                       {comparison.myPage?.h1 || <span className="text-rose-500">Missing H1</span>}
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#75D2EE]/20">
+                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#9AE635]/20">
                     <div>
-                      <span className="text-[10px] text-[#526D7D] block">Content Depth</span>
-                      <span className="text-base font-bold text-[#17364A] dark:text-white">
+                      <span className="text-[10px] text-[#526058] block">Content Depth</span>
+                      <span className="text-base font-bold text-[#111C16] dark:text-white">
                         {comparison.myPage?.word_count || 0}
                       </span>
-                      <span className="text-[10px] text-[#526D7D] block">words</span>
+                      <span className="text-[10px] text-[#526058] block">words</span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-[#526D7D] block">Server Speed</span>
-                      <span className="text-base font-bold text-[#17364A] dark:text-white">
+                      <span className="text-[10px] text-[#526058] block">Server Speed</span>
+                      <span className="text-base font-bold text-[#111C16] dark:text-white">
                         {comparison.myPage?.load_time_ms || 0}ms
                       </span>
-                      <span className="text-[10px] text-[#526D7D] block">load time</span>
+                      <span className="text-[10px] text-[#526058] block">load time</span>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#75D2EE]/20">
+                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#9AE635]/20">
                     <div>
-                      <span className="text-[10px] text-[#526D7D] block">H2 Subheadings</span>
-                      <span className="text-sm font-semibold text-[#17364A] dark:text-white">
+                      <span className="text-[10px] text-[#526058] block">H2 Subheadings</span>
+                      <span className="text-sm font-semibold text-[#111C16] dark:text-white">
                         {comparison.myPage?.h2_count || 0}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-[#526D7D] block">Internal Links</span>
-                      <span className="text-sm font-semibold text-[#17364A] dark:text-white">
+                      <span className="text-[10px] text-[#526058] block">Internal Links</span>
+                      <span className="text-sm font-semibold text-[#111C16] dark:text-white">
                         {comparison.myPage?.internal_links_count || 0}
                       </span>
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-[#75D2EE]/20">
-                    <span className="text-[10px] text-[#526D7D] block">Schema.org JSON-LD</span>
-                    <span className="text-xs font-semibold text-[#17364A] dark:text-slate-200">
+                  <div className="pt-2 border-t border-[#9AE635]/20">
+                    <span className="text-[10px] text-[#526058] block">Schema.org JSON-LD</span>
+                    <span className="text-xs font-semibold text-[#111C16] dark:text-slate-200">
                       {comparison.myPage?.has_schema ? (
-                        <span className="text-[#167AA0] dark:text-[#75D2EE] flex items-center gap-1">
+                        <span className="text-[#142E22] dark:text-[#9AE635] flex items-center gap-1">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Structured Data Present ({comparison.myPage.structured_data_types.join(', ') || 'Detected'})
                         </span>
                       ) : (
-                        <span className="text-[#526D7D]/70">No JSON-LD Detected</span>
+                        <span className="text-[#526058]/70">No JSON-LD Detected</span>
                       )}
                     </span>
                   </div>
@@ -343,12 +343,12 @@ export default function CompetitorsAndBacklinksPage() {
 
               {/* Competitor Page Card */}
               <div className="p-5 rounded-2xl glass-panel-opaque space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#75D2EE]/20">
+                <div className="flex items-center justify-between pb-3 border-b border-[#9AE635]/20">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
                       Competitor Page
                     </span>
-                    <h3 className="text-xs font-mono text-[#17364A] dark:text-slate-200 truncate max-w-xs" title={comparison.competitorUrl}>
+                    <h3 className="text-xs font-mono text-[#111C16] dark:text-slate-200 truncate max-w-xs" title={comparison.competitorUrl}>
                       {comparison.competitorUrl}
                     </h3>
                   </div>
@@ -359,62 +359,62 @@ export default function CompetitorsAndBacklinksPage() {
 
                 <div className="space-y-3 text-xs">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-[#526D7D] block">Title Tag</span>
-                    <p className="font-medium text-[#17364A] dark:text-white">
+                    <span className="text-[10px] uppercase font-bold text-[#526058] block">Title Tag</span>
+                    <p className="font-medium text-[#111C16] dark:text-white">
                       {comparison.competitorPage?.title || <span className="text-rose-500">Missing Title</span>}
                     </p>
-                    <span className="text-[10px] text-[#526D7D]">{comparison.competitorPage?.title_length || 0} characters</span>
+                    <span className="text-[10px] text-[#526058]">{comparison.competitorPage?.title_length || 0} characters</span>
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-[#526D7D] block">Primary Heading (H1)</span>
-                    <p className="font-medium text-[#17364A] dark:text-white">
+                    <span className="text-[10px] uppercase font-bold text-[#526058] block">Primary Heading (H1)</span>
+                    <p className="font-medium text-[#111C16] dark:text-white">
                       {comparison.competitorPage?.h1 || <span className="text-rose-500">Missing H1</span>}
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#75D2EE]/20">
+                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#9AE635]/20">
                     <div>
-                      <span className="text-[10px] text-[#526D7D] block">Content Depth</span>
-                      <span className="text-base font-bold text-[#17364A] dark:text-white">
+                      <span className="text-[10px] text-[#526058] block">Content Depth</span>
+                      <span className="text-base font-bold text-[#111C16] dark:text-white">
                         {comparison.competitorPage?.word_count || 0}
                       </span>
-                      <span className="text-[10px] text-[#526D7D] block">words</span>
+                      <span className="text-[10px] text-[#526058] block">words</span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-[#526D7D] block">Server Speed</span>
-                      <span className="text-base font-bold text-[#17364A] dark:text-white">
+                      <span className="text-[10px] text-[#526058] block">Server Speed</span>
+                      <span className="text-base font-bold text-[#111C16] dark:text-white">
                         {comparison.competitorPage?.load_time_ms || 0}ms
                       </span>
-                      <span className="text-[10px] text-[#526D7D] block">load time</span>
+                      <span className="text-[10px] text-[#526058] block">load time</span>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#75D2EE]/20">
+                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#9AE635]/20">
                     <div>
-                      <span className="text-[10px] text-[#526D7D] block">H2 Subheadings</span>
-                      <span className="text-sm font-semibold text-[#17364A] dark:text-white">
+                      <span className="text-[10px] text-[#526058] block">H2 Subheadings</span>
+                      <span className="text-sm font-semibold text-[#111C16] dark:text-white">
                         {comparison.competitorPage?.h2_count || 0}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-[#526D7D] block">Internal Links</span>
-                      <span className="text-sm font-semibold text-[#17364A] dark:text-white">
+                      <span className="text-[10px] text-[#526058] block">Internal Links</span>
+                      <span className="text-sm font-semibold text-[#111C16] dark:text-white">
                         {comparison.competitorPage?.internal_links_count || 0}
                       </span>
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-[#75D2EE]/20">
-                    <span className="text-[10px] text-[#526D7D] block">Schema.org JSON-LD</span>
-                    <span className="text-xs font-semibold text-[#17364A] dark:text-slate-200">
+                  <div className="pt-2 border-t border-[#9AE635]/20">
+                    <span className="text-[10px] text-[#526058] block">Schema.org JSON-LD</span>
+                    <span className="text-xs font-semibold text-[#111C16] dark:text-slate-200">
                       {comparison.competitorPage?.has_schema ? (
-                        <span className="text-[#167AA0] dark:text-[#75D2EE] flex items-center gap-1">
+                        <span className="text-[#142E22] dark:text-[#9AE635] flex items-center gap-1">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Structured Data Present ({comparison.competitorPage.structured_data_types.join(', ') || 'Detected'})
                         </span>
                       ) : (
-                        <span className="text-[#526D7D]/70">No JSON-LD Detected</span>
+                        <span className="text-[#526058]/70">No JSON-LD Detected</span>
                       )}
                     </span>
                   </div>

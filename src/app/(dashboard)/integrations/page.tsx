@@ -286,21 +286,21 @@ export default function IntegrationsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#75D2EE]/15 text-[#167AA0] dark:text-[#75D2EE] border border-[#75D2EE]/30">
+            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#9AE635]/15 text-[#142E22] dark:text-[#9AE635] border border-[#9AE635]/30">
               Active Bridges
             </span>
-            <h1 className="text-2xl font-bold tracking-tight text-[#17364A] dark:text-white">
+            <h1 className="text-2xl font-bold tracking-tight text-[#111C16] dark:text-white">
               Integrations & Marketing Bridges
             </h1>
           </div>
-          <p className="text-sm text-[#526D7D] dark:text-slate-300 mt-1">
+          <p className="text-sm text-[#526058] dark:text-slate-300 mt-1">
             Connect NexusMark CRM with marketing automation tools (Mautic), email delivery APIs (Resend), team chat, and custom webhooks.
           </p>
         </div>
 
         <button
           onClick={() => fetchIntegrationsData(workspaceId)}
-          className="p-2.5 text-[#526D7D] hover:text-[#167AA0] dark:text-slate-300 dark:hover:text-white rounded-xl glass-panel hover:border-[#75D2EE]/50 transition-all cursor-pointer"
+          className="p-2.5 text-[#526058] hover:text-[#142E22] dark:text-slate-300 dark:hover:text-white rounded-xl glass-panel hover:border-[#9AE635]/50 transition-all cursor-pointer"
           title="Refresh Integrations"
         >
           <RefreshCw className="w-4 h-4" />
@@ -329,14 +329,14 @@ export default function IntegrationsPage() {
               <div>
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-[#75D2EE]/15 text-[#167AA0] dark:text-[#75D2EE] border border-[#75D2EE]/25">
+                    <div className="p-2.5 rounded-xl bg-[#9AE635]/15 text-[#142E22] dark:text-[#9AE635] border border-[#9AE635]/25">
                       <Icon className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-[#17364A] dark:text-white">
+                      <h3 className="text-base font-bold text-[#111C16] dark:text-white">
                         {item.name}
                       </h3>
-                      <span className="text-xs text-[#526D7D] dark:text-slate-400 font-medium">{item.category}</span>
+                      <span className="text-xs text-[#526058] dark:text-slate-400 font-medium">{item.category}</span>
                     </div>
                   </div>
 
@@ -344,30 +344,30 @@ export default function IntegrationsPage() {
                     className={`px-2.5 py-0.5 text-xs font-semibold rounded-full border ${
                       isEnabled
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                        : 'bg-[#D7F1FA]/40 text-[#526D7D] border-[#75D2EE]/20 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+                        : 'bg-[#EBF7D8]/40 text-[#526058] border-[#9AE635]/20 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
                     }`}
                   >
                     {isEnabled ? 'Connected' : 'Not Configured'}
                   </span>
                 </div>
 
-                <p className="text-xs text-[#526D7D] dark:text-slate-300 leading-relaxed">
+                <p className="text-xs text-[#526058] dark:text-slate-300 leading-relaxed">
                   {item.description}
                 </p>
 
                 {item.id === 'mautic' && configEntry?.last_synced_at && (
-                  <div className="mt-3 text-[11px] text-[#526D7D] dark:text-slate-400">
+                  <div className="mt-3 text-[11px] text-[#526058] dark:text-slate-400">
                     Last synced: {new Date(configEntry.last_synced_at).toLocaleString()}
                   </div>
                 )}
               </div>
 
               {/* Action Buttons */}
-              <div className="mt-6 pt-4 border-t border-[#75D2EE]/20 dark:border-slate-800 flex items-center justify-between gap-2">
+              <div className="mt-6 pt-4 border-t border-[#9AE635]/20 dark:border-slate-800 flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => handleOpenConfig(item.id)}
-                  className="px-3.5 py-2 bg-[#D7F1FA]/50 hover:bg-[#D7F1FA] text-[#167AA0] dark:bg-slate-800/80 dark:hover:bg-slate-800 dark:text-[#75D2EE] border border-[#75D2EE]/30 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-3.5 py-2 bg-[#EBF7D8]/50 hover:bg-[#EBF7D8] text-[#142E22] dark:bg-slate-800/80 dark:hover:bg-slate-800 dark:text-[#9AE635] border border-[#9AE635]/30 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Settings className="w-3.5 h-3.5" />
                   Configure
@@ -378,7 +378,7 @@ export default function IntegrationsPage() {
                     type="button"
                     onClick={handleMauticSync}
                     disabled={mauticSyncing}
-                    className="px-3.5 py-2 bg-[#167AA0] hover:bg-[#0E526E] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-all disabled:opacity-60 cursor-pointer"
+                    className="px-3.5 py-2 bg-[#142E22] hover:bg-[#0E2218] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-all disabled:opacity-60 cursor-pointer"
                   >
                     {mauticSyncing ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -394,7 +394,7 @@ export default function IntegrationsPage() {
                     type="button"
                     onClick={() => handleWebhookTest(configEntry?.config?.endpointUrl)}
                     disabled={webhookTesting}
-                    className="px-3.5 py-2 bg-[#167AA0] hover:bg-[#0E526E] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-all disabled:opacity-60 cursor-pointer"
+                    className="px-3.5 py-2 bg-[#142E22] hover:bg-[#0E2218] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-all disabled:opacity-60 cursor-pointer"
                   >
                     {webhookTesting ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -412,18 +412,18 @@ export default function IntegrationsPage() {
 
       {/* Configuration Modal */}
       {selectedProvider && activeProvider && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="glass-panel-opaque rounded-2xl w-full max-w-lg shadow-2xl flex flex-col overflow-hidden border border-[#75D2EE]/40">
-            <div className="px-6 py-4 border-b border-[#75D2EE]/20 dark:border-slate-800 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 animate-in fade-in duration-200">
+          <div className="glass-panel-opaque rounded-2xl w-full max-w-lg shadow-2xl flex flex-col overflow-hidden border border-[#9AE635]/40">
+            <div className="px-6 py-4 border-b border-[#9AE635]/20 dark:border-slate-800 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-[#17364A] dark:text-white">
+                <h2 className="text-base font-bold text-[#111C16] dark:text-white">
                   Configure {activeProvider.name}
                 </h2>
-                <p className="text-xs text-[#526D7D] dark:text-slate-400">Enter API credentials and parameters</p>
+                <p className="text-xs text-[#526058] dark:text-slate-400">Enter API credentials and parameters</p>
               </div>
               <button
                 onClick={() => setSelectedProvider(null)}
-                className="p-1.5 rounded-lg text-[#526D7D] hover:text-[#17364A] dark:text-slate-400 dark:hover:text-white hover:bg-[#D7F1FA]/40 dark:hover:bg-slate-800 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-[#526058] hover:text-[#111C16] dark:text-slate-400 dark:hover:text-white hover:bg-[#EBF7D8]/40 dark:hover:bg-slate-800 transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -432,7 +432,7 @@ export default function IntegrationsPage() {
             <form onSubmit={handleSaveConfig} className="p-6 space-y-4">
               {activeProvider.fields.map((f) => (
                 <div key={f.key}>
-                  <label className="block text-xs font-semibold text-[#17364A] dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[#111C16] dark:text-slate-300 mb-1">
                     {f.label}
                   </label>
                   <input
@@ -442,17 +442,17 @@ export default function IntegrationsPage() {
                       setConfigForm((prev) => ({ ...prev, [f.key]: e.target.value }))
                     }
                     placeholder={f.placeholder}
-                    className="w-full px-3 py-2 text-xs bg-white/80 dark:bg-slate-800/80 border border-[#75D2EE]/30 dark:border-slate-700 rounded-xl text-[#17364A] dark:text-slate-100 font-mono focus:outline-hidden focus:ring-2 focus:ring-[#167AA0]"
+                    className="w-full px-3 py-2 text-xs bg-white/80 dark:bg-slate-800/80 border border-[#9AE635]/30 dark:border-slate-700 rounded-xl text-[#111C16] dark:text-slate-100 font-mono focus:outline-hidden focus:ring-2 focus:ring-[#142E22]"
                   />
                 </div>
               ))}
 
-              <div className="flex items-center justify-between p-3 bg-[#D7F1FA]/30 dark:bg-slate-800/40 rounded-xl border border-[#75D2EE]/20 pt-3">
+              <div className="flex items-center justify-between p-3 bg-[#EBF7D8]/30 dark:bg-slate-800/40 rounded-xl border border-[#9AE635]/20 pt-3">
                 <div>
-                  <span className="text-xs font-semibold text-[#17364A] dark:text-white">
+                  <span className="text-xs font-semibold text-[#111C16] dark:text-white">
                     Enable Integration
                   </span>
-                  <p className="text-[11px] text-[#526D7D] dark:text-slate-400">
+                  <p className="text-[11px] text-[#526058] dark:text-slate-400">
                     Activate bi-directional synchronization or live webhooks
                   </p>
                 </div>
@@ -460,22 +460,22 @@ export default function IntegrationsPage() {
                   type="checkbox"
                   checked={isEnabledForm}
                   onChange={(e) => setIsEnabledForm(e.target.checked)}
-                  className="w-4 h-4 rounded text-[#167AA0] focus:ring-[#167AA0] cursor-pointer"
+                  className="w-4 h-4 rounded text-[#142E22] focus:ring-[#142E22] cursor-pointer"
                 />
               </div>
 
-              <div className="pt-4 border-t border-[#75D2EE]/20 dark:border-slate-800 flex justify-end gap-2">
+              <div className="pt-4 border-t border-[#9AE635]/20 dark:border-slate-800 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedProvider(null)}
-                  className="px-4 py-2 text-xs font-semibold text-[#526D7D] dark:text-slate-400 hover:bg-[#D7F1FA]/40 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-[#526058] dark:text-slate-400 hover:bg-[#EBF7D8]/40 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingConfig}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#167AA0] hover:bg-[#0E526E] rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#142E22] hover:bg-[#0E2218] rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {savingConfig && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   Save Configuration

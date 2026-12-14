@@ -206,14 +206,14 @@ export default function SeoAuditsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#167AA0]/10 text-[#167AA0] dark:text-[#75D2EE] border border-[#167AA0]/20">
+            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#142E22]/10 text-[#142E22] dark:text-[#9AE635] border border-[#142E22]/20">
               SEO Engine
             </span>
-            <h1 className="text-2xl font-bold tracking-tight text-[#17364A] dark:text-white">
+            <h1 className="text-2xl font-bold tracking-tight text-[#111C16] dark:text-white">
               Website SEO Audit & Crawler
             </h1>
           </div>
-          <p className="text-xs text-[#526D7D] dark:text-slate-400 mt-1">
+          <p className="text-xs text-[#526058] dark:text-slate-400 mt-1">
             Real website crawler verifying HTTP status, indexability, title tags, meta descriptions, headings, images, schema markup, and robots directives.
           </p>
         </div>
@@ -223,7 +223,7 @@ export default function SeoAuditsPage() {
             <button
               onClick={handleExportCsv}
               disabled={exporting}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-white/80 dark:bg-slate-900 border border-[#75D2EE]/30 text-[#17364A] dark:text-slate-300 hover:bg-[#D7F1FA]/50 transition shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-white/80 dark:bg-slate-900 border border-[#9AE635]/30 text-[#111C16] dark:text-slate-300 hover:bg-[#EBF7D8]/50 transition shadow-xs cursor-pointer"
             >
               {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
               Export Audit CSV
@@ -232,7 +232,7 @@ export default function SeoAuditsPage() {
 
           <button
             onClick={() => setIsAddSiteOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-[#167AA0] hover:bg-[#126484] text-white shadow-xs transition glass-button-press cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-[#142E22] hover:bg-[#1C3D2D] text-white shadow-xs transition glass-button-press cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             Add Website
@@ -249,9 +249,9 @@ export default function SeoAuditsPage() {
 
       {/* Website Selector & Verification Banner */}
       {websites.length > 0 && selectedSite && (
-        <div className="p-4 glass-panel border border-[#75D2EE]/30 rounded-2xl shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-4 glass-panel border border-[#9AE635]/30 rounded-2xl shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-[#D7F1FA] text-[#167AA0] dark:bg-slate-800 dark:text-[#75D2EE]">
+            <div className="p-2.5 rounded-xl bg-[#EBF7D8] text-[#142E22] dark:bg-slate-800 dark:text-[#9AE635]">
               <Globe className="w-5 h-5" />
             </div>
             <div>
@@ -259,10 +259,10 @@ export default function SeoAuditsPage() {
                 <select
                   value={selectedWebsiteId}
                   onChange={(e) => handleSelectWebsite(e.target.value)}
-                  className="font-bold text-sm bg-transparent border-0 focus:outline-none text-[#17364A] dark:text-white p-0 cursor-pointer"
+                  className="font-bold text-sm bg-transparent border-0 focus:outline-none text-[#111C16] dark:text-white p-0 cursor-pointer"
                 >
                   {websites.map((w) => (
-                    <option key={w.id} value={w.id} className="text-[#17364A] dark:bg-slate-900 dark:text-white">
+                    <option key={w.id} value={w.id} className="text-[#111C16] dark:bg-slate-900 dark:text-white">
                       {w.domain}
                     </option>
                   ))}
@@ -278,7 +278,7 @@ export default function SeoAuditsPage() {
                   {selectedSite.is_verified ? 'Verified Ownership' : 'Pending Verification'}
                 </span>
               </div>
-              <span className="text-[11px] text-[#526D7D]">
+              <span className="text-[11px] text-[#526058]">
                 Audit Token: <code className="font-mono text-[10px] bg-white/60 dark:bg-slate-800 px-1 py-0.5 rounded">{selectedSite.verification_token}</code>
               </span>
             </div>
@@ -297,7 +297,7 @@ export default function SeoAuditsPage() {
             <button
               onClick={handleTriggerAudit}
               disabled={auditing}
-              className="px-4 py-2 bg-[#167AA0] hover:bg-[#126484] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition glass-button-press cursor-pointer"
+              className="px-4 py-2 bg-[#142E22] hover:bg-[#1C3D2D] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition glass-button-press cursor-pointer"
             >
               {auditing ? (
                 <>
@@ -317,8 +317,8 @@ export default function SeoAuditsPage() {
       {activeAudit ? (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div className="p-5 glass-panel border border-[#75D2EE]/30 rounded-2xl shadow-xs preview-tile-3d">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#526D7D]">
+            <div className="p-5 glass-panel border border-[#9AE635]/30 rounded-2xl shadow-xs preview-tile-3d">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#526058]">
                 SEO Health Score
               </span>
               <div className="flex items-baseline gap-2 mt-2">
@@ -333,38 +333,38 @@ export default function SeoAuditsPage() {
                 >
                   {activeAudit.health_score}%
                 </span>
-                <span className="text-xs text-[#526D7D]">out of 100</span>
+                <span className="text-xs text-[#526058]">out of 100</span>
               </div>
             </div>
 
-            <div className="p-5 glass-panel border border-[#75D2EE]/30 rounded-2xl shadow-xs preview-tile-3d">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#526D7D]">
+            <div className="p-5 glass-panel border border-[#9AE635]/30 rounded-2xl shadow-xs preview-tile-3d">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#526058]">
                 Pages Crawled
               </span>
-              <p className="text-3xl font-black text-[#17364A] dark:text-white mt-2">
+              <p className="text-3xl font-black text-[#111C16] dark:text-white mt-2">
                 {activeAudit.pages_crawled}
               </p>
-              <span className="text-xs text-[#526D7D]">Rate limit: 250ms</span>
+              <span className="text-xs text-[#526058]">Rate limit: 250ms</span>
             </div>
 
-            <div className="p-5 glass-panel border border-[#75D2EE]/30 rounded-2xl shadow-xs preview-tile-3d">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#526D7D]">
+            <div className="p-5 glass-panel border border-[#9AE635]/30 rounded-2xl shadow-xs preview-tile-3d">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#526058]">
                 Issues Detected
               </span>
               <p className="text-3xl font-black text-amber-600 dark:text-amber-400 mt-2">
                 {activeAudit.issues_count}
               </p>
-              <span className="text-xs text-[#526D7D]">Across inspected pages</span>
+              <span className="text-xs text-[#526058]">Across inspected pages</span>
             </div>
 
-            <div className="p-5 glass-panel border border-[#75D2EE]/30 rounded-2xl shadow-xs preview-tile-3d">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#526D7D]">
+            <div className="p-5 glass-panel border border-[#9AE635]/30 rounded-2xl shadow-xs preview-tile-3d">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#526058]">
                 Audit History
               </span>
               <select
                 value={selectedAuditId}
                 onChange={(e) => handleSelectAudit(e.target.value)}
-                className="w-full mt-2 p-1.5 text-xs bg-white/90 dark:bg-slate-800 border border-[#75D2EE]/30 rounded-xl text-[#17364A] dark:text-slate-100 cursor-pointer"
+                className="w-full mt-2 p-1.5 text-xs bg-white/90 dark:bg-slate-800 border border-[#9AE635]/30 rounded-xl text-[#111C16] dark:text-slate-100 cursor-pointer"
               >
                 {audits.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -376,13 +376,13 @@ export default function SeoAuditsPage() {
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex items-center gap-2 border-b border-[#D7F1FA] dark:border-slate-800 pb-2">
+          <div className="flex items-center gap-2 border-b border-[#EBF7D8] dark:border-slate-800 pb-2">
             <button
               onClick={() => setActiveTab('issues')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition cursor-pointer ${
                 activeTab === 'issues'
-                  ? 'bg-[#167AA0] text-white shadow-xs'
-                  : 'text-[#526D7D] hover:bg-[#D7F1FA]/50 dark:hover:bg-slate-800'
+                  ? 'bg-[#142E22] text-white shadow-xs'
+                  : 'text-[#526058] hover:bg-[#EBF7D8]/50 dark:hover:bg-slate-800'
               }`}
             >
               Detected Issues ({auditDetails.issues.length})
@@ -391,8 +391,8 @@ export default function SeoAuditsPage() {
               onClick={() => setActiveTab('pages')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition cursor-pointer ${
                 activeTab === 'pages'
-                  ? 'bg-[#167AA0] text-white shadow-xs'
-                  : 'text-[#526D7D] hover:bg-[#D7F1FA]/50 dark:hover:bg-slate-800'
+                  ? 'bg-[#142E22] text-white shadow-xs'
+                  : 'text-[#526058] hover:bg-[#EBF7D8]/50 dark:hover:bg-slate-800'
               }`}
             >
               Crawled Pages ({auditDetails.pages.length})
@@ -419,7 +419,7 @@ export default function SeoAuditsPage() {
               </div>
 
               {filteredIssues.length === 0 ? (
-                <div className="p-8 text-center glass-panel border border-[#75D2EE]/30 rounded-2xl text-xs text-[#526D7D]">
+                <div className="p-8 text-center glass-panel border border-[#9AE635]/30 rounded-2xl text-xs text-[#526058]">
                   No issues found in this category.
                 </div>
               ) : (
@@ -427,7 +427,7 @@ export default function SeoAuditsPage() {
                   {filteredIssues.map((issue) => (
                     <div
                       key={issue.id}
-                      className="p-4 glass-panel border border-[#75D2EE]/30 rounded-2xl shadow-xs space-y-2"
+                      className="p-4 glass-panel border border-[#9AE635]/30 rounded-2xl shadow-xs space-y-2"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-2">
@@ -437,25 +437,25 @@ export default function SeoAuditsPage() {
                                 ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-400'
                                 : issue.severity === 'warning'
                                 ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400'
-                                : 'bg-[#D7F1FA] text-[#167AA0] border-[#75D2EE]/40 dark:bg-blue-950/40 dark:text-blue-400'
+                                : 'bg-[#EBF7D8] text-[#142E22] border-[#9AE635]/40 dark:bg-[#1F3A2A] dark:text-[#9AE635]'
                             }`}
                           >
                             {issue.severity}
                           </span>
-                          <h4 className="text-xs font-bold text-[#17364A] dark:text-white">
+                          <h4 className="text-xs font-bold text-[#111C16] dark:text-white">
                             {issue.title}
                           </h4>
                         </div>
-                        <span className="text-[11px] text-[#526D7D] font-mono line-clamp-1 max-w-xs">
+                        <span className="text-[11px] text-[#526058] font-mono line-clamp-1 max-w-xs">
                           {issue.url}
                         </span>
                       </div>
 
-                      <div className="p-2.5 bg-[#EDF9FD]/60 dark:bg-slate-800/40 rounded-xl text-xs space-y-1 border border-[#75D2EE]/20">
-                        <div className="text-[#526D7D] text-[11px]">
-                          <strong>Evidence:</strong> <span className="font-mono text-[#17364A] dark:text-slate-200">{issue.evidence}</span>
+                      <div className="p-2.5 bg-[#F7F9F8]/60 dark:bg-slate-800/40 rounded-xl text-xs space-y-1 border border-[#9AE635]/20">
+                        <div className="text-[#526058] text-[11px]">
+                          <strong>Evidence:</strong> <span className="font-mono text-[#111C16] dark:text-slate-200">{issue.evidence}</span>
                         </div>
-                        <div className="text-[#17364A] dark:text-slate-300">
+                        <div className="text-[#111C16] dark:text-slate-300">
                           <strong>Fix Guidance:</strong> {issue.recommendation}
                         </div>
                       </div>
@@ -468,10 +468,10 @@ export default function SeoAuditsPage() {
 
           {/* TAB 2: CRAWLED PAGES */}
           {activeTab === 'pages' && (
-            <div className="glass-panel-opaque border border-[#75D2EE]/30 rounded-2xl overflow-hidden shadow-xs">
+            <div className="glass-panel-opaque border border-[#9AE635]/30 rounded-2xl overflow-hidden shadow-xs">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#EDF9FD]/80 dark:bg-slate-800/60 border-b border-[#D7F1FA] dark:border-slate-800 font-semibold text-[#17364A] dark:text-slate-300">
+                  <thead className="bg-[#F7F9F8]/80 dark:bg-slate-800/60 border-b border-[#EBF7D8] dark:border-slate-800 font-semibold text-[#111C16] dark:text-slate-300">
                     <tr>
                       <th className="p-3">Status</th>
                       <th className="p-3">URL</th>
@@ -481,9 +481,9 @@ export default function SeoAuditsPage() {
                       <th className="p-3">Speed</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#D7F1FA]/50 dark:divide-slate-800 text-[#17364A] dark:text-slate-300">
+                  <tbody className="divide-y divide-[#EBF7D8]/50 dark:divide-slate-800 text-[#111C16] dark:text-slate-300">
                     {auditDetails.pages.map((p) => (
-                      <tr key={p.id} className="hover:bg-[#F8FDFF]/80 dark:hover:bg-slate-800/40">
+                      <tr key={p.id} className="hover:bg-[#F7F9F8]/80 dark:hover:bg-slate-800/40">
                         <td className="p-3">
                           <span
                             className={`px-2 py-0.5 rounded font-mono font-bold text-[11px] ${
@@ -496,14 +496,14 @@ export default function SeoAuditsPage() {
                           </span>
                         </td>
                         <td className="p-3 font-mono text-[11px] max-w-xs truncate">
-                          <a href={p.url} target="_blank" rel="noreferrer" className="text-[#167AA0] hover:underline">
+                          <a href={p.url} target="_blank" rel="noreferrer" className="text-[#142E22] hover:underline">
                             {p.url}
                           </a>
                         </td>
                         <td className="p-3 max-w-xs truncate">
                           {p.title || <span className="text-red-500 italic">Missing</span>}
                           {p.title_length ? (
-                            <span className="text-[#526D7D] text-[10px] block">({p.title_length} chars)</span>
+                            <span className="text-[#526058] text-[10px] block">({p.title_length} chars)</span>
                           ) : null}
                         </td>
                         <td className="p-3 max-w-xs truncate">
@@ -512,7 +512,7 @@ export default function SeoAuditsPage() {
                         <td className="p-3">
                           {p.images_count} ({p.images_missing_alt} missing)
                         </td>
-                        <td className="p-3 font-mono text-[#526D7D]">
+                        <td className="p-3 font-mono text-[#526058]">
                           {p.load_time_ms}ms
                         </td>
                       </tr>
@@ -535,7 +535,7 @@ export default function SeoAuditsPage() {
 
       {/* Add Website Modal */}
       {isAddSiteOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 animate-in fade-in">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -585,7 +585,7 @@ export default function SeoAuditsPage() {
                 <button
                   type="submit"
                   disabled={savingSite}
-                  className="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl"
+                  className="px-4 py-2 bg-[#142E22] text-white text-xs font-semibold rounded-xl"
                 >
                   {savingSite ? 'Adding...' : 'Add Website'}
                 </button>

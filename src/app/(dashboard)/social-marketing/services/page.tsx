@@ -161,16 +161,16 @@ export default function SocialMarketingServicesPage() {
       )}
 
       {/* Control Strip (Search, Categories, Sync) */}
-      <div className="p-5 rounded-3xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/80 dark:border-sky-800/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-5 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/80 dark:border-white/15 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Search Input */}
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#526D7D]/70 pointer-events-none" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#526058]/70 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by service name, ID, or keyword..."
-            className="w-full pl-10 pr-4 py-2 text-xs rounded-2xl bg-white/90 dark:bg-slate-800/90 border border-[#75D2EE]/40 text-[#17364A] dark:text-white placeholder-[#526D7D]/60 focus:outline-hidden focus:ring-2 focus:ring-[#167AA0]/30"
+            className="w-full pl-10 pr-4 py-2 text-xs rounded-2xl bg-white/90 dark:bg-slate-800/90 border border-[#9AE635]/40 text-[#111C16] dark:text-white placeholder-[#526058]/60 focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/30"
           />
         </div>
 
@@ -181,7 +181,7 @@ export default function SocialMarketingServicesPage() {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="appearance-none pl-3 pr-8 py-2 text-xs rounded-2xl bg-white/90 dark:bg-slate-800/90 border border-[#75D2EE]/40 text-[#17364A] dark:text-white font-semibold focus:outline-hidden cursor-pointer"
+              className="appearance-none pl-3 pr-8 py-2 text-xs rounded-2xl bg-white/90 dark:bg-slate-800/90 border border-[#9AE635]/40 text-[#111C16] dark:text-white font-semibold focus:outline-hidden cursor-pointer"
             >
               {categories.map((c) => (
                 <option key={c} value={c}>
@@ -189,7 +189,7 @@ export default function SocialMarketingServicesPage() {
                 </option>
               ))}
             </select>
-            <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#526D7D] pointer-events-none" />
+            <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#526058] pointer-events-none" />
           </div>
 
           {/* Quick Filter Toggles */}
@@ -197,8 +197,8 @@ export default function SocialMarketingServicesPage() {
             onClick={() => setFilterRefill(!filterRefill)}
             className={`px-3 py-2 rounded-2xl text-xs font-semibold border transition-all cursor-pointer ${
               filterRefill
-                ? 'bg-[#167AA0] text-white border-[#167AA0]'
-                : 'bg-white/80 dark:bg-slate-800/80 text-[#526D7D] border-[#75D2EE]/40 hover:bg-white'
+                ? 'bg-[#142E22] text-white border-[#142E22]'
+                : 'bg-white/80 dark:bg-slate-800/80 text-[#526058] border-[#9AE635]/40 hover:bg-white'
             }`}
           >
             Refill Eligible
@@ -208,8 +208,8 @@ export default function SocialMarketingServicesPage() {
             onClick={() => setFilterCancel(!filterCancel)}
             className={`px-3 py-2 rounded-2xl text-xs font-semibold border transition-all cursor-pointer ${
               filterCancel
-                ? 'bg-[#167AA0] text-white border-[#167AA0]'
-                : 'bg-white/80 dark:bg-slate-800/80 text-[#526D7D] border-[#75D2EE]/40 hover:bg-white'
+                ? 'bg-[#142E22] text-white border-[#142E22]'
+                : 'bg-white/80 dark:bg-slate-800/80 text-[#526058] border-[#9AE635]/40 hover:bg-white'
             }`}
           >
             Cancel Eligible
@@ -219,7 +219,7 @@ export default function SocialMarketingServicesPage() {
           <button
             onClick={handleSync}
             disabled={syncing}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#D7F1FA] hover:bg-[#BBE6F6] text-[#167AA0] dark:bg-sky-950 dark:text-[#75D2EE] text-xs font-bold border border-[#75D2EE]/40 transition-all cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#EBF7D8] hover:bg-[#BBE6F6] text-[#142E22] dark:bg-[#1F3A2A] dark:text-[#9AE635] text-xs font-bold border border-[#9AE635]/40 transition-all cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
             <span>{syncing ? 'Syncing...' : 'Sync Catalog'}</span>
@@ -228,14 +228,14 @@ export default function SocialMarketingServicesPage() {
       </div>
 
       {/* Services Table View */}
-      <div className="overflow-hidden rounded-3xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/80 dark:border-sky-800/80 shadow-xs">
+      <div className="overflow-hidden rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/80 dark:border-white/15 shadow-xs">
         {loading ? (
-          <div className="p-16 text-center text-xs text-[#526D7D]">Loading service catalog...</div>
+          <div className="p-16 text-center text-xs text-[#526058]">Loading service catalog...</div>
         ) : filtered.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#75D2EE]/25 bg-white/40 dark:bg-slate-800/40 text-[#526D7D] dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                <tr className="border-b border-[#9AE635]/25 bg-white/40 dark:bg-slate-800/40 text-[#526058] dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
                   <th className="py-3 px-4">ID</th>
                   <th className="py-3 px-4">Service Name</th>
                   <th className="py-3 px-4">Category</th>
@@ -246,7 +246,7 @@ export default function SocialMarketingServicesPage() {
                   <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#75D2EE]/15">
+              <tbody className="divide-y divide-[#9AE635]/15">
                 {filtered.map((service) => (
                   <tr
                     key={service.service_id}
@@ -254,28 +254,28 @@ export default function SocialMarketingServicesPage() {
                       !service.is_enabled ? 'opacity-50 bg-slate-50/50 dark:bg-slate-900/40' : ''
                     }`}
                   >
-                    <td className="py-3 px-4 font-mono font-bold text-[#526D7D] dark:text-slate-400">
+                    <td className="py-3 px-4 font-mono font-bold text-[#526058] dark:text-slate-400">
                       {service.service_id}
                     </td>
                     <td className="py-3 px-4 max-w-sm">
-                      <p className="font-bold text-[#17364A] dark:text-white line-clamp-2">
+                      <p className="font-bold text-[#111C16] dark:text-white line-clamp-2">
                         {service.name}
                       </p>
-                      <span className="inline-block mt-0.5 text-[10px] text-[#526D7D] dark:text-slate-400">
+                      <span className="inline-block mt-0.5 text-[10px] text-[#526058] dark:text-slate-400">
                         Type: {service.type}
                       </span>
                     </td>
                     <td className="py-3 px-4">
-                      <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#D7F1FA] text-[#167AA0] dark:bg-sky-950 dark:text-[#75D2EE]">
+                      <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#EBF7D8] text-[#142E22] dark:bg-[#1F3A2A] dark:text-[#9AE635]">
                         {service.category}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-[#526D7D] dark:text-slate-300 font-mono text-[11px] whitespace-nowrap">
+                    <td className="py-3 px-4 text-[#526058] dark:text-slate-300 font-mono text-[11px] whitespace-nowrap">
                       {service.min_quantity.toLocaleString()} – {service.max_quantity.toLocaleString()}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-black text-[#167AA0] dark:text-[#75D2EE] text-sm">
+                        <span className="font-black text-[#142E22] dark:text-[#9AE635] text-sm">
                           ${service.retail_rate.toFixed(3)}
                         </span>
                         <button
@@ -283,13 +283,13 @@ export default function SocialMarketingServicesPage() {
                             setEditingService(service);
                             setNewRetailRate(String(service.retail_rate));
                           }}
-                          className="p-1 rounded text-[#526D7D] hover:text-[#167AA0] cursor-pointer"
+                          className="p-1 rounded text-[#526058] hover:text-[#142E22] cursor-pointer"
                           title="Edit retail price markup"
                         >
                           <Sliders className="w-3 h-3" />
                         </button>
                       </div>
-                      <span className="text-[10px] text-[#526D7D] block">
+                      <span className="text-[10px] text-[#526058] block">
                         Cost: ${service.rate.toFixed(3)}
                       </span>
                     </td>
@@ -301,12 +301,12 @@ export default function SocialMarketingServicesPage() {
                           </span>
                         )}
                         {service.cancel && (
-                          <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200">
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-[#EBF7D8] text-[#2E5A14] dark:bg-[#1F3A2A] dark:text-[#9AE635] border border-[#E5EAE7]">
                             Cancel
                           </span>
                         )}
                         {service.dripfeed && (
-                          <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-purple-50 text-purple-700 dark:bg-purple-950 dark:text-purple-300 border border-purple-200">
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-[#EBF7D8] text-[#2E5A14] dark:bg-[#1F3A2A] dark:text-[#9AE635] border border-[#E5EAE7]">
                             Drip-feed
                           </span>
                         )}
@@ -316,7 +316,7 @@ export default function SocialMarketingServicesPage() {
                       <button
                         onClick={() => handleToggleEnabled(service)}
                         className={`w-8 h-4 rounded-full transition-colors relative cursor-pointer inline-block ${
-                          service.is_enabled ? 'bg-[#167AA0]' : 'bg-slate-300 dark:bg-slate-700'
+                          service.is_enabled ? 'bg-[#142E22]' : 'bg-slate-300 dark:bg-slate-700'
                         }`}
                         title={service.is_enabled ? 'Disable service' : 'Enable service'}
                       >
@@ -330,7 +330,7 @@ export default function SocialMarketingServicesPage() {
                     <td className="py-3 px-4 text-right whitespace-nowrap">
                       <Link
                         href={`/social-marketing/new-order?serviceId=${service.service_id}`}
-                        className="px-3 py-1.5 rounded-xl bg-[#167AA0] hover:bg-[#0E526E] text-white font-bold text-xs shadow-xs transition-all inline-block"
+                        className="px-3 py-1.5 rounded-xl bg-[#142E22] hover:bg-[#0E2218] text-white font-bold text-xs shadow-xs transition-all inline-block"
                       >
                         Order
                       </Link>
@@ -342,17 +342,17 @@ export default function SocialMarketingServicesPage() {
           </div>
         ) : (
           <div className="p-16 text-center space-y-3">
-            <Package className="w-10 h-10 text-[#526D7D]/60 mx-auto" />
-            <h3 className="text-sm font-bold text-[#17364A] dark:text-white">
+            <Package className="w-10 h-10 text-[#526058]/60 mx-auto" />
+            <h3 className="text-sm font-bold text-[#111C16] dark:text-white">
               No matching services found
             </h3>
-            <p className="text-xs text-[#526D7D] dark:text-slate-400 max-w-sm mx-auto">
+            <p className="text-xs text-[#526058] dark:text-slate-400 max-w-sm mx-auto">
               Try adjusting your search query, clearing filters, or syncing the latest services from SMMFollows.
             </p>
             <button
               onClick={handleSync}
               disabled={syncing}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#167AA0] text-white text-xs font-bold"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#142E22] text-white text-xs font-bold"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
               <span>Sync Services Now</span>
@@ -363,29 +363,29 @@ export default function SocialMarketingServicesPage() {
 
       {/* Edit Retail Price Modal */}
       {editingService && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-[#75D2EE]/40 space-y-4 animate-in zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
+          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-[#9AE635]/40 space-y-4 animate-in zoom-in-95">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-[#17364A] dark:text-white">
+              <h3 className="text-sm font-black text-[#111C16] dark:text-white">
                 Customize Retail Price
               </h3>
               <button
                 onClick={() => setEditingService(null)}
-                className="p-1 text-[#526D7D] hover:text-[#17364A]"
+                className="p-1 text-[#526058] hover:text-[#111C16]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-[#526D7D] dark:text-slate-300">
+            <p className="text-xs text-[#526058] dark:text-slate-300">
               Set the customer retail price charged per 1,000 units for{' '}
-              <strong className="text-[#17364A] dark:text-white">{editingService.name}</strong>.
+              <strong className="text-[#111C16] dark:text-white">{editingService.name}</strong>.
             </p>
 
-            <div className="p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-xs space-y-1">
-              <p className="text-[#526D7D] dark:text-slate-300">
+            <div className="p-3 rounded-2xl bg-[#EBF7D8] dark:bg-[#1F3A2A] border border-[#E5EAE7] dark:border-white/15 text-xs space-y-1">
+              <p className="text-[#526058] dark:text-slate-300">
                 Provider Wholesale Rate:{' '}
-                <strong className="text-[#17364A] dark:text-white">
+                <strong className="text-[#111C16] dark:text-white">
                   ${editingService.rate.toFixed(4)} / 1k
                 </strong>
               </p>
@@ -393,7 +393,7 @@ export default function SocialMarketingServicesPage() {
 
             <form onSubmit={handleSaveCustomPrice} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#17364A] dark:text-white mb-1">
+                <label className="block text-xs font-bold text-[#111C16] dark:text-white mb-1">
                   Retail Price per 1,000 units (USD)
                 </label>
                 <input
@@ -402,7 +402,7 @@ export default function SocialMarketingServicesPage() {
                   min={editingService.rate}
                   value={newRetailRate}
                   onChange={(e) => setNewRetailRate(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#75D2EE]/50 bg-white dark:bg-slate-800 text-[#17364A] dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#167AA0]/40 font-mono font-bold"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#9AE635]/50 bg-white dark:bg-slate-800 text-[#111C16] dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/40 font-mono font-bold"
                   required
                 />
               </div>
@@ -411,14 +411,14 @@ export default function SocialMarketingServicesPage() {
                 <button
                   type="button"
                   onClick={() => setEditingService(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-[#526D7D] hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-[#526058] hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingPrice}
-                  className="px-4 py-2 rounded-xl bg-[#167AA0] hover:bg-[#0E526E] text-white text-xs font-bold shadow-xs transition-all disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-[#142E22] hover:bg-[#0E2218] text-white text-xs font-bold shadow-xs transition-all disabled:opacity-50"
                 >
                   {savingPrice ? 'Saving...' : 'Save Price'}
                 </button>

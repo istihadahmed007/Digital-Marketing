@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
 import {
   Search,
   Bell,
@@ -10,6 +9,7 @@ import {
   LogOut,
   CheckCheck,
   ExternalLink,
+  RefreshCw,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -27,8 +27,8 @@ interface HeaderProps {
 }
 
 export function Header({
-  userEmail = 'staff@azraqtrips.com',
-  workspaceName = 'Azraq Trips',
+  userEmail = 'staff@nexuserp.com',
+  workspaceName = 'NexusERP',
   workspaceId = 'ws-default',
   userRole = 'owner',
 }: HeaderProps) {
@@ -56,7 +56,7 @@ export function Header({
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   const getInitials = (email: string) => {
-    if (!email) return 'AT';
+    if (!email) return 'NE';
     const parts = email.split('@')[0].split(/[._-]/);
     if (parts.length >= 2 && parts[0][0] && parts[1][0]) {
       return (parts[0][0] + parts[1][0]).toUpperCase();
@@ -92,48 +92,58 @@ export function Header({
   };
 
   return (
-    <header className="w-full flex items-center justify-between gap-4 px-5 md:px-7 py-3 select-none z-20">
-      {/* Global ERP Search */}
-      <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md">
+    <header className="w-full h-14 flex items-center justify-between gap-4 px-4 sm:px-6 border-b border-[#E5EAE7] dark:border-white/10 bg-white dark:bg-[#111B16] select-none z-20 shrink-0">
+      {/* Left spacer on desktop for balanced center search */}
+      <div className="hidden lg:block w-36 shrink-0" aria-hidden="true" />
+
+      {/* Centered Global Search */}
+      <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md mx-auto">
         <div className="relative flex items-center">
-          <Search className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
+          <Search
+            className="absolute left-3.5 w-4 h-4 text-[#6E7D75] pointer-events-none"
+            strokeWidth={1.5}
+          />
           <input
             id="erp-global-search"
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search customers, bookings, passport, or phone..."
-            className="w-full pl-10 pr-4 py-2 text-xs rounded-xl bg-white/90 dark:bg-slate-900/80 border border-blue-100 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-600/25 focus:border-blue-600 shadow-2xs transition-all"
+            placeholder="Search"
+            aria-label="Search customers, bookings, or invoices"
+            className="w-full h-9 pl-9 pr-4 text-[13px] rounded-xl bg-[#F7F9F8] dark:bg-white/[0.06] border border-[#E5EAE7] dark:border-white/10 text-[#111C16] dark:text-white placeholder-[#6E7D75] focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/15 focus:border-[#142E22] dark:focus:border-[#9AE635] transition-colors"
           />
         </div>
       </form>
 
-      {/* Right Controls: Customer Portal Link, Real Notifications & User Menu */}
-      <div className="flex items-center gap-2.5">
-        <Link
-          href="/portal"
-          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-700 dark:text-sky-300 bg-blue-50/80 dark:bg-blue-950/60 border border-blue-200/70 dark:border-blue-800 hover:bg-blue-100/80 transition"
+      {/* Right Controls: Refresh, Notifications, User Profile */}
+      <div className="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={() => router.refresh()}
+          className="w-9 h-9 rounded-lg flex items-center justify-center text-[#526058] dark:text-[#A7BDB1] hover:text-[#111C16] dark:hover:text-white hover:bg-[#F2F5F3] dark:hover:bg-white/[0.08] border border-[#E5EAE7] dark:border-white/10 transition-colors cursor-pointer"
+          title="Refresh page"
+          aria-label="Refresh page"
         >
-          <span>Customer Portal</span>
-          <ExternalLink className="w-3 h-3" />
-        </Link>
+          <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
+        </button>
 
         {/* Real Database Notifications Dropdown */}
         <div className="relative">
           <button
             id="erp-notifications-button"
+            type="button"
             onClick={() => {
               const next = !notificationsOpen;
               setNotificationsOpen(next);
               if (next) loadNotifications();
             }}
-            className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 hover:bg-white/80 dark:hover:bg-slate-800 border border-transparent hover:border-blue-100 transition-all cursor-pointer relative"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-[#526058] dark:text-[#A7BDB1] hover:text-[#111C16] dark:hover:text-white hover:bg-[#F2F5F3] dark:hover:bg-white/[0.08] border border-[#E5EAE7] dark:border-white/10 transition-colors cursor-pointer relative"
             title="Notifications"
             aria-label="Notifications"
           >
-            <Bell className="w-4 h-4" />
+            <Bell className="w-4 h-4" strokeWidth={1.5} />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#142E22] text-[#9AE635] text-[10px] font-semibold flex items-center justify-center tabular-nums">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
@@ -142,43 +152,44 @@ export function Header({
           {notificationsOpen && (
             <>
               <div className="fixed inset-0 z-30" onClick={() => setNotificationsOpen(false)} />
-              <div className="absolute right-0 mt-2 w-80 glass-panel-opaque p-3 rounded-2xl shadow-xl z-40">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-xs font-bold text-slate-900 dark:text-white">
-                    Business Notifications
+              <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-[#16231C] border border-[#E5EAE7] dark:border-white/12 p-3 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] z-40">
+                <div className="flex items-center justify-between pb-2 border-b border-[#E5EAE7] dark:border-white/10">
+                  <span className="text-xs font-medium text-[#111C16] dark:text-white">
+                    Notifications
                   </span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] font-mono text-[#6E7D75] tabular-nums">
                     {unreadCount} unread
                   </span>
                 </div>
 
                 {notifications.length === 0 ? (
-                  <div className="py-6 text-center text-xs text-slate-500">
-                    No notifications yet. Live alerts for enquiries, visas, invoices, and workflows appear here.
+                  <div className="py-6 text-center text-xs text-[#6E7D75]">
+                    No notifications yet
                   </div>
                 ) : (
                   <div className="py-2 space-y-1.5 max-h-72 overflow-y-auto">
                     {notifications.map((notif) => (
                       <button
                         key={notif.id}
+                        type="button"
                         onClick={() => handleMarkRead(notif)}
-                        className={`w-full text-left p-2.5 rounded-xl transition cursor-pointer flex items-start justify-between gap-2 ${
+                        className={`w-full text-left p-2.5 rounded-xl transition-colors cursor-pointer flex items-start justify-between gap-2 ${
                           notif.is_read
-                            ? 'bg-slate-50/70 dark:bg-slate-800/30 text-slate-600 dark:text-slate-400'
-                            : 'bg-blue-50/80 dark:bg-blue-950/40 text-slate-900 dark:text-white border border-blue-200/60 dark:border-blue-800'
+                            ? 'bg-[#F7F9F8] dark:bg-white/[0.04] text-[#526058] dark:text-[#A7BDB1]'
+                            : 'bg-[#F1F8E9] dark:bg-[#1D3A2A] text-[#111C16] dark:text-white border border-[#DCE8CC] dark:border-white/15'
                         }`}
                       >
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold truncate">{notif.title}</p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">
+                          <p className="text-xs font-medium truncate">{notif.title}</p>
+                          <p className="text-[11px] text-[#526058] dark:text-[#A7BDB1] line-clamp-2 mt-0.5">
                             {notif.message}
                           </p>
-                          <span className="text-[10px] text-slate-400 mt-1 block">
+                          <span className="text-[10px] font-mono text-[#6E7D75] mt-1 block">
                             {new Date(notif.created_at).toLocaleString()}
                           </span>
                         </div>
                         {!notif.is_read && (
-                          <CheckCheck className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
+                          <CheckCheck className="w-3.5 h-3.5 text-[#142E22] dark:text-[#9AE635] shrink-0 mt-0.5" />
                         )}
                       </button>
                     ))}
@@ -193,50 +204,64 @@ export function Header({
         <div className="relative">
           <button
             id="erp-user-menu-button"
+            type="button"
             onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-            className="flex items-center gap-2 p-1 pr-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-blue-100 dark:border-slate-800 hover:border-blue-300 transition-all cursor-pointer"
+            className="flex items-center gap-2 h-9 pl-1.5 pr-2.5 rounded-lg bg-[#F7F9F8] dark:bg-white/[0.06] border border-[#E5EAE7] dark:border-white/10 hover:border-[#C5D1CA] transition-colors cursor-pointer"
           >
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-blue-700 to-sky-500 flex items-center justify-center text-white text-xs font-bold">
+            <div className="w-6 h-6 rounded-full bg-[#142E22] flex items-center justify-center text-[#9AE635] text-[11px] font-semibold">
               {getInitials(userEmail)}
             </div>
-            <div className="hidden lg:flex flex-col items-start leading-none">
-              <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 max-w-28 truncate">
+            <div className="hidden sm:flex flex-col items-start leading-none">
+              <span className="text-xs font-medium text-[#111C16] dark:text-white max-w-28 truncate">
                 {workspaceName}
               </span>
-              <span className="text-[10px] text-blue-600 dark:text-sky-400 font-semibold capitalize mt-0.5">
+              <span className="text-[10px] text-[#526058] dark:text-[#9BB2A5] capitalize mt-0.5">
                 {userRole.replace('_', ' ')}
               </span>
             </div>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#6E7D75]" strokeWidth={1.5} />
           </button>
 
           {profileDropdownOpen && (
             <>
               <div className="fixed inset-0 z-30" onClick={() => setProfileDropdownOpen(false)} />
-              <div className="absolute right-0 mt-2 w-60 glass-panel-opaque p-2 rounded-2xl shadow-xl z-40">
-                <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">
-                  <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+              <div className="absolute right-0 mt-2 w-60 bg-white dark:bg-[#16231C] border border-[#E5EAE7] dark:border-white/12 p-2 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] z-40">
+                <div className="px-3 py-2 border-b border-[#E5EAE7] dark:border-white/10 mb-1">
+                  <p className="text-xs font-medium text-[#111C16] dark:text-white truncate">
                     {userEmail}
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                    {workspaceName} • <span className="capitalize font-semibold text-blue-600">{userRole.replace('_', ' ')}</span>
+                  <p className="text-[11px] text-[#526058] dark:text-[#9BB2A5] truncate mt-0.5">
+                    {workspaceName} • <span className="capitalize">{userRole.replace('_', ' ')}</span>
                   </p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => {
                     setProfileDropdownOpen(false);
                     router.push('/settings/workspace');
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#111C16] dark:text-[#EDF3EF] hover:bg-[#F2F5F3] dark:hover:bg-white/[0.08] rounded-xl transition-colors cursor-pointer"
                 >
-                  <User className="w-3.5 h-3.5 text-blue-600" />
+                  <User className="w-3.5 h-3.5 text-[#526058]" strokeWidth={1.5} />
                   <span>Settings &amp; Team Roles</span>
                 </button>
                 <button
-                  onClick={handleSignOut}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition cursor-pointer"
+                  type="button"
+                  onClick={() => {
+                    setProfileDropdownOpen(false);
+                    router.push('/portal');
+                  }}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#111C16] dark:text-[#EDF3EF] hover:bg-[#F2F5F3] dark:hover:bg-white/[0.08] rounded-xl transition-colors cursor-pointer"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#526058]" strokeWidth={1.5} />
+                  <span>Customer Portal</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#DC2626] hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span>Sign Out</span>
                 </button>
               </div>

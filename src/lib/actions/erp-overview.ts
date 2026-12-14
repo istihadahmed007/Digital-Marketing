@@ -17,22 +17,48 @@ import {
   SupplierPayable,
 } from '@/lib/types/erp';
 
-export type OverviewDateRange = '7d' | '30d' | '90d' | 'month';
+export type OverviewDateRange = '7d' | '30d' | '90d' | 'month' | 'custom';
 
-function resolveRangeCutoff(dateRange: OverviewDateRange): {
+export interface OverviewFilterOptions {
+  fromDate?: string;
+  toDate?: string;
+  statusFilter?: 'all' | 'active' | 'pending';
+}
+
+function resolveRangeCutoff(
+  dateRange: OverviewDateRange,
+  options?: OverviewFilterOptions
+): {
   label: string;
   cutoffIso: string;
   cutoffDate: string;
+  endDate: string | null;
+  endIso: string | null;
   monthStartDate: string;
 } {
   const now = new Date();
   const monthStart = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-01`;
 
+  if (dateRange === 'custom' && (options?.fromDate || options?.toDate)) {
+    const from = options.fromDate || monthStart;
+    const to = options.toDate || now.toISOString().slice(0, 10);
+    return {
+      label: `${from} to ${to}`,
+      cutoffIso: `${from}T00:00:00.000Z`,
+      cutoffDate: from,
+      endDate: to,
+      endIso: `${to}T23:59:59.999Z`,
+      monthStartDate: from,
+    };
+  }
+
   if (dateRange === 'month') {
     return {
-      label: 'This Month',
+      label: 'This month',
       cutoffIso: `${monthStart}T00:00:00.000Z`,
       cutoffDate: monthStart,
+      endDate: null,
+      endIso: null,
       monthStartDate: monthStart,
     };
   }
@@ -42,25 +68,31 @@ function resolveRangeCutoff(dateRange: OverviewDateRange): {
     label: `Last ${days} days`,
     cutoffIso: cutoff.toISOString(),
     cutoffDate: cutoff.toISOString().slice(0, 10),
+    endDate: null,
+    endIso: null,
     monthStartDate: monthStart,
   };
 }
 
 export async function getErpOverviewSnapshot(
   workspaceId: string,
-  dateRange: OverviewDateRange = '30d'
+  dateRange: OverviewDateRange = '30d',
+  options?: OverviewFilterOptions
 ): Promise<ErpOverviewSnapshot> {
   const session = await getAuthorizedWorkspace({
     requestedWorkspaceId: workspaceId,
     requiredPermission: 'overview:read',
   });
 
-  const { label, cutoffIso, monthStartDate } = resolveRangeCutoff(dateRange);
+  const { label, cutoffIso, cutoffDate, endDate, endIso, monthStartDate } =
+    resolveRangeCutoff(dateRange, options);
   const todayStr = new Date().toISOString().slice(0, 10);
   const canSeeFinance =
     roleHasPermission(session.role, 'invoices:read') ||
     roleHasPermission(session.role, 'accounting:read');
   const canSeeExpenses = roleHasPermission(session.role, 'expenses:read');
+  const canSeeSuppliers =
+    roleHasPermission(session.role, 'suppliers:read') || canSeeFinance;
   const canSeeBookings = roleHasPermission(session.role, 'bookings:read');
   const canSeeVisas = roleHasPermission(session.role, 'visas:read');
 
@@ -73,6 +105,8 @@ export async function getErpOverviewSnapshot(
     const bookings = canSeeBookings ? testStore.bookings.get(session.workspaceId) || [] : [];
     const visas = canSeeVisas ? testStore.visas.get(session.workspaceId) || [] : [];
     const invoices = canSeeFinance ? testStore.invoices.get(session.workspaceId) || [] : [];
+    const payables = canSeeSuppliers ? testStore.supplierPayables.get(session.workspaceId) || [] : [];
+    const bankAccounts = canSeeFinance ? testStore.bankAccounts.get(session.workspaceId) || [] : [];
     const expenses = canSeeExpenses ? testStore.expenses.get(session.workspaceId) || [] : [];
     const tasks = testStore.tasks.get(session.workspaceId) || [];
     const activities = testStore.activities.get(session.workspaceId) || [];
@@ -82,14 +116,21 @@ export async function getErpOverviewSnapshot(
       label,
       todayStr,
       cutoffIso,
+      cutoffDate,
+      endDate,
+      endIso,
       monthStartDate,
+      statusFilter: options?.statusFilter || 'all',
       contacts,
       enquiries,
       bookings,
       visas,
       invoices,
+      payables,
+      bankAccounts,
       expenses,
       tasks,
+      staffCount: 1,
       activities,
       executions,
     });
@@ -106,8 +147,11 @@ export async function getErpOverviewSnapshot(
     bookingsRes,
     visasRes,
     invoicesRes,
+    payablesRes,
+    bankAccountsRes,
     expensesRes,
     tasksRes,
+    staffRes,
     activitiesRes,
     executionsRes,
   ] = await Promise.all([
@@ -139,6 +183,19 @@ export async function getErpOverviewSnapshot(
           .select('id, status, total_amount, amount_paid, balance_due, exchange_rate, issue_date')
           .eq('workspace_id', session.workspaceId)
       : Promise.resolve({ data: [] }),
+    canSeeSuppliers
+      ? supabase
+          .from('supplier_payables')
+          .select('id, status, balance_due, exchange_rate, due_date')
+          .eq('workspace_id', session.workspaceId)
+      : Promise.resolve({ data: [] }),
+    canSeeFinance
+      ? supabase
+          .from('bank_cash_accounts')
+          .select('id, current_balance, is_active')
+          .eq('workspace_id', session.workspaceId)
+          .eq('is_active', true)
+      : Promise.resolve({ data: [] }),
     canSeeExpenses
       ? supabase
           .from('expenses')
@@ -150,6 +207,11 @@ export async function getErpOverviewSnapshot(
       .select('id, status')
       .eq('workspace_id', session.workspaceId)
       .eq('status', 'pending'),
+    supabase
+      .from('workspace_members')
+      .select('id, role, is_active')
+      .eq('workspace_id', session.workspaceId)
+      .neq('role', 'customer'),
     supabase
       .from('activities')
       .select('id, type, title, description, created_at')
@@ -167,19 +229,29 @@ export async function getErpOverviewSnapshot(
   const genuineContacts = ((contactsRes.data || []) as any[]).filter(
     (c) => !isFakeDemoContact(c)
   );
+  const activeStaffCount = ((staffRes.data || []) as any[]).filter(
+    (m) => m.is_active !== false
+  ).length;
 
   return buildSnapshot({
     label,
     todayStr,
     cutoffIso,
+    cutoffDate,
+    endDate,
+    endIso,
     monthStartDate,
+    statusFilter: options?.statusFilter || 'all',
     contacts: genuineContacts,
     enquiries: (enquiriesRes.data || []) as any[],
     bookings: (bookingsRes.data || []) as any[],
     visas: (visasRes.data || []) as any[],
     invoices: (invoicesRes.data || []) as any[],
+    payables: (payablesRes.data || []) as any[],
+    bankAccounts: (bankAccountsRes.data || []) as any[],
     expenses: (expensesRes.data || []) as any[],
     tasks: (tasksRes.data || []) as any[],
+    staffCount: activeStaffCount,
     activities: (activitiesRes.data || []) as any[],
     executions: (executionsRes.data || []) as any[],
   });
@@ -198,9 +270,15 @@ function buildEmptySnapshot(label: string): ErpOverviewSnapshot {
     monthlyRevenueBdt: 0,
     outstandingInvoicesCount: 0,
     outstandingInvoicesAmountBdt: 0,
+    accountsPayableBdt: 0,
+    accountsPayableCount: 0,
     monthlyExpensesBdt: 0,
+    cashBankBalanceBdt: 0,
+    cashBankAccountsCount: 0,
     pendingTasksCount: 0,
+    activeStaffCount: 0,
     automationFailuresCount: 0,
+    refreshedAt: new Date().toISOString(),
     recentActivities: [],
   };
 }
@@ -209,14 +287,21 @@ function buildSnapshot(params: {
   label: string;
   todayStr: string;
   cutoffIso: string;
+  cutoffDate: string;
+  endDate: string | null;
+  endIso: string | null;
   monthStartDate: string;
+  statusFilter: 'all' | 'active' | 'pending';
   contacts: any[];
   enquiries: any[];
   bookings: any[];
   visas: any[];
   invoices: any[];
+  payables: any[];
+  bankAccounts: any[];
   expenses: any[];
   tasks: any[];
+  staffCount: number;
   activities: any[];
   executions: any[];
 }): ErpOverviewSnapshot {
@@ -224,14 +309,21 @@ function buildSnapshot(params: {
     label,
     todayStr,
     cutoffIso,
+    cutoffDate,
+    endDate,
+    endIso,
     monthStartDate,
+    statusFilter,
     contacts,
     enquiries,
     bookings,
     visas,
     invoices,
+    payables,
+    bankAccounts,
     expenses,
     tasks,
+    staffCount,
     activities,
     executions,
   } = params;
@@ -244,9 +336,12 @@ function buildSnapshot(params: {
     );
   }
 
-  const newEnquiries = enquiries.filter(
-    (e) => e.status === 'new' || e.created_at >= cutoffIso
-  ).length;
+  const newEnquiries = enquiries.filter((e) => {
+    const inStart = e.status === 'new' || e.created_at >= cutoffIso;
+    const inEnd = !endIso || e.created_at <= endIso;
+    if (statusFilter === 'pending') return e.status === 'new' && inEnd;
+    return inStart && inEnd;
+  }).length;
 
   const activeLeads = contacts.filter(
     (c) =>
@@ -255,8 +350,10 @@ function buildSnapshot(params: {
       c.lead_status !== 'customer'
   ).length;
 
-  const confirmedBookingsList = bookings.filter(
-    (b) => b.status === 'confirmed' || b.status === 'ticketed' || b.status === 'completed'
+  const confirmedBookingsList = bookings.filter((b) =>
+    statusFilter === 'pending'
+      ? b.status === 'pending' || b.status === 'in_progress'
+      : b.status === 'confirmed' || b.status === 'ticketed' || b.status === 'completed'
   );
 
   const pendingVisaApplications = visas.filter((v) =>
@@ -283,12 +380,13 @@ function buildSnapshot(params: {
       status: b.status,
     }));
 
+  const periodStartDate = endDate ? cutoffDate : monthStartDate;
   const monthlyRevenueBdt = invoices
     .filter(
       (inv) =>
         inv.status !== 'void' &&
         inv.status !== 'draft' &&
-        (!inv.issue_date || inv.issue_date >= monthStartDate)
+        (!inv.issue_date || (inv.issue_date >= periodStartDate && (!endDate || inv.issue_date <= endDate)))
     )
     .reduce(
       (acc, inv) => acc + Number(inv.total_amount || 0) * Number(inv.exchange_rate || 1),
@@ -308,16 +406,40 @@ function buildSnapshot(params: {
     0
   );
 
+  const unpaidPayables = payables.filter(
+    (p) =>
+      Number(p.balance_due || 0) > 0 &&
+      p.status !== 'paid' &&
+      p.status !== 'void'
+  );
+
+  const accountsPayableBdt = unpaidPayables.reduce(
+    (acc, p) => acc + Number(p.balance_due || 0) * Number(p.exchange_rate || 1),
+    0
+  );
+
   const monthlyExpensesBdt = expenses
-    .filter((exp) => !exp.expense_date || exp.expense_date >= monthStartDate)
+    .filter(
+      (exp) =>
+        !exp.expense_date ||
+        (exp.expense_date >= periodStartDate && (!endDate || exp.expense_date <= endDate))
+    )
     .reduce(
       (acc, exp) => acc + Number(exp.amount || 0) * Number(exp.exchange_rate || 1),
       0
     );
 
+  const activeBankAccounts = bankAccounts.filter((b) => b.is_active !== false);
+  const cashBankBalanceBdt = activeBankAccounts.reduce(
+    (acc, b) => acc + Number(b.current_balance || 0),
+    0
+  );
+
   const pendingTasksCount = tasks.filter((t) => t.status === 'pending').length;
   const automationFailuresCount = executions.filter(
-    (e) => e.status === 'failed' && (!e.created_at || e.created_at >= cutoffIso)
+    (e) =>
+      e.status === 'failed' &&
+      (!e.created_at || (e.created_at >= cutoffIso && (!endIso || e.created_at <= endIso)))
   ).length;
 
   return {
@@ -332,9 +454,15 @@ function buildSnapshot(params: {
     monthlyRevenueBdt: Math.round(monthlyRevenueBdt),
     outstandingInvoicesCount: outstandingInvoices.length,
     outstandingInvoicesAmountBdt: Math.round(outstandingInvoicesAmountBdt),
+    accountsPayableBdt: Math.round(accountsPayableBdt),
+    accountsPayableCount: unpaidPayables.length,
     monthlyExpensesBdt: Math.round(monthlyExpensesBdt),
+    cashBankBalanceBdt: Math.round(cashBankBalanceBdt),
+    cashBankAccountsCount: activeBankAccounts.length,
     pendingTasksCount,
+    activeStaffCount: staffCount,
     automationFailuresCount,
+    refreshedAt: new Date().toISOString(),
     recentActivities: activities.slice(0, 10).map((a) => ({
       id: a.id,
       type: a.type,

@@ -108,13 +108,13 @@ export function ExecutionDetailDrawer({
   const nodes = data?.nodeExecutions || [];
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/60 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/60 flex justify-end animate-in fade-in duration-200">
       <div className="w-full max-w-2xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-300">
         {/* Header */}
         <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 bg-slate-50/50 dark:bg-slate-900/50">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 text-xs font-mono font-bold rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
+              <span className="px-2 py-0.5 text-xs font-mono font-bold rounded-md bg-[#EBF7D8] dark:bg-[#1F3A2A] text-[#2E5A14] dark:text-[#9AE635] border border-[#E5EAE7] dark:border-white/15">
                 Run #{executionId?.slice(0, 8)}
               </span>
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -138,7 +138,7 @@ export function ExecutionDetailDrawer({
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {loading ? (
             <div className="flex flex-col items-center justify-center p-16">
-              <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-3" />
+              <Loader2 className="w-8 h-8 text-[#2E5A14] animate-spin mb-3" />
               <p className="text-xs text-slate-400">Loading execution telemetry...</p>
             </div>
           ) : !exec ? (
@@ -159,7 +159,7 @@ export function ExecutionDetailDrawer({
                           ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
                           : exec.status === 'waiting'
                           ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
-                          : 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400 border border-blue-200 dark:border-blue-800'
+                          : 'bg-[#EBF7D8] text-[#2E5A14] dark:bg-[#1F3A2A] dark:text-[#9AE635] border border-[#E5EAE7] dark:border-white/15'
                       }`}
                     >
                       {exec.status === 'succeeded' && <CheckCircle2 className="w-3.5 h-3.5" />}
@@ -181,7 +181,7 @@ export function ExecutionDetailDrawer({
                   <button
                     onClick={handleRetry}
                     disabled={retrying}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-semibold rounded-lg shadow-xs transition"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#142E22] hover:bg-[#1C3D2D] disabled:opacity-50 text-white text-xs font-semibold rounded-lg shadow-xs transition"
                   >
                     {retrying ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -193,7 +193,7 @@ export function ExecutionDetailDrawer({
                 </div>
 
                 {retryFeedback && (
-                  <div className="p-2.5 rounded-lg text-xs bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                  <div className="p-2.5 rounded-lg text-xs bg-[#EBF7D8] dark:bg-[#1F3A2A] text-[#2E5A14] dark:text-[#9AE635] border border-[#E5EAE7] dark:border-white/15">
                     {retryFeedback}
                   </div>
                 )}
@@ -293,7 +293,7 @@ export function ExecutionDetailDrawer({
                                   <XCircle className="w-4 h-4 text-rose-500" />
                                 )}
                                 {node.status === 'running' && (
-                                  <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />
+                                  <Loader2 className="w-4 h-4 text-[#4A5951] animate-spin" />
                                 )}
                                 {node.status === 'waiting' && (
                                   <Clock className="w-4 h-4 text-amber-500" />

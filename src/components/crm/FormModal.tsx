@@ -214,12 +214,12 @@ export function FormModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 animate-in fade-in duration-200">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-3xl max-h-[90vh] shadow-2xl flex flex-col overflow-hidden">
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <div className="p-2 rounded-xl bg-[#2E5A14] text-[#2E5A14] dark:text-[#9AE635]">
               <FileText className="w-5 h-5" />
             </div>
             <div>
@@ -265,7 +265,7 @@ export function FormModal({
                   value={title}
                   onChange={(e) => handleTitleChange(e.target.value)}
                   placeholder="e.g. Schedule a Growth Demo"
-                  className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#142E22]/20"
                 />
               </div>
 
@@ -283,7 +283,7 @@ export function FormModal({
                     value={slug}
                     onChange={(e) => setSlug(e.target.value)}
                     placeholder="growth-demo"
-                    className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-r-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-r-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#142E22]/20"
                   />
                 </div>
               </div>
@@ -298,7 +298,7 @@ export function FormModal({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Fill out this form and our strategy team will reach out."
-                className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#142E22]/20"
               />
             </div>
           </div>
@@ -317,7 +317,7 @@ export function FormModal({
               <button
                 type="button"
                 onClick={handleAddField}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-lg hover:bg-indigo-100 transition"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#2E5A14] dark:text-[#9AE635] bg-[#EBF7D8] dark:bg-[#1F3A2A] border border-[#E5EAE7] dark:border-white/15 rounded-lg hover:bg-[#EBF7D8] transition"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Field
@@ -366,7 +366,7 @@ export function FormModal({
                         onChange={(e) =>
                           handleFieldChange(f.id, { required: e.target.checked })
                         }
-                        className="rounded text-indigo-600"
+                        className="rounded text-[#2E5A14]"
                       />
                       <span>Req</span>
                     </label>
@@ -459,7 +459,7 @@ export function FormModal({
                 type="checkbox"
                 checked={isPublished}
                 onChange={(e) => setIsPublished(e.target.checked)}
-                className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                className="w-4 h-4 rounded text-[#2E5A14] focus:ring-[#142E22]/20"
               />
             </div>
           </div>
@@ -477,7 +477,7 @@ export function FormModal({
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition flex items-center gap-2"
+              className="px-5 py-2 text-sm font-semibold text-white bg-[#142E22] hover:bg-[#1C3D2D] rounded-xl shadow-sm transition flex items-center gap-2"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               {formToEdit ? 'Save Changes' : 'Create Form'}

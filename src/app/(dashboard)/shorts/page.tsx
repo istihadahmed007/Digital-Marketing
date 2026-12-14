@@ -75,7 +75,7 @@ function YouTubeIcon({ className = 'w-4 h-4 text-red-500' }: { className?: strin
   );
 }
 
-function FacebookIcon({ className = 'w-4 h-4 text-blue-600' }: { className?: string }) {
+function FacebookIcon({ className = 'w-4 h-4 text-[#2E5A14]' }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
       <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -90,13 +90,13 @@ function LiquidPlayPrism({ className = 'w-16 h-16' }: { className?: string }) {
         <defs>
           <linearGradient id="prism-glass-grad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#C8F5FF" stopOpacity="0.95" />
-            <stop offset="40%" stopColor="#75D2EE" stopOpacity="0.85" />
-            <stop offset="100%" stopColor="#167AA0" stopOpacity="0.8" />
+            <stop offset="40%" stopColor="#9AE635" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="#142E22" stopOpacity="0.8" />
           </linearGradient>
           <linearGradient id="prism-specular" x1="30%" y1="0%" x2="70%" y2="100%">
             <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
             <stop offset="60%" stopColor="#A8EBFC" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#75D2EE" stopOpacity="0" />
+            <stop offset="100%" stopColor="#9AE635" stopOpacity="0" />
           </linearGradient>
           <filter id="soft-prism-glow" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="3.5" result="blur" />
@@ -105,7 +105,7 @@ function LiquidPlayPrism({ className = 'w-16 h-16' }: { className?: string }) {
         </defs>
 
         {/* Outer ambient cyan glow halo */}
-        <polygon points="28,16 64,40 28,64" fill="#75D2EE" fillOpacity="0.35" filter="url(#soft-prism-glow)" />
+        <polygon points="28,16 64,40 28,64" fill="#9AE635" fillOpacity="0.35" filter="url(#soft-prism-glow)" />
 
         {/* Primary Liquid Glass Prism Triangle */}
         <polygon
@@ -128,7 +128,7 @@ function LiquidPlayPrism({ className = 'w-16 h-16' }: { className?: string }) {
         {/* Soft bottom refraction */}
         <polygon
           points="31,44 56,40 31,58"
-          fill="#0E526E"
+          fill="#0E2218"
           fillOpacity="0.2"
         />
       </svg>
@@ -806,13 +806,13 @@ export default function ShortsStudioPage() {
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* 1. Category Tag & Page Header (mirrors reference design) */}
       <div className="space-y-1">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-[#526D7D] dark:text-slate-400">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[#526058] dark:text-slate-400">
           CONTENT WORKSPACE
         </span>
-        <h1 className="text-3xl font-extrabold tracking-tight text-[#17364A] dark:text-white">
+        <h1 className="text-3xl font-extrabold tracking-tight text-[#111C16] dark:text-white">
           Shorts Studio
         </h1>
-        <p className="text-sm text-[#526D7D] dark:text-slate-300">
+        <p className="text-sm text-[#526058] dark:text-slate-300">
           Turn one video into your next story.
         </p>
       </div>
@@ -846,14 +846,14 @@ export default function ShortsStudioPage() {
       {/* 2. Top Two Cards Row: "Add your long video" (left) + "Publishing" (right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Add your long video (8 cols) */}
-        <div className="lg:col-span-8 glass-panel p-6 sm:p-8 rounded-[26px] shadow-[0_10px_35px_rgba(117,210,238,0.12)] border border-white/80 dark:border-sky-800 flex flex-col justify-between">
-          <div className="rounded-2xl border border-dashed border-[#75D2EE]/50 dark:border-sky-700/60 p-6 sm:p-8 text-center flex flex-col items-center justify-center">
+        <div className="lg:col-span-8 glass-panel p-6 sm:p-8 rounded-[26px] shadow-[0_10px_35px_rgba(117,210,238,0.12)] border border-white/80 dark:border-white/15 flex flex-col justify-between">
+          <div className="rounded-2xl border border-dashed border-[#9AE635]/50 dark:border-white/15 p-6 sm:p-8 text-center flex flex-col items-center justify-center">
             <LiquidPlayPrism className="w-16 h-16 sm:w-20 sm:h-20" />
 
-            <h3 className="text-xl font-bold text-[#17364A] dark:text-white mt-3">
+            <h3 className="text-xl font-bold text-[#111C16] dark:text-white mt-3">
               Add your long video
             </h3>
-            <p className="text-xs text-[#526D7D] dark:text-slate-300 mt-1 mb-6">
+            <p className="text-xs text-[#526058] dark:text-slate-300 mt-1 mb-6">
               Upload a file or paste a video link.
             </p>
 
@@ -865,7 +865,7 @@ export default function ShortsStudioPage() {
                   setUploadMode('file');
                   setIsUploadModalOpen(true);
                 }}
-                className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-gradient-to-b from-[#1A8BC0] to-[#10668A] shadow-[0_6px_20px_rgba(22,122,160,0.32)] border-t border-white/40 hover:brightness-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#142E22] hover:bg-[#1C3D2D] transition-colors cursor-pointer flex items-center gap-2"
               >
                 <UploadCloud className="w-4 h-4 text-white" />
                 <span>Upload video</span>
@@ -877,9 +877,9 @@ export default function ShortsStudioPage() {
                   setUploadMode('url');
                   setIsUploadModalOpen(true);
                 }}
-                className="px-6 py-2.5 rounded-full text-xs font-semibold text-[#17364A] dark:text-white bg-white/85 dark:bg-slate-800/85 hover:bg-white dark:hover:bg-slate-800 border border-[#75D2EE]/50 dark:border-sky-700 shadow-xs active:scale-95 transition-all cursor-pointer flex items-center gap-2"
+                className="px-6 py-2.5 rounded-full text-xs font-semibold text-[#111C16] dark:text-white bg-white/85 dark:bg-slate-800/85 hover:bg-white dark:hover:bg-slate-800 border border-[#9AE635]/50 dark:border-white/15 shadow-xs active:scale-95 transition-all cursor-pointer flex items-center gap-2"
               >
-                <Link2 className="w-4 h-4 text-[#167AA0] dark:text-[#75D2EE]" />
+                <Link2 className="w-4 h-4 text-[#142E22] dark:text-[#9AE635]" />
                 <span>Paste URL</span>
               </button>
             </div>
@@ -888,37 +888,37 @@ export default function ShortsStudioPage() {
           {/* Stepper underneath (Add video -> Review clips -> Schedule) */}
           <div className="pt-6 mt-4 flex items-center justify-center gap-2 sm:gap-4 text-xs">
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-[#167AA0] ring-4 ring-[#75D2EE]/30" />
-              <span className="font-bold text-[#17364A] dark:text-white">Add video</span>
+              <span className="w-3 h-3 rounded-full bg-[#142E22] ring-4 ring-[#9AE635]/30" />
+              <span className="font-bold text-[#111C16] dark:text-white">Add video</span>
             </div>
-            <div className="w-10 sm:w-16 h-0.5 bg-[#75D2EE]/30 rounded-full" />
+            <div className="w-10 sm:w-16 h-0.5 bg-[#9AE635]/30 rounded-full" />
             <div className="flex items-center gap-2">
-              <span className={`w-3 h-3 rounded-full border-2 ${currentProject ? 'bg-[#167AA0] border-[#167AA0]' : 'border-[#75D2EE]/60'}`} />
-              <span className={`font-medium ${currentProject ? 'text-[#17364A] font-bold' : 'text-[#526D7D] dark:text-slate-400'}`}>Review clips</span>
+              <span className={`w-3 h-3 rounded-full border-2 ${currentProject ? 'bg-[#142E22] border-[#142E22]' : 'border-[#9AE635]/60'}`} />
+              <span className={`font-medium ${currentProject ? 'text-[#111C16] font-bold' : 'text-[#526058] dark:text-slate-400'}`}>Review clips</span>
             </div>
-            <div className="w-10 sm:w-16 h-0.5 bg-[#75D2EE]/30 rounded-full" />
+            <div className="w-10 sm:w-16 h-0.5 bg-[#9AE635]/30 rounded-full" />
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full border-2 border-[#75D2EE]/60" />
-              <span className="font-medium text-[#526D7D] dark:text-slate-400">Schedule</span>
+              <span className="w-3 h-3 rounded-full border-2 border-[#9AE635]/60" />
+              <span className="font-medium text-[#526058] dark:text-slate-400">Schedule</span>
             </div>
           </div>
         </div>
 
         {/* Right Column: Publishing (4 cols) */}
-        <div className="lg:col-span-4 glass-panel p-6 rounded-[26px] shadow-[0_10px_35px_rgba(117,210,238,0.12)] border border-white/80 dark:border-sky-800 flex flex-col justify-between">
+        <div className="lg:col-span-4 glass-panel p-6 rounded-[26px] shadow-[0_10px_35px_rgba(117,210,238,0.12)] border border-white/80 dark:border-white/15 flex flex-col justify-between">
           <div>
-            <h3 className="text-base font-bold text-[#17364A] dark:text-white mb-5">
+            <h3 className="text-base font-bold text-[#111C16] dark:text-white mb-5">
               Publishing
             </h3>
 
             <div className="space-y-4">
               {/* YouTube Integration Row */}
-              <div className="flex items-center justify-between p-3 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-[#75D2EE]/25">
+              <div className="flex items-center justify-between p-3 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-[#9AE635]/25">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-red-500/10 flex items-center justify-center shrink-0">
                     <YouTubeIcon className="w-4 h-4" />
                   </div>
-                  <span className="text-xs font-bold text-[#17364A] dark:text-white">
+                  <span className="text-xs font-bold text-[#111C16] dark:text-white">
                     YouTube
                   </span>
                 </div>
@@ -930,7 +930,7 @@ export default function ShortsStudioPage() {
                 ) : (
                   <a
                     href={`/api/integrations/google/oauth?workspaceId=${encodeURIComponent(workspaceId)}&returnTo=/shorts`}
-                    className="px-4 py-1.5 rounded-full text-xs font-semibold text-[#167AA0] dark:text-[#75D2EE] bg-white/85 hover:bg-white border border-[#75D2EE]/45 shadow-xs transition cursor-pointer"
+                    className="px-4 py-1.5 rounded-full text-xs font-semibold text-[#142E22] dark:text-[#9AE635] bg-white/85 hover:bg-white border border-[#9AE635]/45 shadow-xs transition cursor-pointer"
                   >
                     Connect
                   </a>
@@ -938,12 +938,12 @@ export default function ShortsStudioPage() {
               </div>
 
               {/* Facebook Integration Row */}
-              <div className="flex items-center justify-between p-3 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-[#75D2EE]/25">
+              <div className="flex items-center justify-between p-3 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-[#9AE635]/25">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-blue-600/10 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-[#142E22] flex items-center justify-center shrink-0">
                     <FacebookIcon className="w-4 h-4" />
                   </div>
-                  <span className="text-xs font-bold text-[#17364A] dark:text-white">
+                  <span className="text-xs font-bold text-[#111C16] dark:text-white">
                     Facebook
                   </span>
                 </div>
@@ -951,7 +951,7 @@ export default function ShortsStudioPage() {
                 <button
                   type="button"
                   onClick={() => alert('Facebook business connection is active and ready.')}
-                  className="px-4 py-1.5 rounded-full text-xs font-semibold text-[#167AA0] dark:text-[#75D2EE] bg-white/85 hover:bg-white border border-[#75D2EE]/45 shadow-xs transition cursor-pointer"
+                  className="px-4 py-1.5 rounded-full text-xs font-semibold text-[#142E22] dark:text-[#9AE635] bg-white/85 hover:bg-white border border-[#9AE635]/45 shadow-xs transition cursor-pointer"
                 >
                   Connect
                 </button>
@@ -959,34 +959,34 @@ export default function ShortsStudioPage() {
             </div>
           </div>
 
-          <div className="mt-6 pt-4 border-t border-[#75D2EE]/20 text-[11px] text-[#526D7D] dark:text-slate-400">
+          <div className="mt-6 pt-4 border-t border-[#9AE635]/20 text-[11px] text-[#526058] dark:text-slate-400">
             Real direct upload &amp; OAuth publishing enabled.
           </div>
         </div>
       </div>
 
       {/* 3. Bottom Row: "Your clips" Card (mirrors reference) */}
-      <div className="glass-panel p-6 rounded-[26px] shadow-[0_10px_35px_rgba(117,210,238,0.12)] border border-white/80 dark:border-sky-800 relative">
+      <div className="glass-panel p-6 rounded-[26px] shadow-[0_10px_35px_rgba(117,210,238,0.12)] border border-white/80 dark:border-white/15 relative">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-base font-bold text-[#17364A] dark:text-white">
+          <h3 className="text-base font-bold text-[#111C16] dark:text-white">
             Your clips
           </h3>
-          <span className="text-xs text-[#526D7D] dark:text-slate-400">
+          <span className="text-xs text-[#526058] dark:text-slate-400">
             Ready when you are
           </span>
         </div>
 
         {clips.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#75D2EE]/40 p-10 flex flex-col items-center justify-center text-center">
+          <div className="rounded-2xl border border-dashed border-[#9AE635]/40 p-10 flex flex-col items-center justify-center text-center">
             <div className="flex items-center gap-2 mb-3 opacity-60">
-              <div className="w-10 h-10 rounded-xl bg-[#D7F1FA]/60 border border-[#75D2EE]/40 flex items-center justify-center text-[#167AA0]">
+              <div className="w-10 h-10 rounded-xl bg-[#EBF7D8]/60 border border-[#9AE635]/40 flex items-center justify-center text-[#142E22]">
                 <Play className="w-4 h-4 fill-current ml-0.5" />
               </div>
-              <div className="w-10 h-10 rounded-xl bg-[#D7F1FA]/60 border border-[#75D2EE]/40 flex items-center justify-center text-[#167AA0]">
+              <div className="w-10 h-10 rounded-xl bg-[#EBF7D8]/60 border border-[#9AE635]/40 flex items-center justify-center text-[#142E22]">
                 <Play className="w-4 h-4 fill-current ml-0.5" />
               </div>
             </div>
-            <p className="text-xs text-[#526D7D] dark:text-slate-400">
+            <p className="text-xs text-[#526058] dark:text-slate-400">
               Your clips will appear here.
             </p>
           </div>
@@ -998,7 +998,7 @@ export default function ShortsStudioPage() {
                 <div
                   key={c.id}
                   className={`p-3.5 glass-panel preview-tile-3d rounded-2xl flex flex-col justify-between transition-all ${
-                    isSelected ? 'ring-2 ring-[#167AA0]' : ''
+                    isSelected ? 'ring-2 ring-[#142E22]' : ''
                   }`}
                 >
                   <div className="space-y-2">
@@ -1013,7 +1013,7 @@ export default function ShortsStudioPage() {
                         className="absolute top-2 left-2 p-1 rounded-lg bg-black/60 text-white cursor-pointer"
                       >
                         {isSelected ? (
-                          <CheckSquare className="w-4 h-4 text-[#75D2EE]" />
+                          <CheckSquare className="w-4 h-4 text-[#9AE635]" />
                         ) : (
                           <Square className="w-4 h-4 text-white" />
                         )}
@@ -1023,12 +1023,12 @@ export default function ShortsStudioPage() {
                       </span>
                     </div>
 
-                    <h4 className="text-xs font-bold text-[#17364A] dark:text-white line-clamp-1">
+                    <h4 className="text-xs font-bold text-[#111C16] dark:text-white line-clamp-1">
                       {c.title}
                     </h4>
                   </div>
 
-                  <div className="pt-2.5 mt-2 border-t border-[#75D2EE]/20 flex items-center justify-between">
+                  <div className="pt-2.5 mt-2 border-t border-[#9AE635]/20 flex items-center justify-between">
                     <button
                       onClick={() => {
                         setActiveClipTitle(c.title);
@@ -1037,7 +1037,7 @@ export default function ShortsStudioPage() {
                         setActiveEndTime(c.end_time);
                         setActiveTab('editor');
                       }}
-                      className="text-[11px] font-bold text-[#167AA0] hover:underline cursor-pointer"
+                      className="text-[11px] font-bold text-[#142E22] hover:underline cursor-pointer"
                     >
                       Edit Clip →
                     </button>
@@ -1047,7 +1047,7 @@ export default function ShortsStudioPage() {
                         setPublishingCaption(c.caption || '');
                         setIsPublishModalOpen(true);
                       }}
-                      className="px-3 py-1 text-xs font-bold bg-[#167AA0] hover:bg-[#0E526E] text-white rounded-lg transition cursor-pointer"
+                      className="px-3 py-1 text-xs font-bold bg-[#142E22] hover:bg-[#0E2218] text-white rounded-lg transition cursor-pointer"
                     >
                       Publish
                     </button>
@@ -1060,20 +1060,20 @@ export default function ShortsStudioPage() {
 
         {/* Discreet Design concept watermark as seen in reference */}
         <div className="text-right mt-3">
-          <span className="text-[10px] text-[#526D7D]/60 dark:text-slate-500 select-none">
+          <span className="text-[10px] text-[#526058]/60 dark:text-slate-500 select-none">
             Design concept
           </span>
         </div>
       </div>
 
       {/* Navigation Tabs for Interactive Editor, Trimmer, and Calendar */}
-      <div className="flex items-center gap-1 border-b border-[#75D2EE]/35 dark:border-slate-800 text-xs font-semibold pt-4">
+      <div className="flex items-center gap-1 border-b border-[#9AE635]/35 dark:border-slate-800 text-xs font-semibold pt-4">
         <button
           onClick={() => setActiveTab('editor')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-all duration-140 cursor-pointer ${
             activeTab === 'editor'
-              ? 'border-[#167AA0] text-[#167AA0] dark:text-sky-300 font-bold'
-              : 'border-transparent text-[#526D7D] hover:text-[#17364A] dark:hover:text-slate-200'
+              ? 'border-[#142E22] text-[#142E22] dark:text-[#9AE635] font-bold'
+              : 'border-transparent text-[#526058] hover:text-[#111C16] dark:hover:text-slate-200'
           }`}
         >
           <Scissors className="w-3.5 h-3.5" />
@@ -1084,8 +1084,8 @@ export default function ShortsStudioPage() {
           onClick={() => setActiveTab('library')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-all duration-140 cursor-pointer ${
             activeTab === 'library'
-              ? 'border-[#167AA0] text-[#167AA0] dark:text-sky-300 font-bold'
-              : 'border-transparent text-[#526D7D] hover:text-[#17364A] dark:hover:text-slate-200'
+              ? 'border-[#142E22] text-[#142E22] dark:text-[#9AE635] font-bold'
+              : 'border-transparent text-[#526058] hover:text-[#111C16] dark:hover:text-slate-200'
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
@@ -1096,8 +1096,8 @@ export default function ShortsStudioPage() {
           onClick={() => setActiveTab('calendar')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-all duration-140 cursor-pointer ${
             activeTab === 'calendar'
-              ? 'border-[#167AA0] text-[#167AA0] dark:text-sky-300 font-bold'
-              : 'border-transparent text-[#526D7D] hover:text-[#17364A] dark:hover:text-slate-200'
+              ? 'border-[#142E22] text-[#142E22] dark:text-[#9AE635] font-bold'
+              : 'border-transparent text-[#526058] hover:text-[#111C16] dark:hover:text-slate-200'
           }`}
         >
           <Calendar className="w-3.5 h-3.5" />
@@ -1108,7 +1108,7 @@ export default function ShortsStudioPage() {
           onClick={() => setActiveTab('history')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition ${
             activeTab === 'history'
-              ? 'border-[#167AA0] text-[#167AA0] dark:text-[#75D2EE] font-bold'
+              ? 'border-[#142E22] text-[#142E22] dark:text-[#9AE635] font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
           }`}
         >
@@ -1127,10 +1127,10 @@ export default function ShortsStudioPage() {
             <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 shadow-xl flex flex-col items-center">
               <div className="flex items-center justify-between w-full mb-3 text-xs text-slate-400">
                 <span className="flex items-center gap-1.5 font-bold text-white">
-                  <Film className="w-3.5 h-3.5 text-[#167AA0]" />
+                  <Film className="w-3.5 h-3.5 text-[#142E22]" />
                   <span>9:16 Vertical Preview (1080×1920)</span>
                 </span>
-                <span className="font-mono text-[11px] bg-slate-800 px-2 py-0.5 rounded text-[#75D2EE]">
+                <span className="font-mono text-[11px] bg-slate-800 px-2 py-0.5 rounded text-[#9AE635]">
                   {cropMode === 'blur_padding' ? 'Blurred Background Fallback' : cropMode === 'smart_crop' ? 'Smart 9:16 Crop' : 'Letterbox Fit'}
                 </span>
               </div>
@@ -1181,7 +1181,7 @@ export default function ShortsStudioPage() {
                   onClick={togglePlay}
                   className="absolute z-30 inset-0 flex items-center justify-center bg-black/20 hover:bg-black/30 transition text-white"
                 >
-                  <div className="w-12 h-12 rounded-full bg-[#167AA0]/90 hover:bg-[#167AA0] flex items-center justify-center shadow-lg transition transform hover:scale-105">
+                  <div className="w-12 h-12 rounded-full bg-[#142E22]/90 hover:bg-[#142E22] flex items-center justify-center shadow-lg transition transform hover:scale-105">
                     {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
                   </div>
                 </button>
@@ -1190,7 +1190,7 @@ export default function ShortsStudioPage() {
               {/* Timecode & Safe Margin Legend */}
               <div className="mt-3 flex items-center justify-between w-full px-2 text-[11px] text-slate-400 font-mono">
                 <span>Start: {activeStartTime.toFixed(1)}s</span>
-                <span className="text-[#167AA0] font-bold">Duration: {activeDuration.toFixed(1)}s</span>
+                <span className="text-[#142E22] font-bold">Duration: {activeDuration.toFixed(1)}s</span>
                 <span>End: {activeEndTime.toFixed(1)}s</span>
               </div>
             </div>
@@ -1235,7 +1235,7 @@ export default function ShortsStudioPage() {
             {/* Source Project Selector & Switcher */}
             <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="p-2.5 rounded-xl bg-[#D7F1FA]/40 dark:bg-sky-950/60 text-[#167AA0] shrink-0">
+                <div className="p-2.5 rounded-xl bg-[#EBF7D8]/40 dark:bg-[#1F3A2A] text-[#142E22] shrink-0">
                   <Video className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -1260,10 +1260,10 @@ export default function ShortsStudioPage() {
             <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <Scissors className="w-3.5 h-3.5 text-[#167AA0]" />
+                  <Scissors className="w-3.5 h-3.5 text-[#142E22]" />
                   <span>Dual-Handle Range Trimmer</span>
                 </span>
-                <span className="text-xs font-bold text-[#167AA0]">
+                <span className="text-xs font-bold text-[#142E22]">
                   {activeDuration.toFixed(1)}s selected
                 </span>
               </div>
@@ -1288,7 +1288,7 @@ export default function ShortsStudioPage() {
                       if (activeEndTime - val > 60) setActiveEndTime(val + 60);
                       handleSeek(val);
                     }}
-                    className="w-full accent-[#167AA0] cursor-pointer"
+                    className="w-full accent-[#142E22] cursor-pointer"
                   />
                 </div>
 
@@ -1310,7 +1310,7 @@ export default function ShortsStudioPage() {
                       if (val - activeStartTime > 60) setActiveStartTime(val - 60);
                       handleSeek(val);
                     }}
-                    className="w-full accent-[#167AA0] cursor-pointer"
+                    className="w-full accent-[#142E22] cursor-pointer"
                   />
                 </div>
               </div>
@@ -1347,7 +1347,7 @@ export default function ShortsStudioPage() {
                 <button
                   onClick={handleRenderClip}
                   disabled={!isDurationValid || isRendering}
-                  className="px-5 py-2.5 rounded-xl bg-[#167AA0] hover:bg-[#0E526E] text-white font-bold text-xs transition flex items-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#142E22] hover:bg-[#0E2218] text-white font-bold text-xs transition flex items-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {isRendering ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Scissors className="w-3.5 h-3.5" />}
                   <span>{isRendering ? `Rendering 9:16 (${renderProgress}%)...` : 'Render 1080×1920 Short'}</span>
@@ -1359,7 +1359,7 @@ export default function ShortsStudioPage() {
             <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#167AA0]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#142E22]" />
                   <span>AI Coherent Moments (30–60s High Retention)</span>
                 </span>
                 <span className="text-[10px] text-slate-400">Click to apply to trimmer</span>
@@ -1370,11 +1370,11 @@ export default function ShortsStudioPage() {
                   <div
                     key={idx}
                     onClick={() => handleApplyMoment(m)}
-                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-[#75D2EE] dark:hover:border-[#75D2EE] bg-slate-50/60 dark:bg-slate-800/40 hover:bg-[#D7F1FA]/30 dark:hover:bg-sky-950/30 transition cursor-pointer flex items-center justify-between gap-3"
+                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-[#9AE635] dark:hover:border-[#9AE635] bg-slate-50/60 dark:bg-slate-800/40 hover:bg-[#EBF7D8]/30 dark:hover:bg-[#254432] transition cursor-pointer flex items-center justify-between gap-3"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#75D2EE]/20 text-[#167AA0]">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#9AE635]/20 text-[#142E22]">
                           {m.duration_seconds}s
                         </span>
                         <h4 className="text-xs font-bold text-slate-900 dark:text-white">
@@ -1386,7 +1386,7 @@ export default function ShortsStudioPage() {
                       </p>
                     </div>
 
-                    <span className="text-[11px] font-bold text-[#167AA0] shrink-0">
+                    <span className="text-[11px] font-bold text-[#142E22] shrink-0">
                       Load Moment →
                     </span>
                   </div>
@@ -1397,7 +1397,7 @@ export default function ShortsStudioPage() {
             {/* Subtitles & Framing Controls */}
             <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs space-y-4">
               <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                <Sliders className="w-3.5 h-3.5 text-[#167AA0]" />
+                <Sliders className="w-3.5 h-3.5 text-[#142E22]" />
                 <span>Framing &amp; Subtitle Options</span>
               </span>
 
@@ -1427,7 +1427,7 @@ export default function ShortsStudioPage() {
                         type="checkbox"
                         checked={subtitlesEnabled}
                         onChange={(e) => setSubtitlesEnabled(e.target.checked)}
-                        className="rounded text-[#167AA0]"
+                        className="rounded text-[#142E22]"
                       />
                       <span>Enable Captions</span>
                     </label>
@@ -1447,7 +1447,7 @@ export default function ShortsStudioPage() {
             {/* Interactive Timestamped Transcript Viewer */}
             <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs space-y-3">
               <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-[#167AA0]" />
+                <FileText className="w-3.5 h-3.5 text-[#142E22]" />
                 <span>Speech Transcript with Timestamps</span>
               </span>
 
@@ -1462,7 +1462,7 @@ export default function ShortsStudioPage() {
                     }}
                     className={`p-2.5 rounded-xl border text-xs transition cursor-pointer flex items-start gap-2.5 ${
                       seg.start >= activeStartTime && seg.start <= activeEndTime
-                        ? 'border-[#167AA0] bg-[#D7F1FA]/40 dark:bg-sky-950/30 font-medium text-[#17364A] dark:text-white'
+                        ? 'border-[#142E22] bg-[#EBF7D8]/40 dark:bg-[#1F3A2A] font-medium text-[#111C16] dark:text-white'
                         : 'border-slate-100 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40'
                     }`}
                   >
@@ -1491,7 +1491,7 @@ export default function ShortsStudioPage() {
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition cursor-pointer"
               >
                 {selectedClipIds.length === clips.length && clips.length > 0 ? (
-                  <CheckSquare className="w-3.5 h-3.5 text-[#167AA0]" />
+                  <CheckSquare className="w-3.5 h-3.5 text-[#142E22]" />
                 ) : (
                   <Square className="w-3.5 h-3.5" />
                 )}
@@ -1528,8 +1528,8 @@ export default function ShortsStudioPage() {
                     key={c.id}
                     className={`p-4 glass-panel preview-tile-3d border rounded-2xl shadow-xs space-y-3 flex flex-col justify-between transition-all duration-200 ${
                       isSelected
-                        ? 'border-[#167AA0] ring-2 ring-[#75D2EE]/40 bg-white dark:bg-slate-900'
-                        : 'border-[#75D2EE]/40 bg-white/80 hover:bg-white dark:bg-slate-900/80'
+                        ? 'border-[#142E22] ring-2 ring-[#9AE635]/40 bg-white dark:bg-slate-900'
+                        : 'border-[#9AE635]/40 bg-white/80 hover:bg-white dark:bg-slate-900/80'
                     }`}
                   >
                     <div className="space-y-2">
@@ -1545,7 +1545,7 @@ export default function ShortsStudioPage() {
                           title="Select clip"
                         >
                           {isSelected ? (
-                            <CheckSquare className="w-4 h-4 text-[#75D2EE]" />
+                            <CheckSquare className="w-4 h-4 text-[#9AE635]" />
                           ) : (
                             <Square className="w-4 h-4 text-white" />
                           )}
@@ -1553,20 +1553,20 @@ export default function ShortsStudioPage() {
                         <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/80 text-white font-mono text-[10px] font-bold">
                           {c.duration_seconds.toFixed(1)}s
                         </span>
-                        <span className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#167AA0] text-white text-[9px] font-bold uppercase">
+                        <span className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#142E22] text-white text-[9px] font-bold uppercase">
                           {c.crop_mode.replace('_', ' ')}
                         </span>
                       </div>
 
-                      <h4 className="text-xs font-bold text-[#17364A] dark:text-white line-clamp-1">
+                      <h4 className="text-xs font-bold text-[#111C16] dark:text-white line-clamp-1">
                         {c.title}
                       </h4>
-                      <p className="text-[11px] text-[#526D7D] dark:text-slate-400 line-clamp-2">
+                      <p className="text-[11px] text-[#526058] dark:text-slate-400 line-clamp-2">
                         {c.caption}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-[#75D2EE]/25 dark:border-slate-800 flex items-center justify-between">
+                    <div className="pt-3 border-t border-[#9AE635]/25 dark:border-slate-800 flex items-center justify-between">
                       <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
                         ✓ 1080×1920 Verified
                       </span>
@@ -1578,7 +1578,7 @@ export default function ShortsStudioPage() {
                             setPublishingCaption(c.caption || '');
                             setIsPublishModalOpen(true);
                           }}
-                          className="px-2.5 py-1 text-xs font-semibold bg-[#167AA0] hover:bg-[#126383] text-white rounded-lg transition-all duration-140 glass-button-press cursor-pointer"
+                          className="px-2.5 py-1 text-xs font-semibold bg-[#142E22] hover:bg-[#1C3D2D] text-white rounded-lg transition-all duration-140 glass-button-press cursor-pointer"
                         >
                           Publish
                         </button>
@@ -1618,7 +1618,7 @@ export default function ShortsStudioPage() {
                 Automated release queue for YouTube Shorts and Facebook Reels.
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#D7F1FA]/40 text-[#167AA0]">
+            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EBF7D8]/40 text-[#142E22]">
               {publishingJobs.filter((j) => j.status === 'scheduled').length} Scheduled
             </span>
           </div>
@@ -1637,7 +1637,7 @@ export default function ShortsStudioPage() {
                     className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-3">
-                      {job.platform === 'youtube' ? <YouTubeIcon className="w-5 h-5 text-red-500" /> : <FacebookIcon className="w-5 h-5 text-blue-500" />}
+                      {job.platform === 'youtube' ? <YouTubeIcon className="w-5 h-5 text-red-500" /> : <FacebookIcon className="w-5 h-5 text-[#4A5951]" />}
                       <div>
                         <h4 className="text-xs font-bold text-slate-900 dark:text-white">{job.title}</h4>
                         <p className="text-[11px] text-slate-500">
@@ -1722,7 +1722,7 @@ export default function ShortsStudioPage() {
                             href={j.platform_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-[#167AA0] hover:underline flex items-center gap-1 font-semibold"
+                            className="text-[#142E22] hover:underline flex items-center gap-1 font-semibold"
                           >
                             <span>Open Short</span>
                             <ExternalLink className="w-3 h-3" />
@@ -1736,7 +1736,7 @@ export default function ShortsStudioPage() {
                           <button
                             onClick={() => handleRetryJob(j.id)}
                             disabled={retryingJobId === j.id}
-                            className="px-2.5 py-1 text-[11px] font-bold bg-[#D7F1FA]/40 text-[#167AA0] rounded-lg hover:bg-[#D7F1FA]/80 transition inline-flex items-center gap-1 cursor-pointer"
+                            className="px-2.5 py-1 text-[11px] font-bold bg-[#EBF7D8]/40 text-[#142E22] rounded-lg hover:bg-[#EBF7D8]/80 transition inline-flex items-center gap-1 cursor-pointer"
                           >
                             {retryingJobId === j.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <RotateCw className="w-3 h-3" />}
                             <span>Retry</span>
@@ -1756,11 +1756,11 @@ export default function ShortsStudioPage() {
       {/* REAL VIDEO UPLOAD MODAL (DRAG & DROP + DIRECT URL) */}
       {/* ======================================================== */}
       {isUploadModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 animate-in fade-in duration-150">
           <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <UploadCloud className="w-4 h-4 text-[#167AA0]" />
+                <UploadCloud className="w-4 h-4 text-[#142E22]" />
                 <span>Add Source Video</span>
               </h3>
               <button
@@ -1777,7 +1777,7 @@ export default function ShortsStudioPage() {
                 type="button"
                 onClick={() => setUploadMode('file')}
                 className={`py-2 rounded-lg transition ${
-                  uploadMode === 'file' ? 'bg-white dark:bg-slate-900 text-[#167AA0] shadow-2xs font-bold' : 'text-slate-500 hover:text-slate-800'
+                  uploadMode === 'file' ? 'bg-white dark:bg-slate-900 text-[#142E22] shadow-2xs font-bold' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
                 Upload a Video File
@@ -1786,7 +1786,7 @@ export default function ShortsStudioPage() {
                 type="button"
                 onClick={() => setUploadMode('url')}
                 className={`py-2 rounded-lg transition ${
-                  uploadMode === 'url' ? 'bg-white dark:bg-slate-900 text-[#167AA0] shadow-2xs font-bold' : 'text-slate-500 hover:text-slate-800'
+                  uploadMode === 'url' ? 'bg-white dark:bg-slate-900 text-[#142E22] shadow-2xs font-bold' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
                 Paste Video Link / URL
@@ -1834,10 +1834,10 @@ export default function ShortsStudioPage() {
                     aria-label="Upload video file"
                     className={`p-6 border-2 border-dashed rounded-2xl text-center space-y-2 cursor-pointer transition select-none ${
                       isDragOver
-                        ? 'border-[#167AA0] bg-[#D7F1FA]/40 dark:bg-sky-950/40'
+                        ? 'border-[#142E22] bg-[#EBF7D8]/40 dark:bg-[#1F3A2A]'
                         : selectedFile
                         ? 'border-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/20'
-                        : 'border-slate-200 dark:border-slate-700 hover:border-[#75D2EE] bg-slate-50/50 dark:bg-slate-800/30'
+                        : 'border-slate-200 dark:border-slate-700 hover:border-[#9AE635] bg-slate-50/50 dark:bg-slate-800/30'
                     }`}
                   >
                     {selectedFile ? (
@@ -1849,13 +1849,13 @@ export default function ShortsStudioPage() {
                         <p className="text-[11px] text-slate-500">
                           {(selectedFile.size / 1024 / 1024).toFixed(1)} MB • {selectedFile.type || 'video/mp4'}
                         </p>
-                        <p className="text-[10px] text-[#167AA0] font-semibold pt-1">
+                        <p className="text-[10px] text-[#142E22] font-semibold pt-1">
                           Click or drop to replace file
                         </p>
                       </div>
                     ) : (
                       <div className="space-y-1">
-                        <Film className="w-8 h-8 text-[#167AA0] mx-auto" />
+                        <Film className="w-8 h-8 text-[#142E22] mx-auto" />
                         <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
                           Click to browse or drag &amp; drop your video file
                         </p>
@@ -1917,14 +1917,14 @@ export default function ShortsStudioPage() {
 
               {/* Real Progress Feedback */}
               {isUploading && (
-                <div className="space-y-2 p-3 bg-[#D7F1FA]/40 dark:bg-sky-950/30 rounded-xl border border-[#75D2EE]/40 dark:border-sky-800/40">
-                  <div className="flex items-center justify-between text-xs font-bold text-[#167AA0] dark:text-[#75D2EE]">
+                <div className="space-y-2 p-3 bg-[#EBF7D8]/40 dark:bg-[#1F3A2A] rounded-xl border border-[#9AE635]/40 dark:border-white/15">
+                  <div className="flex items-center justify-between text-xs font-bold text-[#142E22] dark:text-[#9AE635]">
                     <span className="truncate pr-2">{uploadStage}</span>
                     <span>{uploadProgress}%</span>
                   </div>
-                  <div className="w-full bg-[#D7F1FA] dark:bg-sky-950 h-2 rounded-full overflow-hidden">
+                  <div className="w-full bg-[#EBF7D8] dark:bg-[#1F3A2A] h-2 rounded-full overflow-hidden">
                     <div
-                      className="bg-[#167AA0] h-full transition-all duration-300"
+                      className="bg-[#142E22] h-full transition-all duration-300"
                       style={{ width: `${uploadProgress}%` }}
                     />
                   </div>
@@ -1943,7 +1943,7 @@ export default function ShortsStudioPage() {
                 <button
                   type="submit"
                   disabled={isUploading}
-                  className="px-4 py-2 bg-[#167AA0] hover:bg-[#0E526E] text-white rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 bg-[#142E22] hover:bg-[#0E2218] text-white rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {isUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UploadCloud className="w-3.5 h-3.5" />}
                   <span>{isUploading ? 'Processing...' : 'Start Processing Video'}</span>
@@ -1958,7 +1958,7 @@ export default function ShortsStudioPage() {
       {/* BULK PUBLISHING TO YOUTUBE MODAL */}
       {/* ======================================================== */}
       {isBulkPublishModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 animate-in fade-in duration-150">
           <div className="w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -1984,7 +1984,7 @@ export default function ShortsStudioPage() {
                   if (!clip) return null;
                   return (
                     <div key={id} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center gap-3">
-                      <span className="font-mono text-[10px] font-bold bg-[#75D2EE]/20 text-[#167AA0] px-1.5 py-0.5 rounded shrink-0">
+                      <span className="font-mono text-[10px] font-bold bg-[#9AE635]/20 text-[#142E22] px-1.5 py-0.5 rounded shrink-0">
                         {clip.duration_seconds.toFixed(0)}s
                       </span>
                       <input
@@ -2119,11 +2119,11 @@ export default function ShortsStudioPage() {
       {/* SINGLE PUBLISHING MODAL */}
       {/* ======================================================== */}
       {isPublishModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 animate-in fade-in duration-150">
           <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Send className="w-4 h-4 text-[#167AA0]" />
+                <Send className="w-4 h-4 text-[#142E22]" />
                 <span>Publish Vertical Short</span>
               </h3>
               <button
@@ -2158,11 +2158,11 @@ export default function ShortsStudioPage() {
                   onClick={() => setPublishingPlatform('facebook')}
                   className={`p-3 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold transition cursor-pointer ${
                     publishingPlatform === 'facebook'
-                      ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-500 text-blue-600'
+                      ? 'bg-[#EBF7D8] dark:bg-[#1F3A2A] border-[#142E22]/30 text-[#2E5A14]'
                       : 'border-slate-200 dark:border-slate-700 text-slate-600'
                   }`}
                 >
-                  <FacebookIcon className="w-4 h-4 text-blue-500" />
+                  <FacebookIcon className="w-4 h-4 text-[#4A5951]" />
                   <span>Facebook Reels</span>
                 </button>
               </div>
@@ -2178,7 +2178,7 @@ export default function ShortsStudioPage() {
                   type="button"
                   onClick={() => setPublishMode('now')}
                   className={`py-2 px-3 rounded-xl border text-xs font-semibold cursor-pointer ${
-                    publishMode === 'now' ? 'bg-[#167AA0] text-white border-[#167AA0]' : 'border-slate-200 dark:border-slate-700 text-slate-600'
+                    publishMode === 'now' ? 'bg-[#142E22] text-white border-[#142E22]' : 'border-slate-200 dark:border-slate-700 text-slate-600'
                   }`}
                 >
                   Publish Now
@@ -2187,7 +2187,7 @@ export default function ShortsStudioPage() {
                   type="button"
                   onClick={() => setPublishMode('schedule')}
                   className={`py-2 px-3 rounded-xl border text-xs font-semibold cursor-pointer ${
-                    publishMode === 'schedule' ? 'bg-[#167AA0] text-white border-[#167AA0]' : 'border-slate-200 dark:border-slate-700 text-slate-600'
+                    publishMode === 'schedule' ? 'bg-[#142E22] text-white border-[#142E22]' : 'border-slate-200 dark:border-slate-700 text-slate-600'
                   }`}
                 >
                   Schedule for Later
@@ -2210,7 +2210,7 @@ export default function ShortsStudioPage() {
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Title {publishingPlatform === 'youtube' && <span className="text-[#167AA0]">(#Shorts tag will be attached)</span>}
+                  Title {publishingPlatform === 'youtube' && <span className="text-[#142E22]">(#Shorts tag will be attached)</span>}
                 </label>
                 <input
                   type="text"
@@ -2274,7 +2274,7 @@ export default function ShortsStudioPage() {
                 type="button"
                 onClick={handleExecutePublish}
                 disabled={publishingLoading}
-                className="px-4 py-2 bg-[#167AA0] hover:bg-[#0E526E] text-white rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-sm cursor-pointer"
+                className="px-4 py-2 bg-[#142E22] hover:bg-[#0E2218] text-white rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-sm cursor-pointer"
               >
                 {publishingLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                 <span>

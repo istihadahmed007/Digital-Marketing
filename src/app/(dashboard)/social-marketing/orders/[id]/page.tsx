@@ -134,20 +134,20 @@ export default function OrderDetailsPage({
   };
 
   if (loading) {
-    return <div className="p-16 text-center text-xs text-[#526D7D]">Loading order details...</div>;
+    return <div className="p-16 text-center text-xs text-[#526058]">Loading order details...</div>;
   }
 
   if (!order) {
     return (
       <div className="p-16 text-center space-y-4">
         <AlertCircle className="w-10 h-10 text-rose-500 mx-auto" />
-        <h2 className="text-base font-bold text-[#17364A] dark:text-white">Order not found</h2>
-        <p className="text-xs text-[#526D7D] dark:text-slate-400">
+        <h2 className="text-base font-bold text-[#111C16] dark:text-white">Order not found</h2>
+        <p className="text-xs text-[#526058] dark:text-slate-400">
           The requested order ID does not exist or you do not have permission to view it.
         </p>
         <Link
           href="/social-marketing/orders"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#167AA0] text-white text-xs font-bold"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#142E22] text-white text-xs font-bold"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Orders</span>
@@ -169,7 +169,7 @@ export default function OrderDetailsPage({
       <div className="flex items-center justify-between">
         <Link
           href="/social-marketing/orders"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#526D7D] hover:text-[#17364A] dark:hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#526058] hover:text-[#111C16] dark:hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to All Orders</span>
@@ -179,7 +179,7 @@ export default function OrderDetailsPage({
         <button
           onClick={handleSyncStatus}
           disabled={syncing || !order.provider_order_id}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#D7F1FA] hover:bg-[#BBE6F6] text-[#167AA0] dark:bg-sky-950 dark:text-[#75D2EE] text-xs font-bold border border-[#75D2EE]/40 transition-all cursor-pointer disabled:opacity-50"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#EBF7D8] hover:bg-[#BBE6F6] text-[#142E22] dark:bg-[#1F3A2A] dark:text-[#9AE635] text-xs font-bold border border-[#9AE635]/40 transition-all cursor-pointer disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
           <span>{syncing ? 'Syncing...' : 'Sync Provider Status'}</span>
@@ -206,7 +206,7 @@ export default function OrderDetailsPage({
             <AlertCircle className="w-4 h-4 text-amber-600" />
             <span>Submission Timeout — Pending Provider Reconciliation</span>
           </div>
-          <p className="pl-6 text-[11px] text-[#526D7D] dark:text-slate-300">
+          <p className="pl-6 text-[11px] text-[#526058] dark:text-slate-300">
             {order.reconciliation_error ||
               'A network timeout occurred during order submission. To prevent double spending, this order is marked for status reconciliation before retry.'}
           </p>
@@ -220,23 +220,23 @@ export default function OrderDetailsPage({
             <XCircle className="w-4 h-4 text-rose-600" />
             <span>Order Submission Failed</span>
           </div>
-          <p className="pl-6 text-[11px] text-[#526D7D] dark:text-slate-300">
+          <p className="pl-6 text-[11px] text-[#526058] dark:text-slate-300">
             {order.error_message || 'The provider rejected the order. Your wallet balance has been refunded.'}
           </p>
         </div>
       )}
 
       {/* Top Details Card */}
-      <div className="p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/80 dark:border-sky-800/80 shadow-xs space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#75D2EE]/25">
+      <div className="p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/80 dark:border-white/15 shadow-xs space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#9AE635]/25">
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-lg font-black text-[#17364A] dark:text-white font-mono">
+              <h1 className="text-lg font-black text-[#111C16] dark:text-white font-mono">
                 {order.internal_order_id}
               </h1>
               <StatusBadge status={order.status} type="lead_status" />
             </div>
-            <p className="text-xs text-[#526D7D] dark:text-slate-400 mt-1">
+            <p className="text-xs text-[#526058] dark:text-slate-400 mt-1">
               Created on {new Date(order.created_at).toLocaleString()}
             </p>
           </div>
@@ -284,16 +284,16 @@ export default function OrderDetailsPage({
         {/* Delivery Progress Bar */}
         <div className="space-y-2">
           <div className="flex justify-between items-center text-xs">
-            <span className="font-bold text-[#17364A] dark:text-white">
+            <span className="font-bold text-[#111C16] dark:text-white">
               Fulfillment Progress
             </span>
-            <span className="font-mono font-bold text-[#167AA0] dark:text-[#75D2EE]">
+            <span className="font-mono font-bold text-[#142E22] dark:text-[#9AE635]">
               {completedCount.toLocaleString()} / {order.quantity.toLocaleString()} ({progressPercent}%)
             </span>
           </div>
-          <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden border border-[#75D2EE]/30">
+          <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden border border-[#9AE635]/30">
             <div
-              className="h-full bg-gradient-to-r from-[#167AA0] to-[#75D2EE] transition-all duration-500 rounded-full"
+              className="h-full bg-[#142E22] dark:bg-[#9AE635] transition-all duration-300 rounded-full"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -301,61 +301,61 @@ export default function OrderDetailsPage({
 
         {/* Metrics Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-[#75D2EE]/30">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#526D7D]">
+          <div className="p-4 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-[#9AE635]/30">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#526058]">
               Ordered Quantity
             </p>
-            <p className="text-lg font-black text-[#17364A] dark:text-white font-mono mt-1">
+            <p className="text-lg font-black text-[#111C16] dark:text-white font-mono mt-1">
               {order.quantity.toLocaleString()}
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-[#75D2EE]/30">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#526D7D]">
+          <div className="p-4 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-[#9AE635]/30">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#526058]">
               Start Count
             </p>
-            <p className="text-lg font-black text-[#17364A] dark:text-white font-mono mt-1">
+            <p className="text-lg font-black text-[#111C16] dark:text-white font-mono mt-1">
               {order.start_count?.toLocaleString() || '0'}
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-[#75D2EE]/30">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#526D7D]">
+          <div className="p-4 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-[#9AE635]/30">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#526058]">
               Remains
             </p>
-            <p className="text-lg font-black text-[#17364A] dark:text-white font-mono mt-1">
+            <p className="text-lg font-black text-[#111C16] dark:text-white font-mono mt-1">
               {order.remains !== undefined ? order.remains.toLocaleString() : '-'}
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-[#75D2EE]/30">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#526D7D]">
+          <div className="p-4 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-[#9AE635]/30">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#526058]">
               Customer Charge
             </p>
-            <p className="text-lg font-black text-[#167AA0] dark:text-[#75D2EE] font-mono mt-1">
+            <p className="text-lg font-black text-[#142E22] dark:text-[#9AE635] font-mono mt-1">
               ${order.customer_charge.toFixed(2)}
             </p>
           </div>
         </div>
 
         {/* Details Grid: Service, Link, Provider ID */}
-        <div className="p-5 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-[#75D2EE]/30 space-y-3 text-xs">
+        <div className="p-5 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-[#9AE635]/30 space-y-3 text-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span className="font-bold text-[#526D7D]">Service Name:</span>
-            <span className="font-bold text-[#17364A] dark:text-white text-right">
+            <span className="font-bold text-[#526058]">Service Name:</span>
+            <span className="font-bold text-[#111C16] dark:text-white text-right">
               {order.service_name} (#{order.service_id})
             </span>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span className="font-bold text-[#526D7D]">Target Link:</span>
+            <span className="font-bold text-[#526058]">Target Link:</span>
             <div className="flex items-center gap-2 text-right">
-              <span className="font-mono text-[#167AA0] dark:text-[#75D2EE] break-all">
+              <span className="font-mono text-[#142E22] dark:text-[#9AE635] break-all">
                 {order.link}
               </span>
               <button
                 onClick={() => copyToClipboard(order.link)}
-                className="p-1 text-[#526D7D] hover:text-[#17364A] cursor-pointer"
+                className="p-1 text-[#526058] hover:text-[#111C16] cursor-pointer"
                 title="Copy link"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -364,15 +364,15 @@ export default function OrderDetailsPage({
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span className="font-bold text-[#526D7D]">Provider Order ID:</span>
-            <span className="font-mono font-bold text-[#17364A] dark:text-white">
+            <span className="font-bold text-[#526058]">Provider Order ID:</span>
+            <span className="font-mono font-bold text-[#111C16] dark:text-white">
               {order.provider_order_id || 'Not Assigned Yet'}
             </span>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span className="font-bold text-[#526D7D]">Wholesale Cost vs Retail Charge:</span>
-            <span className="font-mono text-[#526D7D]">
+            <span className="font-bold text-[#526058]">Wholesale Cost vs Retail Charge:</span>
+            <span className="font-mono text-[#526058]">
               Wholesale: ${order.wholesale_cost.toFixed(3)} | Margin: $
               {(order.customer_charge - order.wholesale_cost).toFixed(3)}
             </span>
@@ -381,10 +381,10 @@ export default function OrderDetailsPage({
       </div>
 
       {/* Status History & Audit Trail */}
-      <div className="p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/80 dark:border-sky-800/80 shadow-xs space-y-4">
-        <div className="flex items-center gap-2 pb-3 border-b border-[#75D2EE]/25">
-          <Activity className="w-4 h-4 text-[#167AA0]" />
-          <h3 className="text-sm font-black text-[#17364A] dark:text-white">
+      <div className="p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/80 dark:border-white/15 shadow-xs space-y-4">
+        <div className="flex items-center gap-2 pb-3 border-b border-[#9AE635]/25">
+          <Activity className="w-4 h-4 text-[#142E22]" />
+          <h3 className="text-sm font-black text-[#111C16] dark:text-white">
             Delivery Audit Trail & Status History
           </h3>
         </div>
@@ -394,28 +394,28 @@ export default function OrderDetailsPage({
             {history.map((h, i) => (
               <div
                 key={h.id || i}
-                className="flex items-start gap-3 p-3 rounded-2xl bg-white/50 dark:bg-slate-800/50 border border-[#75D2EE]/20 text-xs"
+                className="flex items-start gap-3 p-3 rounded-2xl bg-white/50 dark:bg-slate-800/50 border border-[#9AE635]/20 text-xs"
               >
-                <div className="p-1.5 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 mt-0.5">
+                <div className="p-1.5 rounded-xl bg-[#2E5A14] text-[#2E5A14] dark:text-[#9AE635] mt-0.5">
                   <Clock className="w-3.5 h-3.5" />
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#17364A] dark:text-white capitalize">
+                      <span className="font-bold text-[#111C16] dark:text-white capitalize">
                         {h.new_status}
                       </span>
                       {h.previous_status && (
-                        <span className="text-[10px] text-[#526D7D]">
+                        <span className="text-[10px] text-[#526058]">
                           (from {h.previous_status})
                         </span>
                       )}
                     </div>
-                    <span className="text-[10px] text-[#526D7D] font-mono">
+                    <span className="text-[10px] text-[#526058] font-mono">
                       {new Date(h.created_at).toLocaleString()}
                     </span>
                   </div>
-                  <div className="mt-1 flex items-center gap-3 text-[11px] text-[#526D7D] font-mono">
+                  <div className="mt-1 flex items-center gap-3 text-[11px] text-[#526058] font-mono">
                     {h.start_count !== undefined && <span>Start: {h.start_count}</span>}
                     {h.remains !== undefined && <span>Remains: {h.remains}</span>}
                   </div>
@@ -424,7 +424,7 @@ export default function OrderDetailsPage({
             ))}
           </div>
         ) : (
-          <p className="text-xs text-[#526D7D] dark:text-slate-400">
+          <p className="text-xs text-[#526058] dark:text-slate-400">
             Initial submission recorded. Click &quot;Sync Provider Status&quot; to fetch the latest telemetry.
           </p>
         )}

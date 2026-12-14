@@ -20,27 +20,27 @@ export function StatusBadge({ status, type = 'lead_status' }: StatusBadgeProps) 
       case 'qualified':
       case 'sql':
       case 'opportunity':
-        return 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800';
+        return 'bg-[#EBF7D8] text-[#2E5A14] dark:bg-[#233B17] dark:text-[#9AE635] border-[#D4E8B6] dark:border-[#375C24]';
       case 'lead':
       case 'mql':
       case 'new':
-        return 'bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300 border-sky-200 dark:border-sky-800';
+        return 'bg-[#E4F5EC] text-[#166534] dark:bg-[#173625] dark:text-[#6EE7B7] border-[#C6EBD4] dark:border-[#225436]';
       case 'contacted':
       case 'in_progress':
-        return 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border-blue-200 dark:border-blue-800';
+        return 'bg-[#F2F5F3] text-[#142E22] dark:bg-white/[0.08] dark:text-[#EDF3EF] border-[#D3DCD6] dark:border-white/15';
       case 'completed':
       case 'customer':
-        return 'bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300 border-teal-200 dark:border-teal-800';
+        return 'bg-[#E4F5F2] text-[#0F766E] dark:bg-[#14332E] dark:text-[#5EEAD4] border-[#C2E8E1] dark:border-[#1E4D45]';
       case 'unqualified':
       case 'cancelled':
-        return 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        return 'bg-[#F2F5F3] text-[#6E7D75] dark:bg-white/[0.06] dark:text-[#8BA396] border-[#E5EAE7] dark:border-white/10';
       // Priority
       case 'urgent':
-        return 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border-rose-300 dark:border-rose-800 font-bold';
+        return 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border-rose-300 dark:border-rose-800 font-semibold';
       case 'high':
         return 'bg-orange-50 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300 border-orange-200 dark:border-orange-800';
       case 'medium':
-        return 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border-blue-200 dark:border-blue-800';
+        return 'bg-[#FEF3DC] text-[#B45309] dark:bg-[#3A2B12] dark:text-[#FCD34D] border-[#F8DFAB] dark:border-[#5C441D]';
       case 'low':
         return 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
       default:

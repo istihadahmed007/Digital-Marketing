@@ -94,8 +94,8 @@ export default async function DashboardLayout({
     workspaces.find((w) => w.id === activeWsId) || workspaces[0];
 
   return (
-    <div className="flex flex-col md:flex-row h-screen overflow-hidden text-slate-900 dark:text-slate-100 font-sans relative bg-gradient-to-br from-[#F3F8FE] via-[#FFFFFF] to-[#E6F2FE] dark:from-[#091224] dark:via-[#0F1D36] dark:to-[#091224]">
-      {/* Persistent 14-Module ERP Sidebar */}
+    <div className="flex flex-col md:flex-row h-screen overflow-hidden text-[#111C16] dark:text-[#EDF3EF] font-sans relative bg-[#F7F9F8] dark:bg-[#0D1511]">
+      {/* Persistent Dark Forest-Green ERP Sidebar */}
       <Sidebar
         workspaces={workspaces}
         currentWorkspaceId={activeWsId}
@@ -104,7 +104,7 @@ export default async function DashboardLayout({
       />
 
       {/* Main ERP Workspace Viewport */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden relative z-10">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative z-10 bg-white dark:bg-[#111B16] md:my-2.5 md:mr-2.5 md:rounded-2xl md:border md:border-[#E5EAE7] dark:md:border-white/10 md:shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
         <Header
           userEmail={userEmail}
           workspaceName={currentWorkspace?.name}
@@ -114,8 +114,8 @@ export default async function DashboardLayout({
 
         <SupabaseConfigBanner isConfigured={isConfigured} />
 
-        <main className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-7 pb-8">
-          <div className="max-w-7xl mx-auto">{children}</div>
+        <main className="flex-1 overflow-y-auto px-4 sm:px-6 pb-8">
+          <div className="max-w-[1440px] mx-auto">{children}</div>
         </main>
       </div>
     </div>

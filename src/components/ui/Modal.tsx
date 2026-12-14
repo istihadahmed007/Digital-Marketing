@@ -42,29 +42,31 @@ export function Modal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#17364A]/40 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-[#0A1811]/45 transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Dialog with liquid glass depth */}
+      {/* Modal Dialog */}
       <div
-        className={`relative w-full ${maxWidthClasses[maxWidth]} bg-white/95 dark:bg-[#122836]/95 backdrop-blur-xl rounded-2xl shadow-[0_20px_60px_rgba(22,122,160,0.18)] border border-[#75D2EE]/30 p-6 z-10 my-8 transform transition-all animate-in fade-in zoom-in-95 duration-200`}
+        className={`relative w-full ${maxWidthClasses[maxWidth]} bg-white dark:bg-[#16231C] rounded-2xl shadow-[0_16px_40px_rgba(17,28,22,0.16)] border border-[#E5EAE7] dark:border-white/12 p-6 z-10 my-8`}
       >
-        <div className="flex items-start justify-between pb-4 border-b border-[#D7F1FA] dark:border-[#167AA0]/20">
+        <div className="flex items-start justify-between pb-4 border-b border-[#E5EAE7] dark:border-white/10">
           <div>
-            <h3 className="text-lg font-bold text-[#17364A] dark:text-white">{title}</h3>
+            <h3 className="text-base font-semibold text-[#111C16] dark:text-white">{title}</h3>
             {description && (
-              <p className="text-xs text-[#526D7D] dark:text-slate-400 mt-1">{description}</p>
+              <p className="text-xs text-[#6E7D75] dark:text-[#8BA396] mt-1">{description}</p>
             )}
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#526D7D] hover:text-[#17364A] dark:hover:text-white hover:bg-[#D7F1FA]/50 dark:hover:bg-[#167AA0]/20 transition-colors cursor-pointer"
+            aria-label="Close modal"
+            className="p-1.5 rounded-lg text-[#6E7D75] hover:text-[#111C16] dark:hover:text-white hover:bg-[#F2F5F3] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 

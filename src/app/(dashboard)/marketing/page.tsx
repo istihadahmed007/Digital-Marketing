@@ -95,7 +95,7 @@ export default function MarketingHubPage() {
 
         <div className="flex items-center gap-2">
           <Link href="/ai-studio" className="px-3.5 py-2 text-xs rounded-xl erp-btn-secondary inline-flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+            <Sparkles className="w-3.5 h-3.5 text-[#2E5A14]" />
             <span>AI Content Drafting</span>
           </Link>
           <Link href="/campaigns" className="px-4 py-2 text-xs rounded-xl erp-btn-primary inline-flex items-center gap-1.5">
@@ -107,7 +107,7 @@ export default function MarketingHubPage() {
 
       {loading ? (
         <div className="glass-panel-opaque p-12 flex flex-col items-center justify-center gap-2">
-          <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
+          <Loader2 className="w-6 h-6 text-[#2E5A14] animate-spin" />
           <p className="text-xs text-slate-500">Loading verified marketing telemetry...</p>
         </div>
       ) : (
@@ -149,7 +149,7 @@ export default function MarketingHubPage() {
                   </>
                 )}
               </div>
-              <Link href="/integrations" className="text-[11px] text-blue-700 hover:underline block mt-1">
+              <Link href="/integrations" className="text-[11px] text-[#2E5A14] hover:underline block mt-1">
                 Configure GA4 API →
               </Link>
             </div>
@@ -171,7 +171,7 @@ export default function MarketingHubPage() {
                   </>
                 )}
               </div>
-              <Link href="/seo" className="text-[11px] text-blue-700 hover:underline block mt-1">
+              <Link href="/seo" className="text-[11px] text-[#2E5A14] hover:underline block mt-1">
                 Open SEO &amp; GSC →
               </Link>
             </div>
@@ -225,7 +225,7 @@ export default function MarketingHubPage() {
                   className="glass-panel-opaque p-5 space-y-2.5 preview-tile-3d block"
                 >
                   <div className="flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-700 flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-[#EBF7D8] dark:bg-[#1F3A2A] text-[#2E5A14] flex items-center justify-center">
                       <Icon className="w-4 h-4" />
                     </div>
                     <ArrowRight className="w-4 h-4 text-slate-400" />
@@ -259,7 +259,7 @@ export default function MarketingHubPage() {
                         <span className="font-bold">{count} contacts</span>
                         <Link
                           href={`/customers`}
-                          className="text-blue-700 font-semibold hover:underline"
+                          className="text-[#2E5A14] font-semibold hover:underline"
                         >
                           View
                         </Link>
@@ -275,7 +275,7 @@ export default function MarketingHubPage() {
                 <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                   Ready Travel Email Templates
                 </h2>
-                <Link href="/social-accounts" className="text-blue-700 font-semibold inline-flex items-center gap-1 hover:underline">
+                <Link href="/social-accounts" className="text-[#2E5A14] font-semibold inline-flex items-center gap-1 hover:underline">
                   <Share2 className="w-3.5 h-3.5" /> Social Accounts
                 </Link>
               </div>

@@ -263,15 +263,15 @@ export default function AutomationsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
+            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#EBF7D8] text-[#2E5A14] border border-[#E5EAE7] flex items-center gap-1">
               <Zap className="w-3 h-3" />
               Azraq Workflow Engine
             </span>
-            <h1 className="text-2xl font-bold tracking-tight text-[#17364A] dark:text-white">
+            <h1 className="text-2xl font-bold tracking-tight text-[#111C16] dark:text-white">
               Workflow Automation &amp; Recovery
             </h1>
           </div>
-          <p className="text-sm text-[#526D7D] dark:text-slate-400 mt-1">
+          <p className="text-sm text-[#526058] dark:text-slate-400 mt-1">
             Durable event, delay/resume, and Asia/Dhaka scheduled pipelines with checkpoint retries and idempotent delivery.
           </p>
         </div>
@@ -279,7 +279,7 @@ export default function AutomationsPage() {
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => fetchData(workspaceId)}
-            className="p-2 text-[#526D7D] hover:text-[#17364A] rounded-xl hover:bg-sky-50 border border-slate-200 transition cursor-pointer"
+            className="p-2 text-[#526058] hover:text-[#111C16] rounded-xl hover:bg-[#EBF7D8] border border-slate-200 transition cursor-pointer"
             title="Refresh"
           >
             <RefreshCw className="w-4 h-4" />
@@ -299,16 +299,16 @@ export default function AutomationsPage() {
                 showFeedback('error', res.error || 'Unable to deploy ERP workflows');
               }
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-sky-50 border border-blue-200 text-blue-700 text-xs font-semibold rounded-xl shadow-xs transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-[#EBF7D8] border border-[#E5EAE7] text-[#2E5A14] text-xs font-semibold rounded-xl shadow-xs transition cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+            <Sparkles className="w-3.5 h-3.5 text-[#2E5A14]" />
             <span>Deploy 12 Azraq ERP Workflows</span>
           </button>
 
           <button
             onClick={handleCreateWorkflow}
             disabled={creating}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#142E22] hover:bg-[#1C3D2D] disabled:opacity-50 text-white text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer"
           >
             {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             Build Visual Workflow
@@ -336,40 +336,40 @@ export default function AutomationsPage() {
       {/* Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <div className="p-5 glass-panel rounded-2xl shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#526D7D]">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#526058]">
             Active Workflows
           </span>
-          <p className="text-2xl font-black text-blue-700 mt-2">
+          <p className="text-2xl font-black text-[#2E5A14] mt-2">
             {activeWorkflowsCount}{' '}
-            <span className="text-sm font-normal text-[#526D7D]">/ {workflows.length}</span>
+            <span className="text-sm font-normal text-[#526058]">/ {workflows.length}</span>
           </p>
-          <span className="text-xs text-[#526D7D]">Live triggers enabled</span>
+          <span className="text-xs text-[#526058]">Live triggers enabled</span>
         </div>
 
         <div className="p-5 glass-panel rounded-2xl shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#526D7D]">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#526058]">
             Total Executions
           </span>
-          <p className="text-2xl font-black text-[#17364A] dark:text-white mt-2">{totalRuns}</p>
-          <span className="text-xs text-[#526D7D]">Idempotent durable runs</span>
+          <p className="text-2xl font-black text-[#111C16] dark:text-white mt-2">{totalRuns}</p>
+          <span className="text-xs text-[#526058]">Idempotent durable runs</span>
         </div>
 
         <div className="p-5 glass-panel rounded-2xl shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#526D7D]">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#526058]">
             Success Rate
           </span>
           <p className="text-2xl font-black text-emerald-600 mt-2">{successRate}%</p>
-          <span className="text-xs text-[#526D7D]">{succeededRuns} succeeded</span>
+          <span className="text-xs text-[#526058]">{succeededRuns} succeeded</span>
         </div>
 
         <div className="p-5 glass-panel rounded-2xl shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#526D7D]">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#526058]">
             Failures &amp; Queued
           </span>
           <p className={`text-2xl font-black mt-2 ${failedRunsCount > 0 ? 'text-rose-600' : 'text-slate-700'}`}>
             {failedRunsCount}
           </p>
-          <span className="text-xs text-[#526D7D]">
+          <span className="text-xs text-[#526058]">
             {attentionExecutions.length} waiting / paused / failed
           </span>
         </div>
@@ -381,8 +381,8 @@ export default function AutomationsPage() {
           onClick={() => setActiveTab('workflows')}
           className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition cursor-pointer ${
             activeTab === 'workflows'
-              ? 'bg-blue-700 text-white shadow-sm'
-              : 'text-[#526D7D] hover:text-[#17364A] hover:bg-sky-50'
+              ? 'bg-[#142E22] text-white shadow-sm'
+              : 'text-[#526058] hover:text-[#111C16] hover:bg-[#EBF7D8]'
           }`}
         >
           <GitFork className="w-3.5 h-3.5" />
@@ -392,8 +392,8 @@ export default function AutomationsPage() {
           onClick={() => setActiveTab('executions')}
           className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition cursor-pointer ${
             activeTab === 'executions'
-              ? 'bg-blue-700 text-white shadow-sm'
-              : 'text-[#526D7D] hover:text-[#17364A] hover:bg-sky-50'
+              ? 'bg-[#142E22] text-white shadow-sm'
+              : 'text-[#526058] hover:text-[#111C16] hover:bg-[#EBF7D8]'
           }`}
         >
           <History className="w-3.5 h-3.5" />
@@ -404,7 +404,7 @@ export default function AutomationsPage() {
           className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition cursor-pointer ${
             activeTab === 'failures'
               ? 'bg-rose-600 text-white shadow-sm'
-              : 'text-[#526D7D] hover:text-rose-700 hover:bg-rose-50'
+              : 'text-[#526058] hover:text-rose-700 hover:bg-rose-50'
           }`}
         >
           <AlertTriangle className="w-3.5 h-3.5" />
@@ -417,8 +417,8 @@ export default function AutomationsPage() {
         <>
           {loading ? (
             <div className="flex flex-col items-center justify-center p-12 glass-panel rounded-2xl">
-              <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-3" />
-              <p className="text-sm text-[#526D7D]">Loading workflows...</p>
+              <Loader2 className="w-8 h-8 text-[#2E5A14] animate-spin mb-3" />
+              <p className="text-sm text-[#526058]">Loading workflows...</p>
             </div>
           ) : workflows.length === 0 ? (
             <EmptyState
@@ -447,7 +447,7 @@ export default function AutomationsPage() {
                             onClick={() => handleToggleActive(wf)}
                             className={`px-2.5 py-0.5 text-xs font-semibold rounded-full border transition flex items-center gap-1.5 cursor-pointer ${
                               isLive
-                                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                ? 'bg-[#EBF7D8] text-[#2E5A14] border-[#E5EAE7]'
                                 : wf.status === 'draft'
                                 ? 'bg-amber-50 text-amber-700 border-amber-200'
                                 : 'bg-slate-100 text-slate-600 border-slate-200'
@@ -457,7 +457,7 @@ export default function AutomationsPage() {
                             <span
                               className={`w-1.5 h-1.5 rounded-full ${
                                 isLive
-                                  ? 'bg-blue-600'
+                                  ? 'bg-[#142E22]'
                                   : wf.status === 'draft'
                                   ? 'bg-amber-500'
                                   : 'bg-slate-400'
@@ -466,7 +466,7 @@ export default function AutomationsPage() {
                             {isLive ? 'Active' : wf.status === 'draft' ? 'Draft' : 'Paused'}
                           </button>
 
-                          <span className="text-[11px] font-mono text-[#526D7D] bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200">
+                          <span className="text-[11px] font-mono text-[#526058] bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200">
                             v{wf.version || 1}
                           </span>
                         </div>
@@ -474,14 +474,14 @@ export default function AutomationsPage() {
                         <div className="flex items-center gap-1">
                           <Link
                             href={`/automations/${wf.id}`}
-                            className="p-1.5 text-[#526D7D] hover:text-blue-700 hover:bg-sky-50 rounded-lg transition"
+                            className="p-1.5 text-[#526058] hover:text-[#142E22] hover:bg-[#EBF7D8] rounded-lg transition"
                             title="Open Visual Canvas"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </Link>
                           <button
                             onClick={() => handleDelete(wf.id)}
-                            className="p-1.5 text-[#526D7D] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
+                            className="p-1.5 text-[#526058] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
                             title="Delete"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -490,26 +490,26 @@ export default function AutomationsPage() {
                       </div>
 
                       <Link href={`/automations/${wf.id}`} className="group block">
-                        <h3 className="text-base font-bold text-[#17364A] dark:text-white group-hover:text-blue-700 transition flex items-center gap-1.5">
+                        <h3 className="text-base font-bold text-[#111C16] dark:text-white group-hover:text-[#142E22] transition flex items-center gap-1.5">
                           {wf.name}
-                          <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition text-blue-700" />
+                          <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition text-[#2E5A14]" />
                         </h3>
                       </Link>
                       {wf.description && (
-                        <p className="text-xs text-[#526D7D] mt-1 line-clamp-2">{wf.description}</p>
+                        <p className="text-xs text-[#526058] mt-1 line-clamp-2">{wf.description}</p>
                       )}
 
                       <div className="mt-4 p-3 bg-slate-50/80 border border-slate-200/80 rounded-xl space-y-2 text-xs">
                         <div className="flex items-center justify-between">
-                          <span className="text-[#526D7D]">Trigger Type:</span>
-                          <span className="font-semibold text-blue-700 font-mono">
+                          <span className="text-[#526058]">Trigger Type:</span>
+                          <span className="font-semibold text-[#2E5A14] font-mono">
                             {wf.trigger_type || 'manual'}
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-[#526D7D]">Canvas Graph:</span>
-                          <span className="font-semibold text-[#17364A] flex items-center gap-1">
-                            <Layers className="w-3 h-3 text-[#526D7D]" />
+                          <span className="text-[#526058]">Canvas Graph:</span>
+                          <span className="font-semibold text-[#111C16] flex items-center gap-1">
+                            <Layers className="w-3 h-3 text-[#526058]" />
                             {nodeCount} {nodeCount === 1 ? 'node' : 'nodes'} • {edgeCount} connections
                           </span>
                         </div>
@@ -517,7 +517,7 @@ export default function AutomationsPage() {
                     </div>
 
                     <div className="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between">
-                      <span className="text-xs text-[#526D7D]">
+                      <span className="text-xs text-[#526058]">
                         {wf.execution_count || 0} runs executed
                       </span>
 
@@ -526,7 +526,7 @@ export default function AutomationsPage() {
                           type="button"
                           onClick={() => handleTestRun(wf)}
                           disabled={runningId === wf.id}
-                          className="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-blue-700 border border-sky-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                          className="px-3 py-1.5 bg-[#EBF7D8] hover:bg-[#EBF7D8] text-[#2E5A14] border border-[#E5EAE7] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
                         >
                           {runningId === wf.id ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -538,7 +538,7 @@ export default function AutomationsPage() {
 
                         <Link
                           href={`/automations/${wf.id}`}
-                          className="px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1 transition"
+                          className="px-3 py-1.5 bg-[#142E22] hover:bg-[#1C3D2D] text-white rounded-xl text-xs font-semibold flex items-center gap-1 transition"
                         >
                           Open Canvas
                           <ChevronRight className="w-3 h-3" />
@@ -558,16 +558,16 @@ export default function AutomationsPage() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 p-3 glass-panel rounded-2xl text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <Filter className="w-3.5 h-3.5 text-[#526D7D] ml-1" />
-              <span className="font-semibold text-[#17364A]">Status:</span>
+              <Filter className="w-3.5 h-3.5 text-[#526058] ml-1" />
+              <span className="font-semibold text-[#111C16]">Status:</span>
               {['all', 'succeeded', 'failed', 'waiting', 'paused', 'running', 'cancelled'].map((st) => (
                 <button
                   key={st}
                   onClick={() => setStatusFilter(st)}
                   className={`px-2.5 py-1 rounded-lg font-medium transition capitalize cursor-pointer ${
                     statusFilter === st
-                      ? 'bg-blue-700 text-white shadow-xs'
-                      : 'text-[#526D7D] hover:bg-sky-50'
+                      ? 'bg-[#142E22] text-white shadow-xs'
+                      : 'text-[#526058] hover:bg-[#EBF7D8]'
                   }`}
                 >
                   {st}
@@ -576,11 +576,11 @@ export default function AutomationsPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-[#17364A]">Workflow:</span>
+              <span className="font-semibold text-[#111C16]">Workflow:</span>
               <select
                 value={workflowFilter}
                 onChange={(e) => setWorkflowFilter(e.target.value)}
-                className="px-2.5 py-1 bg-white border border-slate-200 focus:border-blue-600 rounded-lg text-[#17364A]"
+                className="px-2.5 py-1 bg-white border border-slate-200 focus:border-[#142E22] rounded-lg text-[#111C16]"
               >
                 <option value="all">All Workflows</option>
                 {workflows.map((w) => (
@@ -594,13 +594,13 @@ export default function AutomationsPage() {
 
           <div className="glass-panel-opaque rounded-2xl overflow-hidden shadow-xs">
             {filteredExecutions.length === 0 ? (
-              <div className="p-12 text-center text-[#526D7D] text-sm">
+              <div className="p-12 text-center text-[#526058] text-sm">
                 No execution runs found matching your filter criteria.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-[#17364A]">
+                  <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-[#111C16]">
                     <tr>
                       <th className="p-3.5">Execution Run</th>
                       <th className="p-3.5">Workflow</th>
@@ -612,23 +612,23 @@ export default function AutomationsPage() {
                       <th className="p-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-[#17364A]">
+                  <tbody className="divide-y divide-slate-100 text-[#111C16]">
                     {filteredExecutions.map((exec) => (
                       <tr
                         key={exec.id}
                         onClick={() => handleInspectExecution(exec.id)}
-                        className="hover:bg-sky-50/40 cursor-pointer transition"
+                        className="hover:bg-[#EBF7D8] cursor-pointer transition"
                       >
-                        <td className="p-3.5 whitespace-nowrap font-mono text-blue-700 font-semibold">
+                        <td className="p-3.5 whitespace-nowrap font-mono text-[#2E5A14] font-semibold">
                           #{exec.id.slice(0, 8)}
                         </td>
                         <td className="p-3.5 font-semibold">
                           <span>{exec.workflow?.name || 'Workflow'}</span>
-                          <span className="ml-1.5 text-[10px] text-[#526D7D] font-mono">
+                          <span className="ml-1.5 text-[10px] text-[#526058] font-mono">
                             v{exec.workflow_version || 1}
                           </span>
                         </td>
-                        <td className="p-3.5 font-mono text-[11px] text-[#526D7D]">
+                        <td className="p-3.5 font-mono text-[11px] text-[#526058]">
                           {exec.trigger_type}
                         </td>
                         <td className="p-3.5">
@@ -640,7 +640,7 @@ export default function AutomationsPage() {
                                 ? 'bg-rose-50 text-rose-700 border border-rose-200'
                                 : exec.status === 'waiting' || exec.status === 'paused'
                                 ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                                : 'bg-blue-50 text-blue-700 border border-blue-200'
+                                : 'bg-[#EBF7D8] text-[#2E5A14] border border-[#E5EAE7]'
                             }`}
                           >
                             {exec.status === 'succeeded' && <CheckCircle className="w-3 h-3" />}
@@ -652,13 +652,13 @@ export default function AutomationsPage() {
                             {exec.status}
                           </span>
                         </td>
-                        <td className="p-3.5 font-mono text-[#526D7D]">
+                        <td className="p-3.5 font-mono text-[#526058]">
                           {exec.retry_count || 0} / {exec.max_retries ?? 3}
                         </td>
-                        <td className="p-3.5 font-mono text-[#526D7D]">
+                        <td className="p-3.5 font-mono text-[#526058]">
                           {exec.duration_ms ? `${exec.duration_ms}ms` : '—'}
                         </td>
-                        <td className="p-3.5 whitespace-nowrap text-[#526D7D] font-mono">
+                        <td className="p-3.5 whitespace-nowrap text-[#526058] font-mono">
                           {new Date(exec.started_at).toLocaleString()}
                         </td>
                         <td className="p-3.5 text-right">
@@ -667,7 +667,7 @@ export default function AutomationsPage() {
                               e.stopPropagation();
                               handleInspectExecution(exec.id);
                             }}
-                            className="px-2.5 py-1 bg-white hover:bg-sky-50 border border-slate-200 text-[#17364A] rounded-lg text-xs font-semibold transition cursor-pointer"
+                            className="px-2.5 py-1 bg-white hover:bg-[#EBF7D8] border border-slate-200 text-[#111C16] rounded-lg text-xs font-semibold transition cursor-pointer"
                           >
                             Inspect Trace
                           </button>
@@ -685,10 +685,10 @@ export default function AutomationsPage() {
       {/* Tab 3: Failure & Retry Dashboard */}
       {activeTab === 'failures' && (
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 text-xs text-[#17364A] flex items-center justify-between gap-4">
+          <div className="p-4 rounded-2xl bg-[#EBF7D8] border border-[#E5EAE7] text-xs text-[#111C16] flex items-center justify-between gap-4">
             <div>
-              <p className="font-bold text-blue-900">Durable Checkpoint Recovery</p>
-              <p className="text-[#526D7D] mt-0.5">
+              <p className="font-bold text-[#2E5A14]">Durable Checkpoint Recovery</p>
+              <p className="text-[#526058] mt-0.5">
                 Retries resume strictly from the failed checkpoint node. Previously completed emails, tasks, and receipts are skipped via action-level idempotency.
               </p>
             </div>
@@ -696,13 +696,13 @@ export default function AutomationsPage() {
 
           <div className="glass-panel-opaque rounded-2xl overflow-hidden shadow-xs">
             {attentionExecutions.length === 0 ? (
-              <div className="p-12 text-center text-[#526D7D] text-sm">
+              <div className="p-12 text-center text-[#526058] text-sm">
                 No failed, waiting, or paused workflow executions right now.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-[#17364A]">
+                  <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-[#111C16]">
                     <tr>
                       <th className="p-3.5">Run</th>
                       <th className="p-3.5">Workflow</th>
@@ -717,13 +717,13 @@ export default function AutomationsPage() {
                       <tr key={exec.id} className="hover:bg-slate-50/60">
                         <td
                           onClick={() => handleInspectExecution(exec.id)}
-                          className="p-3.5 font-mono font-bold text-blue-700 cursor-pointer"
+                          className="p-3.5 font-mono font-bold text-[#2E5A14] cursor-pointer"
                         >
                           #{exec.id.slice(0, 8)}
                         </td>
-                        <td className="p-3.5 font-semibold text-[#17364A]">
+                        <td className="p-3.5 font-semibold text-[#111C16]">
                           {exec.workflow?.name || 'Workflow'}
-                          <div className="text-[11px] font-mono text-[#526D7D]">
+                          <div className="text-[11px] font-mono text-[#526058]">
                             {exec.trigger_type} • attempt {(exec.retry_count || 0) + 1}/{exec.max_retries ?? 3}
                           </div>
                         </td>
@@ -748,7 +748,7 @@ export default function AutomationsPage() {
                             </p>
                           )}
                         </td>
-                        <td className="p-3.5 font-mono text-[11px] text-[#526D7D]">
+                        <td className="p-3.5 font-mono text-[11px] text-[#526058]">
                           {exec.resume_at
                             ? new Date(exec.resume_at).toLocaleString()
                             : exec.next_retry_at
@@ -761,7 +761,7 @@ export default function AutomationsPage() {
                               <button
                                 disabled={actioningExecId === exec.id}
                                 onClick={() => handleRetryExecution(exec.id)}
-                                className="px-2.5 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                                className="px-2.5 py-1 bg-[#142E22] hover:bg-[#1C3D2D] text-white rounded-lg font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
                               >
                                 <RotateCw className="w-3 h-3" />
                                 Retry Checkpoint
@@ -772,7 +772,7 @@ export default function AutomationsPage() {
                                 <button
                                   disabled={actioningExecId === exec.id}
                                   onClick={() => handleResumeExecution(exec.id)}
-                                  className="px-2.5 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                  className="px-2.5 py-1 bg-[#142E22] hover:bg-[#1C3D2D] text-white rounded-lg font-semibold inline-flex items-center gap-1 cursor-pointer"
                                 >
                                   <Play className="w-3 h-3" />
                                   Resume Now

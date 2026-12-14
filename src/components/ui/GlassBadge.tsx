@@ -15,36 +15,36 @@ export function GlassBadge({
   dot = false,
   className = '',
 }: GlassBadgeProps) {
-  const sizeClass = size === 'sm' ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-xs';
+  const sizeClass = size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs';
 
   const variantStyles = {
     primary: {
-      wrap: 'bg-[#D7F1FA]/70 text-[#167AA0] dark:bg-sky-950/60 dark:text-sky-300 border border-[#75D2EE]/50',
-      dot: 'bg-[#167AA0]',
+      wrap: 'bg-[#EBF7D8] text-[#2E5A14] dark:bg-[#233B17] dark:text-[#9AE635] border border-[#D4E8B6] dark:border-[#375C24]',
+      dot: 'bg-[#2E5A14] dark:bg-[#9AE635]',
     },
     success: {
-      wrap: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800',
-      dot: 'bg-emerald-500',
+      wrap: 'bg-[#E6F6EC] dark:bg-[#153522] text-[#15803D] dark:text-[#4ADE80] border border-[#C6EBD4] dark:border-[#225436]',
+      dot: 'bg-[#16A34A]',
     },
     warning: {
-      wrap: 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800',
-      dot: 'bg-amber-500',
+      wrap: 'bg-[#FEF3DC] dark:bg-[#3A2B12] text-[#B45309] dark:text-[#FCD34D] border border-[#F8DFAB] dark:border-[#5C441D]',
+      dot: 'bg-[#D97706]',
     },
     neutral: {
-      wrap: 'bg-slate-100/80 dark:bg-slate-800/80 text-[#526D7D] dark:text-slate-300 border border-slate-200 dark:border-slate-700',
-      dot: 'bg-slate-400',
+      wrap: 'bg-[#F2F5F3] dark:bg-white/[0.08] text-[#4A5951] dark:text-[#A7BDB1] border border-[#E5EAE7] dark:border-white/12',
+      dot: 'bg-[#6E7D75]',
     },
     accent: {
-      wrap: 'bg-[#75D2EE]/25 text-[#167AA0] dark:text-sky-300 border border-[#75D2EE]/60 font-bold',
-      dot: 'bg-[#75D2EE]',
+      wrap: 'bg-[#142E22] text-[#9AE635] border border-[#1E4231]',
+      dot: 'bg-[#9AE635]',
     },
   }[variant];
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 font-semibold rounded-full backdrop-blur-xs select-none ${sizeClass} ${variantStyles.wrap} ${className}`}
+      className={`inline-flex items-center gap-1.5 font-medium rounded-md select-none ${sizeClass} ${variantStyles.wrap} ${className}`}
     >
-      {dot && <span className={`w-1.5 h-1.5 rounded-full ${variantStyles.dot} shrink-0 animate-pulse`} />}
+      {dot && <span className={`w-1.5 h-1.5 rounded-full ${variantStyles.dot} shrink-0`} />}
       <span>{children}</span>
     </span>
   );

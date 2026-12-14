@@ -147,8 +147,8 @@ export function CsvImportWizard({
           <span
             className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
               step === 'upload'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400'
+                ? 'bg-[#142E22] text-white'
+                : 'bg-[#EBF7D8] dark:bg-[#1F3A2A] text-[#2E5A14] dark:text-[#9AE635]'
             }`}
           >
             1
@@ -164,9 +164,9 @@ export function CsvImportWizard({
           <span
             className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
               step === 'mapping'
-                ? 'bg-indigo-600 text-white'
+                ? 'bg-[#142E22] text-white'
                 : step === 'preview' || step === 'completed'
-                ? 'bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400'
+                ? 'bg-[#EBF7D8] dark:bg-[#1F3A2A] text-[#2E5A14] dark:text-[#9AE635]'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
             }`}
           >
@@ -183,9 +183,9 @@ export function CsvImportWizard({
           <span
             className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
               step === 'preview'
-                ? 'bg-indigo-600 text-white'
+                ? 'bg-[#142E22] text-white'
                 : step === 'completed'
-                ? 'bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400'
+                ? 'bg-[#EBF7D8] dark:bg-[#1F3A2A] text-[#2E5A14] dark:text-[#9AE635]'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
             }`}
           >
@@ -217,7 +217,7 @@ export function CsvImportWizard({
       {/* STEP 1: Upload File */}
       {step === 'upload' && (
         <div className="p-8 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 text-center space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 mx-auto">
+          <div className="w-16 h-16 rounded-2xl bg-[#EBF7D8] dark:bg-[#1F3A2A] flex items-center justify-center text-[#2E5A14] dark:text-[#9AE635] mx-auto">
             <UploadCloud className="w-8 h-8" />
           </div>
           <div>
@@ -229,7 +229,7 @@ export function CsvImportWizard({
             </p>
           </div>
 
-          <label className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm shadow-indigo-600/20 cursor-pointer transition-all">
+          <label className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#142E22] hover:bg-[#1C3D2D] text-white text-xs font-semibold shadow-sm shadow-black/5 cursor-pointer transition-all">
             <FileSpreadsheet className="w-4 h-4" />
             <span>Select CSV File</span>
             <input
@@ -382,7 +382,7 @@ export function CsvImportWizard({
                 }
                 setStep('preview');
               }}
-              className="flex items-center gap-2 px-5 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/20 cursor-pointer"
+              className="flex items-center gap-2 px-5 py-2 text-xs font-semibold rounded-xl bg-[#142E22] hover:bg-[#1C3D2D] text-white shadow-sm shadow-black/5 cursor-pointer"
             >
               <span>Continue to Review</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -421,7 +421,7 @@ export function CsvImportWizard({
               <label
                 className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
                   duplicateHandling === 'skip'
-                    ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30'
+                    ? 'border-[#142E22]/30 bg-[#EBF7D8] dark:bg-[#1F3A2A]'
                     : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'
                 }`}
               >
@@ -430,7 +430,7 @@ export function CsvImportWizard({
                   name="dup"
                   checked={duplicateHandling === 'skip'}
                   onChange={() => setDuplicateHandling('skip')}
-                  className="mt-0.5 text-indigo-600"
+                  className="mt-0.5 text-[#2E5A14]"
                 />
                 <div>
                   <p className="text-xs font-bold text-slate-900 dark:text-white">
@@ -445,7 +445,7 @@ export function CsvImportWizard({
               <label
                 className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
                   duplicateHandling === 'update'
-                    ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30'
+                    ? 'border-[#142E22]/30 bg-[#EBF7D8] dark:bg-[#1F3A2A]'
                     : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'
                 }`}
               >
@@ -454,7 +454,7 @@ export function CsvImportWizard({
                   name="dup"
                   checked={duplicateHandling === 'update'}
                   onChange={() => setDuplicateHandling('update')}
-                  className="mt-0.5 text-indigo-600"
+                  className="mt-0.5 text-[#2E5A14]"
                 />
                 <div>
                   <p className="text-xs font-bold text-slate-900 dark:text-white">
@@ -490,7 +490,7 @@ export function CsvImportWizard({
                       <td className="p-2.5 font-mono text-slate-400">#{idx + 1}</td>
                       <td className="p-2.5 font-medium">{row[mapping.first_name] || '—'}</td>
                       <td className="p-2.5">{mapping.last_name ? row[mapping.last_name] || '—' : '—'}</td>
-                      <td className="p-2.5 text-indigo-600 dark:text-indigo-400 font-mono">
+                      <td className="p-2.5 text-[#2E5A14] dark:text-[#9AE635] font-mono">
                         {row[mapping.email] || '—'}
                       </td>
                       <td className="p-2.5">{mapping.phone ? row[mapping.phone] || '—' : '—'}</td>
@@ -505,7 +505,7 @@ export function CsvImportWizard({
             <button
               onClick={handleExecuteImport}
               disabled={loading}
-              className="flex items-center gap-2 px-6 py-2.5 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/20 disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-2 px-6 py-2.5 text-xs font-bold rounded-xl bg-[#142E22] hover:bg-[#1C3D2D] text-white shadow-sm shadow-black/5 disabled:opacity-50 cursor-pointer"
             >
               {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>Confirm & Start Import ({rawRows.length} Contacts)</span>
@@ -540,11 +540,11 @@ export function CsvImportWizard({
               </p>
             </div>
 
-            <div className="p-4 rounded-xl border border-indigo-200 dark:border-indigo-900/50 bg-indigo-50/40 dark:bg-indigo-950/20">
-              <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+            <div className="p-4 rounded-xl border border-[#E5EAE7] dark:border-white/15 bg-[#EBF7D8] dark:bg-[#1F3A2A]">
+              <p className="text-2xl font-bold text-[#2E5A14] dark:text-[#9AE635]">
                 {importResult.updated}
               </p>
-              <p className="text-xs font-medium text-indigo-700 dark:text-indigo-300 mt-0.5">
+              <p className="text-xs font-medium text-[#2E5A14] dark:text-[#9AE635] mt-0.5">
                 Updated
               </p>
             </div>
@@ -587,7 +587,7 @@ export function CsvImportWizard({
             </button>
             <Link
               href="/contacts"
-              className="flex items-center gap-2 px-5 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/20"
+              className="flex items-center gap-2 px-5 py-2 text-xs font-bold rounded-xl bg-[#142E22] hover:bg-[#1C3D2D] text-white shadow-sm shadow-black/5"
             >
               <Users className="w-3.5 h-3.5" />
               <span>View Contacts Directory</span>

@@ -143,7 +143,7 @@ function TravelEnquiryFormInner() {
       <div className="flex items-center justify-between">
         <Link
           href="/portal"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-700"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#142E22]"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Customer Portal</span>
@@ -312,7 +312,7 @@ function TravelEnquiryFormInner() {
                   type="checkbox"
                   checked={requestQuotation}
                   onChange={(e) => setRequestQuotation(e.target.checked)}
-                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-slate-300 text-[#2E5A14] focus:ring-[#142E22]/20"
                 />
                 <span>Send me a formal itemized quotation</span>
               </label>

@@ -99,8 +99,8 @@ export function NodeLibraryDrawer({
   ];
 
   const categoryBadges = {
-    trigger: 'bg-violet-500/20 text-violet-300 border-violet-500/30',
-    action: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+    trigger: 'bg-[#2E5A14] text-[#4A5951] border-[#142E22]/30',
+    action: 'bg-[#2E5A14] text-[#4A5951] border-[#142E22]/30',
     logic: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
   };
 
@@ -130,7 +130,7 @@ export function NodeLibraryDrawer({
             placeholder="Search nodes..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-500 focus:outline-hidden focus:border-indigo-500"
+            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-500 focus:outline-hidden focus:border-[#142E22]"
           />
         </div>
 
@@ -142,7 +142,7 @@ export function NodeLibraryDrawer({
               onClick={() => setSelectedCategory(c.id)}
               className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition ${
                 selectedCategory === c.id
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-[#142E22] text-white'
                   : 'text-slate-400 hover:text-white hover:bg-slate-800'
               }`}
             >
@@ -182,7 +182,7 @@ export function NodeLibraryDrawer({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <h5 className="text-xs font-bold text-white group-hover:text-indigo-400 transition truncate">
+                    <h5 className="text-xs font-bold text-white group-hover:text-[#4A5951] transition truncate">
                       {nodeDef.label}
                     </h5>
                     <span

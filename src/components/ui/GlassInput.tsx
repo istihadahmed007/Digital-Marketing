@@ -23,33 +23,33 @@ export function GlassInput({
       {label && (
         <label
           htmlFor={inputId}
-          className="block text-xs font-semibold text-[#17364A] dark:text-slate-200"
+          className="block text-xs font-medium text-[#111C16] dark:text-[#EDF3EF]"
         >
           {label}
         </label>
       )}
       <div className="relative flex items-center">
         {icon && (
-          <div className="absolute left-3 text-[#526D7D] dark:text-slate-400 pointer-events-none shrink-0">
+          <div className="absolute left-3 text-[#6E7D75] dark:text-[#8BA396] pointer-events-none shrink-0">
             {icon}
           </div>
         )}
         <input
           id={inputId}
-          className={`glass-input w-full px-3 py-2 text-xs text-[#17364A] dark:text-white placeholder-[#526D7D]/60 dark:placeholder-slate-400 focus:outline-none ${
+          className={`w-full px-3 py-2 text-[13px] rounded-lg bg-white dark:bg-[#16231C] border border-[#E5EAE7] dark:border-white/12 text-[#111C16] dark:text-white placeholder-[#6E7D75] dark:placeholder-[#8BA396] focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/15 focus:border-[#142E22] dark:focus:border-[#9AE635] transition-colors ${
             icon ? 'pl-9' : ''
           } ${
             error
-              ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-200'
+              ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-rose-200'
               : ''
           } ${className}`}
           {...props}
         />
       </div>
       {error ? (
-        <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">{error}</p>
+        <p className="text-[11px] text-[#DC2626] dark:text-rose-400 font-medium">{error}</p>
       ) : helperText ? (
-        <p className="text-[11px] text-[#526D7D] dark:text-slate-400">{helperText}</p>
+        <p className="text-[11px] text-[#6E7D75] dark:text-[#8BA396]">{helperText}</p>
       ) : null}
     </div>
   );

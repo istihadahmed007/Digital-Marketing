@@ -185,7 +185,7 @@ function VisaManagementInner() {
             onClick={() => setStagesModalOpen(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs rounded-xl erp-btn-secondary cursor-pointer"
           >
-            <Settings2 className="w-3.5 h-3.5 text-blue-600" />
+            <Settings2 className="w-3.5 h-3.5 text-[#2E5A14]" />
             <span>Configure Stages</span>
           </button>
           <button
@@ -251,12 +251,12 @@ function VisaManagementInner() {
 
       {loading ? (
         <div className="glass-panel-opaque p-12 flex flex-col items-center justify-center gap-2">
-          <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
+          <Loader2 className="w-6 h-6 text-[#2E5A14] animate-spin" />
           <p className="text-xs text-slate-500">Loading visa applications...</p>
         </div>
       ) : visas.length === 0 ? (
         <div className="glass-panel-opaque p-12 text-center space-y-3">
-          <Stamp className="w-8 h-8 text-blue-600 mx-auto" />
+          <Stamp className="w-8 h-8 text-[#2E5A14] mx-auto" />
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">No visa applications yet</h2>
           <p className="text-xs text-slate-500">Open your first visa application with automated document checklist tracking and customer notifications.</p>
           <button onClick={() => setModalOpen(true)} className="px-4 py-2 text-xs rounded-xl erp-btn-primary cursor-pointer">
@@ -282,9 +282,9 @@ function VisaManagementInner() {
                 const docsTotal = v.document_checklist?.length || 0;
                 const docsVerified = (v.document_checklist || []).filter((d) => d.verified || d.received).length;
                 return (
-                  <tr key={v.id} className="hover:bg-blue-50/30">
+                  <tr key={v.id} className="hover:bg-[#EBF7D8]">
                     <td className="p-3.5">
-                      <span className="font-mono font-bold text-blue-700 block">{v.application_reference}</span>
+                      <span className="font-mono font-bold text-[#2E5A14] block">{v.application_reference}</span>
                       <span className="font-semibold text-slate-900 dark:text-white">{v.applicant_name}</span>
                     </td>
                     <td className="p-3.5">
@@ -303,7 +303,7 @@ function VisaManagementInner() {
                       </span>
                     </td>
                     <td className="p-3.5">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 capitalize">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EBF7D8] text-[#2E5A14] capitalize">
                         {v.current_stage.replace(/_/g, ' ')}
                       </span>
                     </td>
@@ -343,7 +343,7 @@ function VisaManagementInner() {
 
       {/* Create Visa Application Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50">
           <div className="w-full max-w-2xl glass-panel-opaque p-6 max-h-[90vh] overflow-y-auto space-y-4 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -573,11 +573,11 @@ function VisaManagementInner() {
 
       {/* Checklist & Stage Progression Modal */}
       {selectedVisa && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50">
           <div className="w-full max-w-2xl glass-panel-opaque p-6 max-h-[90vh] overflow-y-auto space-y-4 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
-                <span className="font-mono font-bold text-blue-700">{selectedVisa.application_reference}</span>
+                <span className="font-mono font-bold text-[#2E5A14]">{selectedVisa.application_reference}</span>
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">
                   {selectedVisa.country} Visa — {selectedVisa.applicant_name}
                 </h2>
@@ -678,7 +678,7 @@ function VisaManagementInner() {
 
       {/* Configurable Visa Workflow Stages Modal */}
       {stagesModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50">
           <div className="w-full max-w-lg glass-panel-opaque p-6 space-y-4 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -731,7 +731,7 @@ function VisaManagementInner() {
                   { key: `stage_${prev.length + 1}`, label: 'New Visa Stage', order: prev.length + 1 },
                 ])
               }
-              className="text-blue-700 font-bold hover:underline cursor-pointer"
+              className="text-[#2E5A14] font-bold hover:underline cursor-pointer"
             >
               + Add Custom Stage
             </button>

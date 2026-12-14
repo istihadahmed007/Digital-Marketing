@@ -185,7 +185,7 @@ function NewOrderForm() {
   };
 
   if (loading) {
-    return <div className="p-16 text-center text-xs text-[#526D7D]">Loading order wizard...</div>;
+    return <div className="p-16 text-center text-xs text-[#526058]">Loading order wizard...</div>;
   }
 
   return (
@@ -207,14 +207,14 @@ function NewOrderForm() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Form Column */}
-        <div className="lg:col-span-2 p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/80 dark:border-sky-800/80 shadow-xs space-y-6">
-          <div className="flex items-center gap-2.5 pb-4 border-b border-[#75D2EE]/25">
-            <PlusCircle className="w-5 h-5 text-[#167AA0]" />
+        <div className="lg:col-span-2 p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/80 dark:border-white/15 shadow-xs space-y-6">
+          <div className="flex items-center gap-2.5 pb-4 border-b border-[#9AE635]/25">
+            <PlusCircle className="w-5 h-5 text-[#142E22]" />
             <div>
-              <h2 className="text-base font-black text-[#17364A] dark:text-white">
+              <h2 className="text-base font-black text-[#111C16] dark:text-white">
                 Place New Social Marketing Order
               </h2>
-              <p className="text-xs text-[#526D7D] dark:text-slate-400">
+              <p className="text-xs text-[#526058] dark:text-slate-400">
                 Choose a service and specify the target URL and requested quantity.
               </p>
             </div>
@@ -223,7 +223,7 @@ function NewOrderForm() {
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* 1. Service Selection */}
             <div>
-              <label className="block text-xs font-bold text-[#17364A] dark:text-white mb-1.5">
+              <label className="block text-xs font-bold text-[#111C16] dark:text-white mb-1.5">
                 Select Service Package
               </label>
               <select
@@ -236,7 +236,7 @@ function NewOrderForm() {
                     setQuantity(chosen.min_quantity);
                   }
                 }}
-                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-[#75D2EE]/50 bg-white/90 dark:bg-slate-800/90 text-[#17364A] dark:text-white font-medium focus:outline-hidden focus:ring-2 focus:ring-[#167AA0]/40 cursor-pointer"
+                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-[#9AE635]/50 bg-white/90 dark:bg-slate-800/90 text-[#111C16] dark:text-white font-medium focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/40 cursor-pointer"
                 required
               >
                 {categories.map(([category, items]) => (
@@ -253,27 +253,27 @@ function NewOrderForm() {
 
             {/* Service Capabilities Preview Box */}
             {selectedService && (
-              <div className="p-3.5 rounded-2xl bg-sky-50/70 dark:bg-sky-950/40 border border-[#75D2EE]/40 text-xs space-y-2">
+              <div className="p-3.5 rounded-2xl bg-[#EBF7D8] dark:bg-[#1F3A2A] border border-[#9AE635]/40 text-xs space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#167AA0] dark:text-[#75D2EE]">
+                  <span className="font-bold text-[#142E22] dark:text-[#9AE635]">
                     {selectedService.category}
                   </span>
-                  <span className="text-[10px] text-[#526D7D] font-mono">
+                  <span className="text-[10px] text-[#526058] font-mono">
                     ID: {selectedService.service_id}
                   </span>
                 </div>
-                <p className="text-[#17364A] dark:text-white font-medium">
+                <p className="text-[#111C16] dark:text-white font-medium">
                   {selectedService.name}
                 </p>
-                <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#75D2EE]/20 text-[11px]">
-                  <span className="text-[#526D7D]">
+                <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#9AE635]/20 text-[11px]">
+                  <span className="text-[#526058]">
                     Limits: <strong>{selectedService.min_quantity.toLocaleString()}</strong> to{' '}
                     <strong>{selectedService.max_quantity.toLocaleString()}</strong>
                   </span>
                   <span>•</span>
-                  <span className="text-[#526D7D]">
+                  <span className="text-[#526058]">
                     Rate:{' '}
-                    <strong className="text-[#167AA0] dark:text-[#75D2EE]">
+                    <strong className="text-[#142E22] dark:text-[#9AE635]">
                       ${selectedService.retail_rate.toFixed(3)} / 1,000
                     </strong>
                   </span>
@@ -288,11 +288,11 @@ function NewOrderForm() {
 
             {/* 2. Target Link */}
             <div>
-              <label className="block text-xs font-bold text-[#17364A] dark:text-white mb-1.5">
+              <label className="block text-xs font-bold text-[#111C16] dark:text-white mb-1.5">
                 Target Link or Social Handle
               </label>
               <div className="relative">
-                <Link2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#526D7D]/70 pointer-events-none" />
+                <Link2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#526058]/70 pointer-events-none" />
                 <input
                   type="text"
                   value={targetLink}
@@ -301,8 +301,8 @@ function NewOrderForm() {
                   className={`w-full pl-10 pr-4 py-2.5 text-xs rounded-2xl bg-white/90 dark:bg-slate-800/90 border ${
                     targetLink && !urlValidation.valid
                       ? 'border-rose-400 focus:ring-rose-400'
-                      : 'border-[#75D2EE]/50 focus:ring-[#167AA0]/40'
-                  } text-[#17364A] dark:text-white font-mono focus:outline-hidden focus:ring-2`}
+                      : 'border-[#9AE635]/50 focus:ring-[#142E22]/40'
+                  } text-[#111C16] dark:text-white font-mono focus:outline-hidden focus:ring-2`}
                   required
                 />
               </div>
@@ -316,11 +316,11 @@ function NewOrderForm() {
             {/* 3. Quantity */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-bold text-[#17364A] dark:text-white">
+                <label className="block text-xs font-bold text-[#111C16] dark:text-white">
                   Order Quantity
                 </label>
                 {selectedService && (
-                  <span className="text-[10px] text-[#526D7D]">
+                  <span className="text-[10px] text-[#526058]">
                     Min: {selectedService.min_quantity.toLocaleString()} | Max:{' '}
                     {selectedService.max_quantity.toLocaleString()}
                   </span>
@@ -335,8 +335,8 @@ function NewOrderForm() {
                 className={`w-full px-3.5 py-2.5 text-xs rounded-2xl bg-white/90 dark:bg-slate-800/90 border ${
                   !quantityValidation.valid
                     ? 'border-rose-400 focus:ring-rose-400'
-                    : 'border-[#75D2EE]/50 focus:ring-[#167AA0]/40'
-                } text-[#17364A] dark:text-white font-mono font-bold focus:outline-hidden focus:ring-2`}
+                    : 'border-[#9AE635]/50 focus:ring-[#142E22]/40'
+                } text-[#111C16] dark:text-white font-mono font-bold focus:outline-hidden focus:ring-2`}
                 required
               />
               {!quantityValidation.valid && (
@@ -348,13 +348,13 @@ function NewOrderForm() {
 
             {/* Drip-feed parameters (if supported) */}
             {selectedService?.dripfeed && (
-              <div className="p-3.5 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-800 space-y-3">
-                <span className="text-xs font-bold text-purple-800 dark:text-purple-300">
+              <div className="p-3.5 rounded-2xl bg-[#EBF7D8] dark:bg-[#1F3A2A] border border-[#E5EAE7] dark:border-white/15 space-y-3">
+                <span className="text-xs font-bold text-[#2E5A14] dark:text-[#9AE635]">
                   Drip-Feed Options (Optional)
                 </span>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#526D7D] mb-1">
+                    <label className="block text-[11px] font-semibold text-[#526058] mb-1">
                       Runs (Cycles)
                     </label>
                     <input
@@ -363,11 +363,11 @@ function NewOrderForm() {
                       max={100}
                       value={runs}
                       onChange={(e) => setRuns(parseInt(e.target.value, 10) || 1)}
-                      className="w-full px-3 py-1.5 text-xs rounded-xl border border-purple-300 dark:border-purple-700 bg-white dark:bg-slate-800 text-[#17364A] dark:text-white font-mono"
+                      className="w-full px-3 py-1.5 text-xs rounded-xl border border-[#E5EAE7] dark:border-white/15 bg-white dark:bg-slate-800 text-[#111C16] dark:text-white font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#526D7D] mb-1">
+                    <label className="block text-[11px] font-semibold text-[#526058] mb-1">
                       Interval (Minutes)
                     </label>
                     <input
@@ -376,7 +376,7 @@ function NewOrderForm() {
                       max={1440}
                       value={intervalMinutes}
                       onChange={(e) => setIntervalMinutes(parseInt(e.target.value, 10) || 0)}
-                      className="w-full px-3 py-1.5 text-xs rounded-xl border border-purple-300 dark:border-purple-700 bg-white dark:bg-slate-800 text-[#17364A] dark:text-white font-mono"
+                      className="w-full px-3 py-1.5 text-xs rounded-xl border border-[#E5EAE7] dark:border-white/15 bg-white dark:bg-slate-800 text-[#111C16] dark:text-white font-mono"
                     />
                   </div>
                 </div>
@@ -387,7 +387,7 @@ function NewOrderForm() {
             <button
               type="submit"
               disabled={submitting || hasInsufficientBalance || !quantityValidation.valid}
-              className="w-full py-3 px-4 rounded-2xl bg-[#167AA0] hover:bg-[#0E526E] text-white text-xs font-bold shadow-md shadow-[#167AA0]/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full py-3 px-4 rounded-2xl bg-[#142E22] hover:bg-[#0E2218] text-white text-xs font-bold shadow-md shadow-[#142E22]/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {submitting ? (
                 <>
@@ -405,57 +405,57 @@ function NewOrderForm() {
         </div>
 
         {/* Right Financial Summary Card */}
-        <div className="p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/80 dark:border-sky-800/80 shadow-xs h-fit space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b border-[#75D2EE]/25">
+        <div className="p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/80 dark:border-white/15 shadow-xs h-fit space-y-5">
+          <div className="flex items-center gap-2 pb-3 border-b border-[#9AE635]/25">
             <DollarSign className="w-4 h-4 text-emerald-600" />
-            <h3 className="text-xs font-black uppercase tracking-wider text-[#17364A] dark:text-white">
+            <h3 className="text-xs font-black uppercase tracking-wider text-[#111C16] dark:text-white">
               Order Financial Summary
             </h3>
           </div>
 
           <div className="space-y-3 text-xs">
-            <div className="flex justify-between items-center text-[#526D7D] dark:text-slate-300">
+            <div className="flex justify-between items-center text-[#526058] dark:text-slate-300">
               <span>Requested Quantity</span>
-              <span className="font-bold text-[#17364A] dark:text-white font-mono">
+              <span className="font-bold text-[#111C16] dark:text-white font-mono">
                 {quantity.toLocaleString()}
               </span>
             </div>
 
-            <div className="flex justify-between items-center text-[#526D7D] dark:text-slate-300">
+            <div className="flex justify-between items-center text-[#526058] dark:text-slate-300">
               <span>Retail Rate (per 1k)</span>
-              <span className="font-bold text-[#17364A] dark:text-white font-mono">
+              <span className="font-bold text-[#111C16] dark:text-white font-mono">
                 ${selectedService ? selectedService.retail_rate.toFixed(3) : '0.000'}
               </span>
             </div>
 
             {runs > 1 && (
-              <div className="flex justify-between items-center text-[#526D7D] dark:text-slate-300">
+              <div className="flex justify-between items-center text-[#526058] dark:text-slate-300">
                 <span>Drip-Feed Runs</span>
-                <span className="font-bold text-[#17364A] dark:text-white font-mono">
+                <span className="font-bold text-[#111C16] dark:text-white font-mono">
                   {runs}x
                 </span>
               </div>
             )}
 
-            <div className="pt-3 border-t border-[#75D2EE]/25 flex justify-between items-center">
-              <span className="font-bold text-[#17364A] dark:text-white">Total Customer Charge</span>
-              <span className="text-lg font-black text-[#167AA0] dark:text-[#75D2EE] font-mono">
+            <div className="pt-3 border-t border-[#9AE635]/25 flex justify-between items-center">
+              <span className="font-bold text-[#111C16] dark:text-white">Total Customer Charge</span>
+              <span className="text-lg font-black text-[#142E22] dark:text-[#9AE635] font-mono">
                 ${totalCharge.toFixed(2)}
               </span>
             </div>
           </div>
 
           {/* Wallet Balance Status */}
-          <div className="pt-4 border-t border-[#75D2EE]/25 space-y-3">
+          <div className="pt-4 border-t border-[#9AE635]/25 space-y-3">
             <div className="flex justify-between items-center text-xs">
-              <span className="text-[#526D7D]">Available Wallet Balance</span>
-              <span className="font-black text-[#17364A] dark:text-white font-mono">
+              <span className="text-[#526058]">Available Wallet Balance</span>
+              <span className="font-black text-[#111C16] dark:text-white font-mono">
                 ${currentBalance.toFixed(2)}
               </span>
             </div>
 
             <div className="flex justify-between items-center text-xs">
-              <span className="text-[#526D7D]">Estimated Remaining</span>
+              <span className="text-[#526058]">Estimated Remaining</span>
               <span
                 className={`font-mono font-bold ${
                   hasInsufficientBalance ? 'text-rose-600' : 'text-emerald-600'
@@ -492,8 +492,8 @@ function NewOrderForm() {
             )}
           </div>
 
-          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-[11px] text-[#526D7D] dark:text-slate-400 space-y-1">
-            <p className="font-bold text-[#17364A] dark:text-slate-200">
+          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-[11px] text-[#526058] dark:text-slate-400 space-y-1">
+            <p className="font-bold text-[#111C16] dark:text-slate-200">
               Safe Fulfillment Guarantee
             </p>
             <p>
@@ -508,7 +508,7 @@ function NewOrderForm() {
 
 export default function SocialMarketingNewOrderPage() {
   return (
-    <Suspense fallback={<div className="p-16 text-center text-xs text-[#526D7D]">Loading...</div>}>
+    <Suspense fallback={<div className="p-16 text-center text-xs text-[#526058]">Loading...</div>}>
       <NewOrderForm />
     </Suspense>
   );

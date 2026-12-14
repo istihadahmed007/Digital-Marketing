@@ -56,7 +56,7 @@ export function ContactDetailClient({
         <div className="space-y-6">
           <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs space-y-5">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#167AA0] to-[#75D2EE] flex items-center justify-center text-white font-bold text-lg shadow-sm">
+              <div className="w-12 h-12 rounded-xl bg-[#142E22] flex items-center justify-center text-[#9AE635] font-semibold text-lg">
                 {contact.first_name.charAt(0)}
               </div>
               <div>
@@ -82,7 +82,7 @@ export function ContactDetailClient({
                 <Mail className="w-4 h-4 text-slate-400 shrink-0" />
                 <a
                   href={`mailto:${contact.email}`}
-                  className="font-mono text-indigo-600 dark:text-indigo-400 hover:underline truncate"
+                  className="font-mono text-[#2E5A14] dark:text-[#9AE635] hover:underline truncate"
                 >
                   {contact.email}
                 </a>
@@ -100,7 +100,7 @@ export function ContactDetailClient({
                   <Building2 className="w-4 h-4 text-slate-400 shrink-0" />
                   <Link
                     href={`/companies/${contact.company.id}`}
-                    className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                    className="font-semibold text-[#2E5A14] dark:text-[#9AE635] hover:underline"
                   >
                     {contact.company.name}
                   </Link>

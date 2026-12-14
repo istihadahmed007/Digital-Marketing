@@ -192,39 +192,39 @@ export default function WorkflowBuilderPage({
   if (loading) {
     return (
       <div className="h-screen flex items-center justify-center bg-slate-950 text-slate-400">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-500 mb-2" />
+        <Loader2 className="w-8 h-8 animate-spin text-[#4A5951] mb-2" />
       </div>
     );
   }
 
   const statusBadges = {
-    active: 'bg-[#D7F1FA] text-[#167AA0] border-[#75D2EE]/40',
+    active: 'bg-[#EBF7D8] text-[#142E22] border-[#9AE635]/40',
     draft: 'bg-amber-50 text-amber-700 border-amber-200',
-    paused: 'bg-white/60 text-[#526D7D] border-[#75D2EE]/30',
+    paused: 'bg-white/60 text-[#526058] border-[#9AE635]/30',
     error: 'bg-rose-50 text-rose-700 border-rose-200',
   };
 
   return (
-    <div className="h-screen w-full flex flex-col bg-[#EDF9FD] dark:bg-[#0c1d28] overflow-hidden text-[#17364A] dark:text-slate-100">
+    <div className="h-screen w-full flex flex-col bg-[#F7F9F8] dark:bg-[#0c1d28] overflow-hidden text-[#111C16] dark:text-slate-100">
       {/* Top Navigation & Action Bar */}
-      <header className="h-14 border-b border-[#75D2EE]/30 glass-panel-opaque px-4 flex items-center justify-between shrink-0 z-10 backdrop-blur-md">
+      <header className="h-14 border-b border-[#9AE635]/30 glass-panel-opaque px-4 flex items-center justify-between shrink-0 z-10">
         <div className="flex items-center gap-3">
           <Link
             href="/automations"
-            className="p-1.5 rounded-xl hover:bg-[#D7F1FA]/50 text-[#526D7D] hover:text-[#167AA0] transition"
+            className="p-1.5 rounded-xl hover:bg-[#EBF7D8]/50 text-[#526058] hover:text-[#142E22] transition"
             title="Back to Workflows"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
 
-          <div className="h-4 w-px bg-[#75D2EE]/30" />
+          <div className="h-4 w-px bg-[#9AE635]/30" />
 
           <div className="flex items-center gap-2">
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="text-sm font-bold text-[#17364A] dark:text-white bg-transparent border-b border-transparent hover:border-[#75D2EE]/60 focus:border-[#167AA0] focus:outline-hidden px-1 py-0.5 rounded transition max-w-xs"
+              className="text-sm font-bold text-[#111C16] dark:text-white bg-transparent border-b border-transparent hover:border-[#9AE635]/60 focus:border-[#142E22] focus:outline-hidden px-1 py-0.5 rounded transition max-w-xs"
               placeholder="Workflow Name"
             />
             <span
@@ -234,7 +234,7 @@ export default function WorkflowBuilderPage({
             >
               {status}
             </span>
-            <span className="text-[10px] text-[#526D7D] font-mono">v{version}</span>
+            <span className="text-[10px] text-[#526058] font-mono">v{version}</span>
           </div>
         </div>
 
@@ -243,12 +243,12 @@ export default function WorkflowBuilderPage({
           <div
             className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 shadow-md animate-in fade-in duration-200 ${
               feedback.type === 'success'
-                ? 'bg-[#D7F1FA] border border-[#75D2EE] text-[#167AA0]'
+                ? 'bg-[#EBF7D8] border border-[#9AE635] text-[#142E22]'
                 : 'bg-rose-50 border border-rose-200 text-rose-700'
             }`}
           >
             {feedback.type === 'success' ? (
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#167AA0]" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#142E22]" />
             ) : (
               <AlertCircle className="w-3.5 h-3.5 text-rose-600" />
             )}
@@ -262,9 +262,9 @@ export default function WorkflowBuilderPage({
           <button
             type="button"
             onClick={() => setIsTestRunOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-[#D7F1FA]/50 border border-[#75D2EE]/30 text-[#17364A] dark:text-slate-200 transition glass-button-press cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-[#EBF7D8]/50 border border-[#9AE635]/30 text-[#111C16] dark:text-slate-200 transition glass-button-press cursor-pointer"
           >
-            <Play className="w-3.5 h-3.5 text-[#167AA0] fill-current" />
+            <Play className="w-3.5 h-3.5 text-[#142E22] fill-current" />
             <span>Test Run</span>
           </button>
 
@@ -273,7 +273,7 @@ export default function WorkflowBuilderPage({
             type="button"
             disabled={saving}
             onClick={handleSaveDraft}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-[#D7F1FA]/50 border border-[#75D2EE]/30 text-[#17364A] dark:text-slate-200 transition disabled:opacity-50 glass-button-press cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-[#EBF7D8]/50 border border-[#9AE635]/30 text-[#111C16] dark:text-slate-200 transition disabled:opacity-50 glass-button-press cursor-pointer"
           >
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
             <span>Save Draft</span>
@@ -294,7 +294,7 @@ export default function WorkflowBuilderPage({
               type="button"
               disabled={publishing}
               onClick={handlePublish}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl bg-[#167AA0] hover:bg-[#0E526E] text-white transition shadow-sm shadow-[#167AA0]/30 disabled:opacity-50 glass-button-press cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl bg-[#142E22] hover:bg-[#0E2218] text-white transition shadow-sm shadow-[#142E22]/30 disabled:opacity-50 glass-button-press cursor-pointer"
             >
               {publishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
               <span>Publish Flow</span>

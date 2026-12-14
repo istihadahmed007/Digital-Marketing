@@ -215,12 +215,12 @@ function QuotationsWorkspaceInner() {
 
       {loading ? (
         <div className="glass-panel-opaque p-12 flex flex-col items-center justify-center gap-2">
-          <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
+          <Loader2 className="w-6 h-6 text-[#2E5A14] animate-spin" />
           <p className="text-xs text-slate-500">Loading quotations...</p>
         </div>
       ) : quotations.length === 0 ? (
         <div className="glass-panel-opaque p-12 text-center space-y-3">
-          <FileSpreadsheet className="w-8 h-8 text-blue-600 mx-auto" />
+          <FileSpreadsheet className="w-8 h-8 text-[#2E5A14] mx-auto" />
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">No quotations created yet</h2>
           <p className="text-xs text-slate-500">Build your first travel quotation with multi-item pricing and instant portal delivery.</p>
           <button
@@ -246,11 +246,11 @@ function QuotationsWorkspaceInner() {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {quotations.map((q) => (
-                <tr key={q.id} className="hover:bg-blue-50/30">
-                  <td className="p-3.5 font-mono font-bold text-blue-700">{q.quote_number}</td>
+                <tr key={q.id} className="hover:bg-[#EBF7D8]">
+                  <td className="p-3.5 font-mono font-bold text-[#2E5A14]">{q.quote_number}</td>
                   <td className="p-3.5">
                     {q.contact ? (
-                      <Link href={`/customers/${q.contact.id}`} className="font-bold hover:text-blue-700">
+                      <Link href={`/customers/${q.contact.id}`} className="font-bold hover:text-[#142E22]">
                         {q.contact.first_name} {q.contact.last_name}
                       </Link>
                     ) : (
@@ -264,7 +264,7 @@ function QuotationsWorkspaceInner() {
                   </td>
                   <td className="p-3.5 text-slate-500">{q.valid_until || '—'}</td>
                   <td className="p-3.5">
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-blue-50 text-blue-700">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[#EBF7D8] text-[#2E5A14]">
                       {q.status}
                     </span>
                   </td>
@@ -286,7 +286,7 @@ function QuotationsWorkspaceInner() {
                       href={`/bookings?contactId=${q.contact_id}&quotationId=${q.id}&title=${encodeURIComponent(q.title)}&amount=${q.total_amount}&currency=${q.currency}`}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg erp-btn-secondary text-xs"
                     >
-                      <Plane className="w-3 h-3 text-blue-600" />
+                      <Plane className="w-3 h-3 text-[#2E5A14]" />
                       <span>To Booking</span>
                     </Link>
                     <Link
@@ -306,7 +306,7 @@ function QuotationsWorkspaceInner() {
 
       {/* New Quotation Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50">
           <div className="w-full max-w-3xl glass-panel-opaque p-6 max-h-[92vh] overflow-y-auto space-y-5 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -417,7 +417,7 @@ function QuotationsWorkspaceInner() {
                       },
                     ])
                   }
-                  className="text-blue-700 font-bold hover:underline cursor-pointer"
+                  className="text-[#2E5A14] font-bold hover:underline cursor-pointer"
                 >
                   + Add Line Item
                 </button>

@@ -130,21 +130,21 @@ export default function SeoOnPagePage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#D7F1FA] text-[#167AA0] dark:bg-[#167AA0]/30 dark:text-[#75D2EE] border border-[#75D2EE]/40">
+            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#EBF7D8] text-[#142E22] dark:bg-[#142E22]/30 dark:text-[#9AE635] border border-[#9AE635]/40">
               SEO Engine
             </span>
-            <h1 className="text-2xl font-bold tracking-tight text-[#17364A] dark:text-white">
+            <h1 className="text-2xl font-bold tracking-tight text-[#111C16] dark:text-white">
               On-Page SEO & Content Planning
             </h1>
           </div>
-          <p className="text-xs text-[#526D7D] dark:text-slate-400 mt-1">
+          <p className="text-xs text-[#526058] dark:text-slate-400 mt-1">
             Real-time live page DOM analyzer and target keyword coverage checker with structured content briefs.
           </p>
         </div>
 
         <button
           onClick={() => setIsBriefModalOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-[#167AA0] hover:bg-[#0E526E] text-white shadow-sm shadow-[#167AA0]/25 transition glass-button-press"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-[#142E22] hover:bg-[#0E2218] text-white shadow-sm shadow-[#142E22]/25 transition glass-button-press"
         >
           <Plus className="w-3.5 h-3.5" />
           Create Content Brief
@@ -152,13 +152,13 @@ export default function SeoOnPagePage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#75D2EE]/20 pb-2">
+      <div className="flex items-center gap-2 border-b border-[#9AE635]/20 pb-2">
         <button
           onClick={() => setActiveTab('analyzer')}
           className={`px-3.5 py-2 text-xs font-semibold rounded-xl transition cursor-pointer ${
             activeTab === 'analyzer'
-              ? 'bg-[#167AA0] text-white shadow-sm shadow-[#167AA0]/25'
-              : 'text-[#526D7D] hover:text-[#17364A] hover:bg-[#D7F1FA]/30'
+              ? 'bg-[#142E22] text-white shadow-sm shadow-[#142E22]/25'
+              : 'text-[#526058] hover:text-[#111C16] hover:bg-[#EBF7D8]/30'
           }`}
         >
           Live Page Analyzer
@@ -167,8 +167,8 @@ export default function SeoOnPagePage() {
           onClick={() => setActiveTab('briefs')}
           className={`px-3.5 py-2 text-xs font-semibold rounded-xl transition cursor-pointer ${
             activeTab === 'briefs'
-              ? 'bg-[#167AA0] text-white shadow-sm shadow-[#167AA0]/25'
-              : 'text-[#526D7D] hover:text-[#17364A] hover:bg-[#D7F1FA]/30'
+              ? 'bg-[#142E22] text-white shadow-sm shadow-[#142E22]/25'
+              : 'text-[#526058] hover:text-[#111C16] hover:bg-[#EBF7D8]/30'
           }`}
         >
           Content Briefs ({briefs.length})
@@ -184,7 +184,7 @@ export default function SeoOnPagePage() {
           >
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold text-[#17364A] dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#111C16] dark:text-slate-300 mb-1">
                   Page URL to Inspect *
                 </label>
                 <input
@@ -193,12 +193,12 @@ export default function SeoOnPagePage() {
                   value={analyzerUrl}
                   onChange={(e) => setAnalyzerUrl(e.target.value)}
                   placeholder="https://yourcompany.com/product"
-                  className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#17364A]/50 border border-[#75D2EE]/30 focus:border-[#167AA0] rounded-xl text-[#17364A] dark:text-white focus:outline-hidden"
+                  className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#111C16]/50 border border-[#9AE635]/30 focus:border-[#142E22] rounded-xl text-[#111C16] dark:text-white focus:outline-hidden"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#17364A] dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#111C16] dark:text-slate-300 mb-1">
                   Optional Target Keyword
                 </label>
                 <input
@@ -206,7 +206,7 @@ export default function SeoOnPagePage() {
                   value={targetKeyword}
                   onChange={(e) => setTargetKeyword(e.target.value)}
                   placeholder="e.g. b2b marketing software"
-                  className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#17364A]/50 border border-[#75D2EE]/30 focus:border-[#167AA0] rounded-xl text-[#17364A] dark:text-white focus:outline-hidden"
+                  className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#111C16]/50 border border-[#9AE635]/30 focus:border-[#142E22] rounded-xl text-[#111C16] dark:text-white focus:outline-hidden"
                 />
               </div>
             </div>
@@ -215,7 +215,7 @@ export default function SeoOnPagePage() {
               <button
                 type="submit"
                 disabled={analyzing}
-                className="px-5 py-2 bg-[#167AA0] hover:bg-[#0E526E] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm transition glass-button-press cursor-pointer"
+                className="px-5 py-2 bg-[#142E22] hover:bg-[#0E2218] disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm transition glass-button-press cursor-pointer"
               >
                 {analyzing ? (
                   <>
@@ -235,14 +235,14 @@ export default function SeoOnPagePage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               {/* Score & Check Summary */}
               <div className="lg:col-span-4 glass-panel-opaque rounded-2xl p-6 shadow-xs space-y-5">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#526D7D]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#526058]">
                   On-Page Optimization Score
                 </span>
                 <div className="flex items-baseline gap-2">
                   <span
                     className={`text-4xl font-black ${
                       analysisResult.keywordScore >= 80
-                        ? 'text-[#167AA0] dark:text-[#75D2EE]'
+                        ? 'text-[#142E22] dark:text-[#9AE635]'
                         : analysisResult.keywordScore >= 50
                         ? 'text-amber-500'
                         : 'text-red-500'
@@ -250,25 +250,25 @@ export default function SeoOnPagePage() {
                   >
                     {analysisResult.keywordScore}%
                   </span>
-                  <span className="text-xs text-[#526D7D]">Target Benchmark</span>
+                  <span className="text-xs text-[#526058]">Target Benchmark</span>
                 </div>
 
-                <div className="space-y-2 pt-2 border-t border-[#75D2EE]/20">
-                  <span className="text-xs font-bold text-[#17364A] dark:text-white block">
+                <div className="space-y-2 pt-2 border-t border-[#9AE635]/20">
+                  <span className="text-xs font-bold text-[#111C16] dark:text-white block">
                     Page Telemetry:
                   </span>
-                  <div className="text-xs text-[#526D7D] dark:text-slate-300 space-y-1">
-                    <div>Status: <strong className="font-mono text-[#17364A] dark:text-white">{analysisResult.page.status_code}</strong></div>
-                    <div>Word Count: <strong className="text-[#17364A] dark:text-white">{analysisResult.page.word_count} words</strong></div>
-                    <div>Response Time: <strong className="text-[#17364A] dark:text-white">{analysisResult.page.load_time_ms}ms</strong></div>
-                    <div>Images: <strong className="text-[#17364A] dark:text-white">{analysisResult.page.images_count} ({analysisResult.page.images_missing_alt} missing alt)</strong></div>
+                  <div className="text-xs text-[#526058] dark:text-slate-300 space-y-1">
+                    <div>Status: <strong className="font-mono text-[#111C16] dark:text-white">{analysisResult.page.status_code}</strong></div>
+                    <div>Word Count: <strong className="text-[#111C16] dark:text-white">{analysisResult.page.word_count} words</strong></div>
+                    <div>Response Time: <strong className="text-[#111C16] dark:text-white">{analysisResult.page.load_time_ms}ms</strong></div>
+                    <div>Images: <strong className="text-[#111C16] dark:text-white">{analysisResult.page.images_count} ({analysisResult.page.images_missing_alt} missing alt)</strong></div>
                   </div>
                 </div>
               </div>
 
               {/* Checklist */}
               <div className="lg:col-span-8 glass-panel-opaque rounded-2xl p-6 shadow-xs space-y-4">
-                <h3 className="text-sm font-bold text-[#17364A] dark:text-white">
+                <h3 className="text-sm font-bold text-[#111C16] dark:text-white">
                   On-Page Verification Checklist
                 </h3>
 
@@ -276,11 +276,11 @@ export default function SeoOnPagePage() {
                   {analysisResult.checks.map((chk: any, idx: number) => (
                     <div
                       key={idx}
-                      className="p-3 bg-white/70 dark:bg-[#17364A]/30 border border-[#75D2EE]/20 rounded-xl flex items-start gap-3 text-xs"
+                      className="p-3 bg-white/70 dark:bg-[#111C16]/30 border border-[#9AE635]/20 rounded-xl flex items-start gap-3 text-xs"
                     >
                       <div className="mt-0.5 shrink-0">
                         {chk.status === 'pass' && (
-                          <CheckCircle2 className="w-4 h-4 text-[#167AA0] dark:text-[#75D2EE]" />
+                          <CheckCircle2 className="w-4 h-4 text-[#142E22] dark:text-[#9AE635]" />
                         )}
                         {chk.status === 'warning' && (
                           <AlertTriangle className="w-4 h-4 text-amber-500" />
@@ -290,10 +290,10 @@ export default function SeoOnPagePage() {
                         )}
                       </div>
                       <div>
-                        <span className="font-bold text-[#17364A] dark:text-white block">
+                        <span className="font-bold text-[#111C16] dark:text-white block">
                           {chk.item}
                         </span>
-                        <span className="text-[#526D7D] dark:text-slate-400 mt-0.5 block leading-relaxed">
+                        <span className="text-[#526058] dark:text-slate-400 mt-0.5 block leading-relaxed">
                           {chk.message}
                         </span>
                       </div>
@@ -310,9 +310,9 @@ export default function SeoOnPagePage() {
       {activeTab === 'briefs' && (
         <div className="space-y-4">
           {briefs.length === 0 ? (
-            <div className="p-12 text-center glass-panel rounded-2xl text-[#526D7D] space-y-2">
-              <FileText className="w-8 h-8 mx-auto text-[#75D2EE]" />
-              <p className="text-sm font-semibold text-[#17364A] dark:text-white">No content briefs created yet</p>
+            <div className="p-12 text-center glass-panel rounded-2xl text-[#526058] space-y-2">
+              <FileText className="w-8 h-8 mx-auto text-[#9AE635]" />
+              <p className="text-sm font-semibold text-[#111C16] dark:text-white">No content briefs created yet</p>
               <p className="text-xs">
                 Create structured SEO briefs to plan your articles, landing pages, and target keyword intent.
               </p>
@@ -326,29 +326,29 @@ export default function SeoOnPagePage() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-bold text-[#17364A] dark:text-white">
+                      <h3 className="text-sm font-bold text-[#111C16] dark:text-white">
                         {b.title}
                       </h3>
-                      <span className="text-xs text-[#167AA0] dark:text-[#75D2EE] font-semibold">
+                      <span className="text-xs text-[#142E22] dark:text-[#9AE635] font-semibold">
                         Target KW: &ldquo;{b.target_keyword}&rdquo;
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#D7F1FA] text-[#167AA0] dark:bg-[#167AA0]/30 dark:text-[#75D2EE] border border-[#75D2EE]/30">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#EBF7D8] text-[#142E22] dark:bg-[#142E22]/30 dark:text-[#9AE635] border border-[#9AE635]/30">
                       {b.status}
                     </span>
                   </div>
 
-                  <div className="text-xs text-[#526D7D] space-y-1">
-                    <div>Target Word Count: <strong className="text-[#17364A] dark:text-white">{b.word_count_target} words</strong></div>
+                  <div className="text-xs text-[#526058] space-y-1">
+                    <div>Target Word Count: <strong className="text-[#111C16] dark:text-white">{b.word_count_target} words</strong></div>
                     {b.target_url && <div>Target URL: <span className="font-mono">{b.target_url}</span></div>}
                   </div>
 
                   {b.recommendations && b.recommendations.length > 0 && (
-                    <div className="pt-2 border-t border-[#75D2EE]/20 text-xs">
-                      <span className="text-[11px] font-bold text-[#526D7D] block mb-1">
+                    <div className="pt-2 border-t border-[#9AE635]/20 text-xs">
+                      <span className="text-[11px] font-bold text-[#526058] block mb-1">
                         Key Recommendations:
                       </span>
-                      <ul className="text-[#526D7D] dark:text-slate-400 space-y-1 list-disc list-inside">
+                      <ul className="text-[#526058] dark:text-slate-400 space-y-1 list-disc list-inside">
                         {b.recommendations.map((rec, idx) => (
                           <li key={idx}>{rec}</li>
                         ))}
@@ -364,20 +364,20 @@ export default function SeoOnPagePage() {
 
       {/* Create Brief Modal */}
       {isBriefModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in">
-          <div className="bg-white/95 dark:bg-[#122836]/95 backdrop-blur-xl border border-[#75D2EE]/40 rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#75D2EE]/20">
-              <h3 className="text-sm font-bold text-[#17364A] dark:text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 animate-in fade-in">
+          <div className="bg-white/95 dark:bg-[#16231C]/95 border border-[#9AE635]/40 rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#9AE635]/20">
+              <h3 className="text-sm font-bold text-[#111C16] dark:text-white">
                 Create SEO Content Brief
               </h3>
-              <button onClick={() => setIsBriefModalOpen(false)} className="text-[#526D7D] hover:text-[#17364A] text-xs">
+              <button onClick={() => setIsBriefModalOpen(false)} className="text-[#526058] hover:text-[#111C16] text-xs">
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleCreateBrief} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-[#17364A] dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#111C16] dark:text-slate-300 mb-1">
                   Brief Title *
                 </label>
                 <input
@@ -386,13 +386,13 @@ export default function SeoOnPagePage() {
                   value={briefTitle}
                   onChange={(e) => setBriefTitle(e.target.value)}
                   placeholder="e.g. Definitive Guide to B2B Lead Nurturing"
-                  className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#17364A]/50 border border-[#75D2EE]/30 focus:border-[#167AA0] rounded-xl text-[#17364A] dark:text-white focus:outline-hidden"
+                  className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#111C16]/50 border border-[#9AE635]/30 focus:border-[#142E22] rounded-xl text-[#111C16] dark:text-white focus:outline-hidden"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#17364A] dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[#111C16] dark:text-slate-300 mb-1">
                     Primary Keyword *
                   </label>
                   <input
@@ -401,12 +401,12 @@ export default function SeoOnPagePage() {
                     value={briefKeyword}
                     onChange={(e) => setBriefKeyword(e.target.value)}
                     placeholder="b2b lead nurturing"
-                    className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#17364A]/50 border border-[#75D2EE]/30 focus:border-[#167AA0] rounded-xl text-[#17364A] dark:text-white focus:outline-hidden"
+                    className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#111C16]/50 border border-[#9AE635]/30 focus:border-[#142E22] rounded-xl text-[#111C16] dark:text-white focus:outline-hidden"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#17364A] dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[#111C16] dark:text-slate-300 mb-1">
                     Target Word Count
                   </label>
                   <input
@@ -414,13 +414,13 @@ export default function SeoOnPagePage() {
                     value={briefWordCount}
                     onChange={(e) => setBriefWordCount(e.target.value)}
                     placeholder="1500"
-                    className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#17364A]/50 border border-[#75D2EE]/30 focus:border-[#167AA0] rounded-xl text-[#17364A] dark:text-white focus:outline-hidden"
+                    className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#111C16]/50 border border-[#9AE635]/30 focus:border-[#142E22] rounded-xl text-[#111C16] dark:text-white focus:outline-hidden"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#17364A] dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#111C16] dark:text-slate-300 mb-1">
                   Target Publication URL
                 </label>
                 <input
@@ -428,12 +428,12 @@ export default function SeoOnPagePage() {
                   value={briefUrl}
                   onChange={(e) => setBriefUrl(e.target.value)}
                   placeholder="https://example.com/blog/lead-nurturing"
-                  className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#17364A]/50 border border-[#75D2EE]/30 focus:border-[#167AA0] rounded-xl text-[#17364A] dark:text-white focus:outline-hidden"
+                  className="w-full px-3 py-2 text-xs bg-white/70 dark:bg-[#111C16]/50 border border-[#9AE635]/30 focus:border-[#142E22] rounded-xl text-[#111C16] dark:text-white focus:outline-hidden"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#17364A] dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#111C16] dark:text-slate-300 mb-1">
                   Content Outline / Topic Headings
                 </label>
                 <textarea
@@ -441,7 +441,7 @@ export default function SeoOnPagePage() {
                   value={briefOutline}
                   onChange={(e) => setBriefOutline(e.target.value)}
                   placeholder="- H2: What is B2B Lead Nurturing?\n- H2: 5 Best Email Sequences\n- H2: Measuring Attribution"
-                  className="w-full px-3 py-2 text-xs font-mono bg-white/70 dark:bg-[#17364A]/50 border border-[#75D2EE]/30 focus:border-[#167AA0] rounded-xl text-[#17364A] dark:text-white focus:outline-hidden"
+                  className="w-full px-3 py-2 text-xs font-mono bg-white/70 dark:bg-[#111C16]/50 border border-[#9AE635]/30 focus:border-[#142E22] rounded-xl text-[#111C16] dark:text-white focus:outline-hidden"
                 />
               </div>
 
@@ -449,14 +449,14 @@ export default function SeoOnPagePage() {
                 <button
                   type="button"
                   onClick={() => setIsBriefModalOpen(false)}
-                  className="px-3 py-1.5 text-xs text-[#526D7D] rounded-xl hover:bg-[#D7F1FA]/40 transition-colors"
+                  className="px-3 py-1.5 text-xs text-[#526058] rounded-xl hover:bg-[#EBF7D8]/40 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingBrief}
-                  className="px-4 py-2 bg-[#167AA0] hover:bg-[#0E526E] text-white text-xs font-semibold rounded-xl shadow-sm transition glass-button-press"
+                  className="px-4 py-2 bg-[#142E22] hover:bg-[#0E2218] text-white text-xs font-semibold rounded-xl shadow-sm transition glass-button-press"
                 >
                   {savingBrief ? 'Creating...' : 'Save Content Brief'}
                 </button>

@@ -36,12 +36,12 @@ export function FormEmbedModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 animate-in fade-in duration-200">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl flex flex-col overflow-hidden">
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <div className="p-2 rounded-xl bg-[#2E5A14] text-[#2E5A14] dark:text-[#9AE635]">
               <Code className="w-5 h-5" />
             </div>
             <div>
@@ -67,14 +67,14 @@ export function FormEmbedModal({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                <Globe className="w-4 h-4 text-indigo-500" />
+                <Globe className="w-4 h-4 text-[#4A5951]" />
                 Direct Public URL
               </label>
               <a
                 href={`/f/${form.slug}`}
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs font-medium text-indigo-600 hover:underline flex items-center gap-1"
+                className="text-xs font-medium text-[#2E5A14] hover:underline flex items-center gap-1"
               >
                 Open Preview <ExternalLink className="w-3 h-3" />
               </a>
@@ -89,7 +89,7 @@ export function FormEmbedModal({
               <button
                 type="button"
                 onClick={() => copyToClipboard(directUrl, 'url')}
-                className="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shrink-0"
+                className="px-3 py-2 bg-[#142E22] hover:bg-[#1C3D2D] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shrink-0"
               >
                 {copiedType === 'url' ? (
                   <>
@@ -113,7 +113,7 @@ export function FormEmbedModal({
               <button
                 type="button"
                 onClick={() => copyToClipboard(iframeSnippet, 'iframe')}
-                className="text-xs text-indigo-600 hover:text-indigo-500 font-semibold flex items-center gap-1"
+                className="text-xs text-[#2E5A14] hover:text-[#4A5951] font-semibold flex items-center gap-1"
               >
                 {copiedType === 'iframe' ? (
                   <>
@@ -140,7 +140,7 @@ export function FormEmbedModal({
               <button
                 type="button"
                 onClick={() => copyToClipboard(htmlFormSnippet, 'html')}
-                className="text-xs text-indigo-600 hover:text-indigo-500 font-semibold flex items-center gap-1"
+                className="text-xs text-[#2E5A14] hover:text-[#4A5951] font-semibold flex items-center gap-1"
               >
                 {copiedType === 'html' ? (
                   <>

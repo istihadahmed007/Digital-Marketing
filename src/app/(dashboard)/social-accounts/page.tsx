@@ -91,25 +91,25 @@ export default function SocialAccountsPage() {
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#75D2EE]/25">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#9AE635]/25">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#D7F1FA] text-[#167AA0] dark:bg-[#167AA0]/30 dark:text-[#75D2EE] border border-[#75D2EE]/40 flex items-center gap-1">
+            <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#EBF7D8] text-[#142E22] dark:bg-[#142E22]/30 dark:text-[#9AE635] border border-[#9AE635]/40 flex items-center gap-1">
               <Share2 className="w-3.5 h-3.5" />
               Connected Social Accounts
             </span>
-            <h1 className="text-2xl font-black tracking-tight text-[#17364A] dark:text-white">
+            <h1 className="text-2xl font-black tracking-tight text-[#111C16] dark:text-white">
               Social Channels &amp; OAuth Accounts
             </h1>
           </div>
-          <p className="text-xs text-[#526D7D] dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
+          <p className="text-xs text-[#526058] dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
             Manage authenticated platform connections, review granted API permissions, and access direct publishing endpoints.
           </p>
         </div>
 
         <Link
           href="/calendar"
-          className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-[#167AA0] hover:bg-[#0E526E] text-white transition shadow-xs glass-button-press"
+          className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-[#142E22] hover:bg-[#0E2218] text-white transition shadow-xs glass-button-press"
         >
           <span>Open Publishing Calendar</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -121,16 +121,16 @@ export default function SocialAccountsPage() {
         {channels.map((chan) => (
           <div
             key={chan.id}
-            className="glass-panel p-5 rounded-2xl border border-[#75D2EE]/50 shadow-xs flex flex-col justify-between preview-tile-3d space-y-4"
+            className="glass-panel p-5 rounded-2xl border border-[#9AE635]/50 shadow-xs flex flex-col justify-between preview-tile-3d space-y-4"
           >
             <div>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-bold text-[#17364A] dark:text-white">
+                  <h3 className="text-sm font-bold text-[#111C16] dark:text-white">
                     {chan.name}
                   </h3>
                   {chan.connectedAccount && (
-                    <span className="text-[11px] font-mono text-[#167AA0] dark:text-[#75D2EE] block mt-0.5">
+                    <span className="text-[11px] font-mono text-[#142E22] dark:text-[#9AE635] block mt-0.5">
                       {chan.connectedAccount}
                     </span>
                   )}
@@ -147,19 +147,19 @@ export default function SocialAccountsPage() {
                 </span>
               </div>
 
-              <p className="text-xs text-[#526D7D] dark:text-slate-400 mt-2 leading-relaxed">
+              <p className="text-xs text-[#526058] dark:text-slate-400 mt-2 leading-relaxed">
                 {chan.notes}
               </p>
 
-              <div className="mt-3 pt-3 border-t border-[#75D2EE]/20 space-y-1">
-                <span className="text-[10px] font-bold text-[#526D7D] uppercase tracking-wider block">
+              <div className="mt-3 pt-3 border-t border-[#9AE635]/20 space-y-1">
+                <span className="text-[10px] font-bold text-[#526058] uppercase tracking-wider block">
                   Granted API Scopes
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {chan.scopes.map((scope, idx) => (
                     <span
                       key={idx}
-                      className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/70 dark:bg-slate-800 border border-[#75D2EE]/25 text-[#17364A] dark:text-slate-300"
+                      className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/70 dark:bg-slate-800 border border-[#9AE635]/25 text-[#111C16] dark:text-slate-300"
                     >
                       {scope.replace('https://www.googleapis.com/auth/', '')}
                     </span>
@@ -168,15 +168,15 @@ export default function SocialAccountsPage() {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[#75D2EE]/20 flex items-center justify-between text-xs">
-              <span className="text-[#526D7D] flex items-center gap-1 text-[11px]">
+            <div className="pt-3 border-t border-[#9AE635]/20 flex items-center justify-between text-xs">
+              <span className="text-[#526058] flex items-center gap-1 text-[11px]">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                 Zero simulated tokens
               </span>
 
               <Link
                 href={chan.actionHref}
-                className="font-bold text-[#167AA0] dark:text-[#75D2EE] hover:underline flex items-center gap-0.5"
+                className="font-bold text-[#142E22] dark:text-[#9AE635] hover:underline flex items-center gap-0.5"
               >
                 <span>{chan.status === 'connected' ? 'Configure' : 'Connect'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />

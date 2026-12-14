@@ -99,14 +99,14 @@ export default function ReportsPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#EBF7D8] text-[#2E5A14] border border-[#E5EAE7]">
             <FileText className="w-3.5 h-3.5" />
             Azraq Trips Analytics &amp; Reports
           </span>
-          <h1 className="text-2xl font-bold text-[#17364A] mt-1.5">
+          <h1 className="text-2xl font-bold text-[#111C16] mt-1.5">
             Business Intelligence &amp; Financial Reports
           </h1>
-          <p className="text-sm text-[#526D7D] mt-0.5">
+          <p className="text-sm text-[#526058] mt-0.5">
             Verified travel profitability, visa pipeline throughput, receivables, expenses, and authentic marketing telemetry.
           </p>
         </div>
@@ -125,7 +125,7 @@ export default function ReportsPage() {
                 key={opt.id}
                 onClick={() => setDateRange(opt.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  dateRange === opt.id ? 'bg-blue-700 text-white' : 'text-[#526D7D] hover:text-[#17364A]'
+                  dateRange === opt.id ? 'bg-[#142E22] text-white' : 'text-[#526058] hover:text-[#111C16]'
                 }`}
               >
                 {opt.label}
@@ -135,7 +135,7 @@ export default function ReportsPage() {
 
           <button
             onClick={() => loadData(dateRange)}
-            className="p-2 rounded-xl bg-white border border-slate-200 text-[#526D7D] hover:text-blue-700 cursor-pointer"
+            className="p-2 rounded-xl bg-white border border-slate-200 text-[#526058] hover:text-[#142E22] cursor-pointer"
             title="Refresh reports"
           >
             <RefreshCw className="w-4 h-4" />
@@ -144,15 +144,15 @@ export default function ReportsPage() {
           <button
             onClick={handleExportCsv}
             disabled={!erpReport}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-200 text-[#17364A] hover:bg-sky-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-200 text-[#111C16] hover:bg-[#EBF7D8] cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-blue-600" />
+            <Download className="w-3.5 h-3.5 text-[#2E5A14]" />
             Export CSV
           </button>
 
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-blue-700 hover:bg-blue-800 text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#142E22] hover:bg-[#1C3D2D] text-white cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
             Print / PDF
@@ -162,21 +162,21 @@ export default function ReportsPage() {
 
       {loading || !erpReport ? (
         <div className="flex flex-col items-center justify-center p-20 glass-panel rounded-2xl">
-          <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-3" />
-          <p className="text-xs text-[#526D7D]">Compiling verified business analytics...</p>
+          <Loader2 className="w-8 h-8 text-[#2E5A14] animate-spin mb-3" />
+          <p className="text-xs text-[#526058]">Compiling verified business analytics...</p>
         </div>
       ) : (
         <div className="space-y-6">
           {/* Financial & Receivables Summary */}
           <div className="glass-panel-opaque rounded-2xl p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-[#17364A] flex items-center gap-2">
-                <DollarSign className="w-4 h-4 text-blue-600" />
+              <h2 className="text-base font-bold text-[#111C16] flex items-center gap-2">
+                <DollarSign className="w-4 h-4 text-[#2E5A14]" />
                 Financial &amp; Receivables Summary ({erpReport.dateRangeLabel})
               </h2>
               <Link
                 href="/accounting"
-                className="text-xs font-semibold text-blue-700 hover:underline flex items-center gap-1"
+                className="text-xs font-semibold text-[#2E5A14] hover:underline flex items-center gap-1"
               >
                 Full P&amp;L &amp; Cash-Flow Ledger <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -184,8 +184,8 @@ export default function ReportsPage() {
 
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-[11px] font-semibold text-[#526D7D]">Total Billed</span>
-                <p className="text-base font-bold text-[#17364A] mt-1">
+                <span className="text-[11px] font-semibold text-[#526058]">Total Billed</span>
+                <p className="text-base font-bold text-[#111C16] mt-1">
                   {formatBdt(erpReport.financeSummary.totalBilledBdt)}
                 </p>
               </div>
@@ -208,14 +208,14 @@ export default function ReportsPage() {
                 </p>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-[11px] font-semibold text-[#526D7D]">Expenses</span>
-                <p className="text-base font-bold text-[#17364A] mt-1">
+                <span className="text-[11px] font-semibold text-[#526058]">Expenses</span>
+                <p className="text-base font-bold text-[#111C16] mt-1">
                   {formatBdt(erpReport.financeSummary.totalExpensesBdt)}
                 </p>
               </div>
-              <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200">
-                <span className="text-[11px] font-semibold text-blue-700">Supplier Payables</span>
-                <p className="text-base font-bold text-blue-900 mt-1">
+              <div className="p-3.5 rounded-xl bg-[#EBF7D8] border border-[#E5EAE7]">
+                <span className="text-[11px] font-semibold text-[#2E5A14]">Supplier Payables</span>
+                <p className="text-base font-bold text-[#2E5A14] mt-1">
                   {formatBdt(erpReport.financeSummary.unpaidSupplierPayablesBdt)}
                 </p>
               </div>
@@ -227,8 +227,8 @@ export default function ReportsPage() {
             {/* Booking Profitability */}
             <div className="glass-panel-opaque rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-[#17364A] flex items-center gap-2">
-                  <Plane className="w-4 h-4 text-blue-600" />
+                <h2 className="text-base font-bold text-[#111C16] flex items-center gap-2">
+                  <Plane className="w-4 h-4 text-[#2E5A14]" />
                   Booking Profitability ({erpReport.dateRangeLabel})
                 </h2>
                 <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -238,14 +238,14 @@ export default function ReportsPage() {
 
               <div className="grid grid-cols-3 gap-3 text-xs">
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[#526D7D]">Selling Value</span>
-                  <p className="text-sm font-bold text-[#17364A] mt-1">
+                  <span className="text-[#526058]">Selling Value</span>
+                  <p className="text-sm font-bold text-[#111C16] mt-1">
                     {formatBdt(erpReport.bookingSummary.totalSellingBdt)}
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[#526D7D]">Supplier Cost</span>
-                  <p className="text-sm font-bold text-[#17364A] mt-1">
+                  <span className="text-[#526058]">Supplier Cost</span>
+                  <p className="text-sm font-bold text-[#111C16] mt-1">
                     {formatBdt(erpReport.bookingSummary.totalSupplierCostBdt)}
                   </p>
                 </div>
@@ -258,17 +258,17 @@ export default function ReportsPage() {
               </div>
 
               {erpReport.bookingSummary.byType.length === 0 ? (
-                <p className="text-xs text-[#526D7D] py-4 text-center">
+                <p className="text-xs text-[#526058] py-4 text-center">
                   No booking records in this date window.
                 </p>
               ) : (
                 <div className="divide-y divide-slate-100 text-xs">
                   {erpReport.bookingSummary.byType.map((row) => (
                     <div key={row.type} className="py-2.5 flex items-center justify-between">
-                      <span className="font-semibold capitalize text-[#17364A]">
+                      <span className="font-semibold capitalize text-[#111C16]">
                         {row.type.replace(/_/g, ' ')} ({row.count})
                       </span>
-                      <span className="font-mono text-[#526D7D]">
+                      <span className="font-mono text-[#526058]">
                         Rev {formatBdt(row.revenueBdt)} • Profit{' '}
                         <strong className="text-emerald-700">{formatBdt(row.profitBdt)}</strong>
                       </span>
@@ -281,19 +281,19 @@ export default function ReportsPage() {
             {/* Visa & Quotation Pipeline */}
             <div className="glass-panel-opaque rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-[#17364A] flex items-center gap-2">
-                  <Stamp className="w-4 h-4 text-blue-600" />
+                <h2 className="text-base font-bold text-[#111C16] flex items-center gap-2">
+                  <Stamp className="w-4 h-4 text-[#2E5A14]" />
                   Visa &amp; Quotation Performance
                 </h2>
-                <span className="text-xs font-semibold text-blue-700">
+                <span className="text-xs font-semibold text-[#2E5A14]">
                   Quote Acceptance: {erpReport.quotationSummary.conversionRate}%
                 </span>
               </div>
 
               <div className="grid grid-cols-3 gap-3 text-xs">
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[#526D7D]">Visas Filed</span>
-                  <p className="text-sm font-bold text-[#17364A] mt-1">
+                  <span className="text-[#526058]">Visas Filed</span>
+                  <p className="text-sm font-bold text-[#111C16] mt-1">
                     {erpReport.visaSummary.totalApplications} ({erpReport.visaSummary.pendingCount} pending)
                   </p>
                 </div>
@@ -303,26 +303,26 @@ export default function ReportsPage() {
                     {erpReport.visaSummary.approvedCount}
                   </p>
                 </div>
-                <div className="p-3 rounded-xl bg-blue-50 border border-blue-200">
-                  <span className="text-blue-700">Visa Service Fees</span>
-                  <p className="text-sm font-bold text-blue-900 mt-1">
+                <div className="p-3 rounded-xl bg-[#EBF7D8] border border-[#E5EAE7]">
+                  <span className="text-[#2E5A14]">Visa Service Fees</span>
+                  <p className="text-sm font-bold text-[#2E5A14] mt-1">
                     {formatBdt(erpReport.visaSummary.totalServiceFeesBdt)}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#526D7D]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#526058]">
                   Applications by Stage
                 </span>
                 {erpReport.visaSummary.byStage.length === 0 ? (
-                  <p className="text-xs text-[#526D7D]">No visa applications recorded yet.</p>
+                  <p className="text-xs text-[#526058]">No visa applications recorded yet.</p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {erpReport.visaSummary.byStage.map((st) => (
                       <span
                         key={st.stage}
-                        className="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-medium text-[#17364A]"
+                        className="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-medium text-[#111C16]"
                       >
                         {st.stage.replace(/_/g, ' ')}: <strong>{st.count}</strong>
                       </span>
@@ -337,13 +337,13 @@ export default function ReportsPage() {
           {mktReport && (
             <div className="glass-panel-opaque rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-[#17364A] flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-blue-600" />
+                <h2 className="text-base font-bold text-[#111C16] flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-[#2E5A14]" />
                   Marketing Telemetry (Real Provider Data Only)
                 </h2>
                 <Link
                   href="/marketing"
-                  className="text-xs font-semibold text-blue-700 hover:underline flex items-center gap-1"
+                  className="text-xs font-semibold text-[#2E5A14] hover:underline flex items-center gap-1"
                 >
                   Marketing Hub <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
@@ -351,41 +351,41 @@ export default function ReportsPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                  <div className="flex items-center justify-between font-semibold text-[#17364A]">
+                  <div className="flex items-center justify-between font-semibold text-[#111C16]">
                     <span className="flex items-center gap-1.5">
-                      <Globe className="w-4 h-4 text-blue-600" />
+                      <Globe className="w-4 h-4 text-[#2E5A14]" />
                       Google Analytics 4
                     </span>
-                    <span className="uppercase text-[10px] font-bold text-blue-700">
+                    <span className="uppercase text-[10px] font-bold text-[#2E5A14]">
                       {mktReport.websiteSessions.status}
                     </span>
                   </div>
                   {mktReport.websiteSessions.status === 'connected' ? (
-                    <p className="text-lg font-bold text-[#17364A]">
+                    <p className="text-lg font-bold text-[#111C16]">
                       {mktReport.websiteSessions.value.totalSessions.toLocaleString()} sessions
                     </p>
                   ) : (
-                    <p className="text-[#526D7D]">{mktReport.websiteSessions.statusMessage}</p>
+                    <p className="text-[#526058]">{mktReport.websiteSessions.statusMessage}</p>
                   )}
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                  <div className="flex items-center justify-between font-semibold text-[#17364A]">
+                  <div className="flex items-center justify-between font-semibold text-[#111C16]">
                     <span className="flex items-center gap-1.5">
-                      <Search className="w-4 h-4 text-blue-600" />
+                      <Search className="w-4 h-4 text-[#2E5A14]" />
                       Google Search Console
                     </span>
-                    <span className="uppercase text-[10px] font-bold text-blue-700">
+                    <span className="uppercase text-[10px] font-bold text-[#2E5A14]">
                       {mktReport.organicSearch.status}
                     </span>
                   </div>
                   {mktReport.organicSearch.status === 'connected' ? (
-                    <p className="text-lg font-bold text-[#17364A]">
+                    <p className="text-lg font-bold text-[#111C16]">
                       {mktReport.organicSearch.value.clicks.toLocaleString()} clicks /{' '}
                       {mktReport.organicSearch.value.impressions.toLocaleString()} impressions
                     </p>
                   ) : (
-                    <p className="text-[#526D7D]">{mktReport.organicSearch.statusMessage}</p>
+                    <p className="text-[#526058]">{mktReport.organicSearch.statusMessage}</p>
                   )}
                 </div>
               </div>

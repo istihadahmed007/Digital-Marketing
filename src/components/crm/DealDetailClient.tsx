@@ -62,12 +62,12 @@ export function DealDetailClient({
               </h2>
             </div>
 
-            <div className="p-4 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 flex items-center justify-between">
+            <div className="p-4 rounded-xl bg-[#EBF7D8] dark:bg-[#1F3A2A] border border-[#E5EAE7] dark:border-white/15 flex items-center justify-between">
               <div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                   Deal Value
                 </p>
-                <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+                <p className="text-2xl font-bold text-[#2E5A14] dark:text-[#9AE635]">
                   {deal.currency} {deal.amount.toLocaleString()}
                 </p>
               </div>
@@ -101,7 +101,7 @@ export function DealDetailClient({
                   </span>
                   <Link
                     href={`/companies/${deal.company.id}`}
-                    className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                    className="font-semibold text-[#2E5A14] dark:text-[#9AE635] hover:underline"
                   >
                     {deal.company.name}
                   </Link>
@@ -116,7 +116,7 @@ export function DealDetailClient({
                   </span>
                   <Link
                     href={`/contacts/${deal.contact.id}`}
-                    className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                    className="font-semibold text-[#2E5A14] dark:text-[#9AE635] hover:underline"
                   >
                     {deal.contact.first_name} {deal.contact.last_name}
                   </Link>
@@ -128,7 +128,7 @@ export function DealDetailClient({
           {/* Stage Transition History Card */}
           <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs space-y-4">
             <div className="flex items-center gap-2">
-              <History className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <History className="w-4 h-4 text-[#2E5A14] dark:text-[#9AE635]" />
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Stage Transition History
               </h3>
@@ -142,11 +142,11 @@ export function DealDetailClient({
               <div className="space-y-3 relative before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-100 dark:before:bg-slate-800">
                 {stageHistory.map((sh: any) => (
                   <div key={sh.id} className="relative pl-6 text-xs space-y-1">
-                    <div className="absolute left-1 top-1.5 w-2.5 h-2.5 rounded-full bg-indigo-600 dark:bg-indigo-400 ring-4 ring-white dark:ring-slate-900" />
+                    <div className="absolute left-1 top-1.5 w-2.5 h-2.5 rounded-full bg-[#142E22] dark:bg-[#9AE635] ring-4 ring-white dark:ring-[#16231C]" />
                     <div className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-200">
                       <span className="capitalize">{sh.from_stage ? sh.from_stage.replace('_', ' ') : 'Initial'}</span>
                       <ArrowRight className="w-3 h-3 text-slate-400" />
-                      <span className="capitalize font-bold text-indigo-600 dark:text-indigo-400">
+                      <span className="capitalize font-bold text-[#2E5A14] dark:text-[#9AE635]">
                         {sh.to_stage.replace('_', ' ')}
                       </span>
                     </div>

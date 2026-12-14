@@ -87,12 +87,12 @@ export function AiAssistantModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55">
       <div className="w-full max-w-xl glass-panel-opaque overflow-hidden flex flex-col max-h-[86vh]">
         {/* Header */}
         <div className="p-4 px-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#142E22] text-white flex items-center justify-center">
               <Bot className="w-4 h-4" />
             </div>
             <div>
@@ -127,7 +127,7 @@ export function AiAssistantModal({
                     setPrompt(q);
                     handleAsk(q);
                   }}
-                  className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-blue-50/70 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-blue-500 hover:text-blue-700 transition text-left cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#EBF7D8] dark:bg-slate-800 border border-[#E5EAE7] dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-[#B8C7BE] hover:text-[#142E22] transition text-left cursor-pointer"
                 >
                   {q}
                 </button>
@@ -136,7 +136,7 @@ export function AiAssistantModal({
           </div>
 
           {loading && (
-            <div className="p-5 rounded-2xl bg-blue-50/60 dark:bg-slate-800/50 border border-blue-100 flex items-center justify-center gap-2 text-xs text-blue-700 font-semibold">
+            <div className="p-5 rounded-2xl bg-[#EBF7D8] dark:bg-slate-800/50 border border-[#E5EAE7] flex items-center justify-center gap-2 text-xs text-[#2E5A14] font-semibold">
               <Loader2 className="w-4 h-4 animate-spin" />
               <span>Querying authorized workspace records...</span>
             </div>
