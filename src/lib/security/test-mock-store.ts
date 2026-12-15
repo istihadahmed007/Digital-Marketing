@@ -35,6 +35,15 @@ import {
   ErpNotification,
   SecurityAuditLog,
 } from '@/lib/types/erp';
+import {
+  IntegrationConnection,
+  IntegrationResource,
+  IntegrationCredentialRecord,
+  IntegrationWebhookEndpointRecord,
+  IntegrationEvent,
+  IntegrationJob,
+  IntegrationDeliveryLog,
+} from '@/lib/types/nexusconnect';
 
 export interface TestMockStore {
   projects: Map<string, ShortsProject[]>;
@@ -75,6 +84,14 @@ export interface TestMockStore {
   workflowExecutions: Map<string, WorkflowExecution[]>;
   workflowNodeExecutions: Map<string, WorkflowNodeExecution[]>;
   workflowActionIdempotency: Map<string, Map<string, Record<string, any>>>;
+  // NexusConnect Phase 0 test-only collections
+  ncConnections: Map<string, IntegrationConnection[]>;
+  ncResources: Map<string, IntegrationResource[]>;
+  ncCredentials: Map<string, IntegrationCredentialRecord[]>;
+  ncWebhookEndpoints: Map<string, IntegrationWebhookEndpointRecord[]>;
+  ncEvents: Map<string, IntegrationEvent[]>;
+  ncJobs: Map<string, IntegrationJob[]>;
+  ncDeliveryLogs: Map<string, IntegrationDeliveryLog[]>;
 }
 
 let currentTestStore: TestMockStore | null = null;
@@ -118,6 +135,13 @@ function createEmptyStore(): TestMockStore {
     workflowExecutions: new Map(),
     workflowNodeExecutions: new Map(),
     workflowActionIdempotency: new Map(),
+    ncConnections: new Map(),
+    ncResources: new Map(),
+    ncCredentials: new Map(),
+    ncWebhookEndpoints: new Map(),
+    ncEvents: new Map(),
+    ncJobs: new Map(),
+    ncDeliveryLogs: new Map(),
   };
 }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Integration, IntegrationProvider } from '@/lib/types/crm';
 import {
   getIntegrations,
@@ -8,6 +8,7 @@ import {
   syncMautic,
   testWebhook,
 } from '@/lib/actions/integrations';
+import { NexusConnectCenter } from '@/components/integrations/NexusConnectCenter';
 import {
   Plug,
   CheckCircle2,
@@ -17,14 +18,11 @@ import {
   Globe,
   Settings,
   Send,
-  Sliders,
-  ExternalLink,
   MessageSquare,
   Mail,
   Share2,
   CreditCard,
   X,
-  Check,
 } from 'lucide-react';
 
 export default function IntegrationsPage() {
@@ -37,7 +35,6 @@ export default function IntegrationsPage() {
     }
     return 'ws-default';
   });
-  const [loading, setLoading] = useState(true);
 
   // Modal configuration
   const [selectedProvider, setSelectedProvider] = useState<IntegrationProvider | null>(null);
@@ -49,21 +46,27 @@ export default function IntegrationsPage() {
   const [mauticSyncing, setMauticSyncing] = useState(false);
   const [webhookTesting, setWebhookTesting] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const fetchIntegrationsData = async (wsId: string) => {
-    setLoading(true);
+  const fetchIntegrationsData = useCallback(async (wsId: string) => {
     try {
       const data = await getIntegrations(wsId);
       setIntegrations(data);
     } catch (err) {
       console.error(err);
-    } finally {
-      setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchIntegrationsData(workspaceId);
+    let active = true;
+    getIntegrations(workspaceId)
+      .then((data) => {
+        if (active) setIntegrations(data);
+      })
+      .catch((err) => console.error(err));
+    return () => {
+      active = false;
+    };
   }, [workspaceId]);
 
   const providerCatalog: Array<{
@@ -213,6 +216,7 @@ export default function IntegrationsPage() {
     if (!selectedProvider) return;
 
     setSavingConfig(true);
+    setErrorMessage(null);
     const providerMeta = providerCatalog.find((p) => p.id === selectedProvider);
 
     try {
@@ -229,10 +233,10 @@ export default function IntegrationsPage() {
         setSelectedProvider(null);
         setFeedbackMessage(`Integration settings for ${providerMeta?.name} saved successfully.`);
       } else {
-        alert(res.error || 'Failed to save configuration');
+        setErrorMessage(res.error || 'Failed to save configuration.');
       }
     } catch (err: any) {
-      alert(err.message || 'Error saving configuration');
+      setErrorMessage(err.message || 'Error saving configuration.');
     } finally {
       setSavingConfig(false);
       setTimeout(() => setFeedbackMessage(null), 4000);
@@ -241,16 +245,17 @@ export default function IntegrationsPage() {
 
   const handleMauticSync = async () => {
     setMauticSyncing(true);
+    setErrorMessage(null);
     try {
       const res = await syncMautic(workspaceId);
       if (res.success) {
         setFeedbackMessage(res.message || 'Mautic sync complete.');
         await fetchIntegrationsData(workspaceId);
       } else {
-        alert(res.error || 'Mautic sync failed. Make sure the integration is enabled.');
+        setErrorMessage(res.error || 'Mautic sync failed. Make sure the integration is enabled.');
       }
     } catch (err: any) {
-      alert(err.message || 'Error during sync');
+      setErrorMessage(err.message || 'Error during sync');
     } finally {
       setMauticSyncing(false);
       setTimeout(() => setFeedbackMessage(null), 5000);
@@ -259,63 +264,55 @@ export default function IntegrationsPage() {
 
   const handleWebhookTest = async (endpointUrl: string) => {
     if (!endpointUrl) {
-      alert('Please configure a valid webhook endpoint URL first.');
-    } else {
-      setWebhookTesting(true);
-      try {
-        const res = await testWebhook(workspaceId, endpointUrl);
-        if (res.success) {
-          setFeedbackMessage(res.message || 'Webhook ping dispatched successfully.');
-        } else {
-          alert(res.error || 'Failed to ping webhook.');
-        }
-      } catch (err: any) {
-        alert(err.message || 'Error testing webhook');
-      } finally {
-        setWebhookTesting(false);
-        setTimeout(() => setFeedbackMessage(null), 5000);
+      setErrorMessage('Please configure a valid webhook endpoint URL first.');
+      return;
+    }
+    setWebhookTesting(true);
+    setErrorMessage(null);
+    try {
+      const res = await testWebhook(workspaceId, endpointUrl);
+      if (res.success) {
+        setFeedbackMessage(res.message || 'Webhook ping dispatched successfully.');
+      } else {
+        setErrorMessage(res.error || 'Failed to ping webhook.');
       }
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Error testing webhook');
+    } finally {
+      setWebhookTesting(false);
+      setTimeout(() => setFeedbackMessage(null), 5000);
     }
   };
 
   const activeProvider = providerCatalog.find((p) => p.id === selectedProvider);
+  const legacyActiveCount = integrations.filter((i) => i.is_enabled).length;
 
-  return (
-    <div className="space-y-8 animate-in fade-in duration-200">
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#9AE635]/15 text-[#142E22] dark:text-[#9AE635] border border-[#9AE635]/30">
-              Active Bridges
-            </span>
-            <h1 className="text-2xl font-bold tracking-tight text-[#111C16] dark:text-white">
-              Integrations & Marketing Bridges
-            </h1>
-          </div>
-          <p className="text-sm text-[#526058] dark:text-slate-300 mt-1">
-            Connect NexusMark CRM with marketing automation tools (Mautic), email delivery APIs (Resend), team chat, and custom webhooks.
-          </p>
-        </div>
-
-        <button
-          onClick={() => fetchIntegrationsData(workspaceId)}
-          className="p-2.5 text-[#526058] hover:text-[#142E22] dark:text-slate-300 dark:hover:text-white rounded-xl glass-panel hover:border-[#9AE635]/50 transition-all cursor-pointer"
-          title="Refresh Integrations"
-        >
-          <RefreshCw className="w-4 h-4" />
-        </button>
+  const legacyBridgesContent = (
+    <div className="space-y-5">
+      <div>
+        <h2 className="text-base font-bold text-[#111C16]">
+          Workspace Provider Bridges
+        </h2>
+        <p className="text-xs text-[#526058]">
+          Existing single-tenant provider connectors (Mautic, Resend, GA4, GSC, Paymently, n8n, Slack) preserved with encrypted credential masking.
+        </p>
       </div>
 
       {feedbackMessage && (
-        <div className="p-4 bg-emerald-500/10 dark:bg-emerald-950/40 border border-emerald-500/30 rounded-2xl flex items-center gap-2 text-sm text-emerald-800 dark:text-emerald-300 animate-in fade-in">
-          <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <div className="p-3.5 bg-[#EBF7D8] border border-[#9AE635] rounded-xl flex items-center gap-2 text-xs text-[#142E22]">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-[#142E22]" />
           <span>{feedbackMessage}</span>
         </div>
       )}
 
-      {/* Catalog Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {errorMessage && (
+        <div className="p-3.5 bg-[#FEE2E2] border border-[#FECACA] rounded-xl flex items-center gap-2 text-xs text-[#991B1B]">
+          <AlertCircle className="w-4 h-4 shrink-0 text-[#991B1B]" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {providerCatalog.map((item) => {
           const configEntry = integrations.find((i) => i.provider === item.id);
           const isEnabled = configEntry?.is_enabled || false;
@@ -324,50 +321,45 @@ export default function IntegrationsPage() {
           return (
             <div
               key={item.id}
-              className="glass-panel preview-tile-3d rounded-2xl p-6 flex flex-col justify-between"
+              className="rounded-xl border border-[#E5EAE7] bg-[#F7F9F8]/60 p-5 flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-start justify-between gap-3 mb-4">
+                <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-[#9AE635]/15 text-[#142E22] dark:text-[#9AE635] border border-[#9AE635]/25">
+                    <div className="p-2.5 rounded-xl bg-[#EBF7D8] text-[#142E22]">
                       <Icon className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-[#111C16] dark:text-white">
-                        {item.name}
-                      </h3>
-                      <span className="text-xs text-[#526058] dark:text-slate-400 font-medium">{item.category}</span>
+                      <h3 className="text-sm font-bold text-[#111C16]">{item.name}</h3>
+                      <span className="text-xs text-[#526058] font-medium">{item.category}</span>
                     </div>
                   </div>
 
                   <span
                     className={`px-2.5 py-0.5 text-xs font-semibold rounded-full border ${
                       isEnabled
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                        : 'bg-[#EBF7D8]/40 text-[#526058] border-[#9AE635]/20 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+                        ? 'bg-[#DCFCE7] text-[#166534] border-[#BBF7D0]'
+                        : 'bg-white text-[#526058] border-[#E5EAE7]'
                     }`}
                   >
                     {isEnabled ? 'Connected' : 'Not Configured'}
                   </span>
                 </div>
 
-                <p className="text-xs text-[#526058] dark:text-slate-300 leading-relaxed">
-                  {item.description}
-                </p>
+                <p className="text-xs text-[#526058] leading-relaxed">{item.description}</p>
 
                 {item.id === 'mautic' && configEntry?.last_synced_at && (
-                  <div className="mt-3 text-[11px] text-[#526058] dark:text-slate-400">
+                  <div className="mt-3 text-[11px] text-[#526058]">
                     Last synced: {new Date(configEntry.last_synced_at).toLocaleString()}
                   </div>
                 )}
               </div>
 
-              {/* Action Buttons */}
-              <div className="mt-6 pt-4 border-t border-[#9AE635]/20 dark:border-slate-800 flex items-center justify-between gap-2">
+              <div className="mt-5 pt-3 border-t border-[#E5EAE7] flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => handleOpenConfig(item.id)}
-                  className="px-3.5 py-2 bg-[#EBF7D8]/50 hover:bg-[#EBF7D8] text-[#142E22] dark:bg-slate-800/80 dark:hover:bg-slate-800 dark:text-[#9AE635] border border-[#9AE635]/30 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-3.5 py-2 bg-white hover:bg-[#EBF7D8] text-[#142E22] border border-[#D3DCD6] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
                 >
                   <Settings className="w-3.5 h-3.5" />
                   Configure
@@ -378,7 +370,7 @@ export default function IntegrationsPage() {
                     type="button"
                     onClick={handleMauticSync}
                     disabled={mauticSyncing}
-                    className="px-3.5 py-2 bg-[#142E22] hover:bg-[#0E2218] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-all disabled:opacity-60 cursor-pointer"
+                    className="px-3.5 py-2 bg-[#142E22] hover:bg-[#0E2218] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition disabled:opacity-60 cursor-pointer"
                   >
                     {mauticSyncing ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -394,7 +386,7 @@ export default function IntegrationsPage() {
                     type="button"
                     onClick={() => handleWebhookTest(configEntry?.config?.endpointUrl)}
                     disabled={webhookTesting}
-                    className="px-3.5 py-2 bg-[#142E22] hover:bg-[#0E2218] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-all disabled:opacity-60 cursor-pointer"
+                    className="px-3.5 py-2 bg-[#142E22] hover:bg-[#0E2218] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition disabled:opacity-60 cursor-pointer"
                   >
                     {webhookTesting ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -409,21 +401,38 @@ export default function IntegrationsPage() {
           );
         })}
       </div>
+    </div>
+  );
 
-      {/* Configuration Modal */}
+  return (
+    <div className="space-y-6">
+      <NexusConnectCenter
+        workspaceId={workspaceId}
+        legacyBridgesContent={legacyBridgesContent}
+        legacyActiveCount={legacyActiveCount}
+        onRefreshAll={() => fetchIntegrationsData(workspaceId)}
+      />
+
+      {/* Legacy Provider Configuration Modal */}
       {selectedProvider && activeProvider && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 animate-in fade-in duration-200">
-          <div className="glass-panel-opaque rounded-2xl w-full max-w-lg shadow-2xl flex flex-col overflow-hidden border border-[#9AE635]/40">
-            <div className="px-6 py-4 border-b border-[#9AE635]/20 dark:border-slate-800 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="legacy-config-title"
+            className="bg-white rounded-2xl w-full max-w-lg shadow-xl flex flex-col overflow-hidden border border-[#E5EAE7]"
+          >
+            <div className="px-6 py-4 border-b border-[#E5EAE7] flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-[#111C16] dark:text-white">
+                <h2 id="legacy-config-title" className="text-base font-bold text-[#111C16]">
                   Configure {activeProvider.name}
                 </h2>
-                <p className="text-xs text-[#526058] dark:text-slate-400">Enter API credentials and parameters</p>
+                <p className="text-xs text-[#526058]">Enter API credentials and parameters</p>
               </div>
               <button
+                type="button"
                 onClick={() => setSelectedProvider(null)}
-                className="p-1.5 rounded-lg text-[#526058] hover:text-[#111C16] dark:text-slate-400 dark:hover:text-white hover:bg-[#EBF7D8]/40 dark:hover:bg-slate-800 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-[#526058] hover:text-[#111C16] hover:bg-[#F2F5F3] transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -432,7 +441,7 @@ export default function IntegrationsPage() {
             <form onSubmit={handleSaveConfig} className="p-6 space-y-4">
               {activeProvider.fields.map((f) => (
                 <div key={f.key}>
-                  <label className="block text-xs font-semibold text-[#111C16] dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[#111C16] mb-1">
                     {f.label}
                   </label>
                   <input
@@ -442,17 +451,17 @@ export default function IntegrationsPage() {
                       setConfigForm((prev) => ({ ...prev, [f.key]: e.target.value }))
                     }
                     placeholder={f.placeholder}
-                    className="w-full px-3 py-2 text-xs bg-white/80 dark:bg-slate-800/80 border border-[#9AE635]/30 dark:border-slate-700 rounded-xl text-[#111C16] dark:text-slate-100 font-mono focus:outline-hidden focus:ring-2 focus:ring-[#142E22]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-[#D3DCD6] rounded-xl text-[#111C16] font-mono focus:outline-hidden focus:ring-2 focus:ring-[#142E22]"
                   />
                 </div>
               ))}
 
-              <div className="flex items-center justify-between p-3 bg-[#EBF7D8]/30 dark:bg-slate-800/40 rounded-xl border border-[#9AE635]/20 pt-3">
+              <div className="flex items-center justify-between p-3 bg-[#F7F9F8] rounded-xl border border-[#E5EAE7]">
                 <div>
-                  <span className="text-xs font-semibold text-[#111C16] dark:text-white">
+                  <span className="text-xs font-semibold text-[#111C16]">
                     Enable Integration
                   </span>
-                  <p className="text-[11px] text-[#526058] dark:text-slate-400">
+                  <p className="text-[11px] text-[#526058]">
                     Activate bi-directional synchronization or live webhooks
                   </p>
                 </div>
@@ -464,18 +473,18 @@ export default function IntegrationsPage() {
                 />
               </div>
 
-              <div className="pt-4 border-t border-[#9AE635]/20 dark:border-slate-800 flex justify-end gap-2">
+              <div className="pt-4 border-t border-[#E5EAE7] flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedProvider(null)}
-                  className="px-4 py-2 text-xs font-semibold text-[#526058] dark:text-slate-400 hover:bg-[#EBF7D8]/40 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-[#526058] hover:bg-[#F2F5F3] rounded-xl transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingConfig}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#142E22] hover:bg-[#0E2218] rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#142E22] hover:bg-[#0E2218] rounded-xl transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {savingConfig && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   Save Configuration
