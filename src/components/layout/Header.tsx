@@ -48,8 +48,16 @@ export function Header({
     getInternalNotifications(workspaceId).then((items) => {
       if (active) setNotifications(items);
     });
+    const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        getInternalNotifications(workspaceId).then((items) => {
+          if (active) setNotifications(items);
+        });
+      }
+    }, 30000);
     return () => {
       active = false;
+      clearInterval(interval);
     };
   }, [workspaceId]);
 

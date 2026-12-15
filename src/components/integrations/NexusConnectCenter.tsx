@@ -5,6 +5,7 @@ import {
   Activity,
   AlertCircle,
   CheckCircle2,
+  Code2,
   Copy,
   Database,
   Globe,
@@ -30,6 +31,7 @@ import {
   runNexusHealthCheckAction,
 } from '@/lib/actions/nexusconnect';
 import { IntegrationConnection, NexusResourceType } from '@/lib/types/nexusconnect';
+import { buildWebsiteSdkInstallSnippets } from '@/lib/integrations/nexusconnect/website-sdk';
 
 type ActiveTab = 'registry' | 'webhooks' | 'telemetry';
 
@@ -96,6 +98,12 @@ export function NexusConnectCenter({
   const [checkingHealthId, setCheckingHealthId] = useState<string | null>(null);
   const [issuingKeyConnId, setIssuingKeyConnId] = useState<string | null>(null);
   const [processingQueue, setProcessingQueue] = useState(false);
+
+  // Phase 1 Website SDK Install Modal
+  const [sdkModalConn, setSdkModalConn] = useState<IntegrationConnection | null>(null);
+  const [sdkTestApiKey, setSdkTestApiKey] = useState('');
+  const [sendingTestSdk, setSendingTestSdk] = useState(false);
+  const [sdkTestFeedback, setSdkTestFeedback] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -678,7 +686,23 @@ export function NexusConnectCenter({
                         <span className="text-[11px] text-[#526058]">
                           {connCreds.length} stored credential(s)
                         </span>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {conn.provider === 'website_sdk' && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSdkModalConn(conn);
+                                setSdkTestFeedback(null);
+                                if (revealedSecret?.value?.startsWith('nc_live_')) {
+                                  setSdkTestApiKey(revealedSecret.value);
+                                }
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-[#EBF7D8] hover:bg-[#DCF3BC] border border-[#9AE635] text-[#142E22] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                            >
+                              <Code2 className="w-3.5 h-3.5" />
+                              SDK Snippet
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => handleIssueApiKey(conn.id)}
@@ -718,14 +742,14 @@ export function NexusConnectCenter({
               <div className="rounded-xl border border-[#E5EAE7] bg-[#F7F9F8] p-4">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs font-bold text-[#142E22]">
-                    Phase 1 Foundation: Universal Website SDK
+                    Phase 1 Active: Universal Website SDK
                   </span>
-                  <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-[#EBF7D8] text-[#142E22]">
-                    Registry Ready
+                  <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-[#DCFCE7] text-[#166534]">
+                    Live Capture Active
                   </span>
                 </div>
                 <p className="text-xs text-[#526058]">
-                  Multi-domain website resources and scoped API-key authentication are active in Phase 0. Live browser embed capture script arrives in Phase 1.
+                  Embed <code className="font-mono">/api/integrations/sdk/nexus.js</code> on external websites with scoped <code className="font-mono">nc_live_*</code> API keys to capture visa requests, enquiries, and leads directly into CRM &amp; notifications.
                 </p>
               </div>
               <div className="rounded-xl border border-[#E5EAE7] bg-[#F7F9F8] p-4">
@@ -1318,6 +1342,173 @@ export function NexusConnectCenter({
           </div>
         </div>
       )}
+
+      {/* Phase 1 Website SDK Install & Test Modal */}
+      {sdkModalConn && (() => {
+        const originBase =
+          typeof window !== 'undefined' ? window.location.origin : 'https://digi.virtualtutor.com';
+        const connRes = resources.find(
+          (r) => r.connection_id === sdkModalConn.id && r.resource_type === 'website'
+        );
+        const snippets = buildWebsiteSdkInstallSnippets({
+          baseUrl: originBase,
+          apiKeyPlaceholder: sdkTestApiKey.trim() || 'YOUR_NC_LIVE_API_KEY',
+          resourceId: connRes?.id || null,
+        });
+
+        const handleSendTestVisaEvent = async () => {
+          const trimmedKey = sdkTestApiKey.trim();
+          if (!trimmedKey) {
+            setSdkTestFeedback('Paste an nc_live_* API key for this connection to run a live test.');
+            return;
+          }
+          setSendingTestSdk(true);
+          setSdkTestFeedback(null);
+          try {
+            const resp = await fetch('/api/integrations/sdk/collect', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': trimmedKey,
+              },
+              body: JSON.stringify({
+                event_type: 'visa.request',
+                event_id: `sdk_test_${Date.now()}`,
+                name: 'SDK Test Traveller',
+                email: `sdk-test-${Date.now()}@example.com`,
+                phone: '+8801711000000',
+                country: 'Malaysia',
+                visa_category: 'tourist',
+                requirements: 'Verification test visa request from Integration Center',
+                page_url: connRes?.identifier || sdkModalConn.config?.domain || originBase,
+              }),
+            });
+            const json = await resp.json().catch(() => ({}));
+            if (resp.ok && json.success) {
+              setSdkTestFeedback(
+                `Captured! Event ${json.eventId || ''} synced to CRM, Enquiries, and Dashboard Notifications.`
+              );
+              await loadData();
+            } else {
+              setSdkTestFeedback(json.error || `Request failed with HTTP ${resp.status}`);
+            }
+          } catch (err: any) {
+            setSdkTestFeedback(err?.message || 'Failed to reach /api/integrations/sdk/collect.');
+          } finally {
+            setSendingTestSdk(false);
+          }
+        };
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="nc-sdk-modal-title"
+              className="bg-white rounded-2xl border border-[#E5EAE7] w-full max-w-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col"
+            >
+              <div className="px-6 py-4 border-b border-[#E5EAE7] flex items-center justify-between">
+                <div>
+                  <h2 id="nc-sdk-modal-title" className="text-base font-bold text-[#111C16]">
+                    Install Universal Website SDK — {sdkModalConn.name}
+                  </h2>
+                  <p className="text-xs text-[#526058]">
+                    Allowlisted domain: {connRes?.identifier || sdkModalConn.config?.domain || 'Configured website'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSdkModalConn(null)}
+                  className="p-1.5 rounded-lg text-[#526058] hover:bg-[#F2F5F3] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-6 space-y-5 overflow-y-auto text-xs">
+                <div>
+                  <label className="block font-semibold text-[#111C16] mb-1">
+                    1. Paste your <code className="font-mono">nc_live_...</code> API Key (optional, populates snippet &amp; live test)
+                  </label>
+                  <input
+                    type="text"
+                    value={sdkTestApiKey}
+                    onChange={(e) => setSdkTestApiKey(e.target.value)}
+                    placeholder="nc_live_..."
+                    className="w-full px-3 py-2 rounded-xl border border-[#D3DCD6] font-mono text-[#111C16] focus:outline-hidden focus:ring-2 focus:ring-[#142E22]"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="font-semibold text-[#111C16]">
+                      2. Paste this <code className="font-mono">&lt;script&gt;</code> into your website&apos;s <code className="font-mono">&lt;head&gt;</code> or before <code className="font-mono">&lt;/body&gt;</code>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(snippets.scriptTag, 'SDK <script> tag')}
+                      className="px-2.5 py-1 rounded-lg bg-[#EBF7D8] hover:bg-[#DCF3BC] text-[#142E22] font-semibold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Copy className="w-3 h-3" />
+                      Copy Snippet
+                    </button>
+                  </div>
+                  <pre className="p-3.5 rounded-xl bg-[#111C16] text-[#EBF7D8] font-mono text-[11px] overflow-x-auto leading-relaxed">
+                    {snippets.scriptTag}
+                  </pre>
+                  <p className="text-[11px] text-[#526058] mt-1.5">
+                    Auto-captures HTML form submissions (detecting visa requests, enquiries, and leads) while skipping passwords &amp; card fields.
+                  </p>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="font-semibold text-[#111C16]">
+                      3. Or trigger directly from React / Next.js / Custom JS Visa Forms
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(snippets.visaJsExample, 'Visa JS call')}
+                      className="px-2.5 py-1 rounded-lg bg-[#F2F5F3] hover:bg-[#E5EAE7] text-[#111C16] font-semibold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Copy className="w-3 h-3" />
+                      Copy JS
+                    </button>
+                  </div>
+                  <pre className="p-3.5 rounded-xl bg-[#F7F9F8] border border-[#E5EAE7] text-[#111C16] font-mono text-[11px] overflow-x-auto leading-relaxed">
+                    {snippets.visaJsExample}
+                  </pre>
+                </div>
+
+                <div className="pt-2 border-t border-[#E5EAE7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="text-[11px] text-[#526058]">
+                    Endpoint: <code className="font-mono text-[#142E22]">{snippets.collectUrl}</code>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSendTestVisaEvent}
+                    disabled={sendingTestSdk}
+                    className="px-3.5 py-2 rounded-xl bg-[#142E22] hover:bg-[#0E2218] text-white font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-60 self-start"
+                  >
+                    {sendingTestSdk ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5" />
+                    )}
+                    Send Test Visa Request
+                  </button>
+                </div>
+
+                {sdkTestFeedback && (
+                  <div className="p-3 rounded-xl bg-[#EBF7D8] border border-[#9AE635] text-[#142E22] text-xs">
+                    {sdkTestFeedback}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

@@ -15,7 +15,7 @@ export interface ProviderCatalogEntry {
   description: string;
   supportsMultipleConnections: boolean;
   supportedResourceTypes: NexusResourceType[];
-  phaseReadiness: 'phase0_active' | 'phase1_foundation' | 'phase2_foundation';
+  phaseReadiness: 'phase0_active' | 'phase1_foundation' | 'phase1_active' | 'phase2_foundation';
   configFields: Array<{
     key: string;
     label: string;

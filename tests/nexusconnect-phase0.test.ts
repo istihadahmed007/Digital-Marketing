@@ -157,7 +157,8 @@ describe('NexusConnect Phase 0 — Universal Integration Engine', () => {
       apiKeyHint: null,
     });
     expect(phase1Contract.phase).toBe(1);
-    expect(phase1Contract.status).toBe('foundation_ready');
+    expect(phase1Contract.status).toBe('active');
+    expect(phase1Contract.scriptUrl).toBe('/api/integrations/sdk/nexus.js');
     expect(phase1Contract.ingestEndpointPath).toBe('/api/integrations/sdk/collect');
 
     const phase2Contract = getPhase2MetaOAuthContract();
@@ -541,7 +542,7 @@ describe('NexusConnect Phase 0 — Universal Integration Engine', () => {
     // Health check & adapter sanity
     const hc = await runConnectionHealthCheck(WS_A, connAction.connection!.id);
     expect(hc.success).toBe(true);
-    expect(getProviderAdapter('website_sdk').catalog.phaseReadiness).toBe('phase1_foundation');
+    expect(getProviderAdapter('website_sdk').catalog.phaseReadiness).toBe('phase1_active');
     expect(decryptSecret).toBeTypeOf('function');
   });
 });

@@ -1,6 +1,9 @@
 import crypto from 'crypto';
 import { getTestStore } from '@/lib/security/test-mock-store';
 import { executeWorkflowGraph } from '@/lib/automations/execution-engine';
+import { createNotificationRecord } from '@/lib/actions/notifications';
+import { DEFAULT_VISA_CHECKLIST } from '@/lib/erp/visa-defaults';
+import { EnquiryServiceType, VisaCategory } from '@/lib/types/erp';
 import { WorkflowGraph } from '@/lib/types/automation-flow';
 import {
   IntegrationConnection,
@@ -28,9 +31,57 @@ export interface DispatchEventResult {
   deduplicated: boolean;
   event?: IntegrationEvent;
   crmContactId?: string | null;
+  enquiryId?: string | null;
+  visaApplicationId?: string | null;
+  notificationId?: string | null;
   triggeredWorkflows: number;
   enqueuedJobs: number;
   error?: string;
+}
+
+const VALID_SERVICE_TYPES = new Set<EnquiryServiceType>([
+  'flight',
+  'hotel',
+  'tour_package',
+  'visa',
+  'umrah',
+  'corporate',
+  'custom',
+]);
+
+const VALID_VISA_CATEGORIES = new Set<VisaCategory>([
+  'tourist',
+  'business',
+  'student',
+  'work',
+  'medical',
+  'transit',
+  'umrah_hajj',
+  'family',
+]);
+
+function normalizeServiceType(raw?: string): EnquiryServiceType {
+  const lower = (raw || '').trim().toLowerCase() as EnquiryServiceType;
+  if (VALID_SERVICE_TYPES.has(lower)) return lower;
+  if (lower.includes('visa')) return 'visa';
+  if (lower.includes('umrah') || lower.includes('hajj')) return 'umrah';
+  if (lower.includes('flight') || lower.includes('air')) return 'flight';
+  if (lower.includes('hotel')) return 'hotel';
+  if (lower.includes('tour') || lower.includes('package')) return 'tour_package';
+  return 'custom';
+}
+
+function normalizeVisaCategory(raw?: string): VisaCategory {
+  const lower = (raw || '').trim().toLowerCase() as VisaCategory;
+  if (VALID_VISA_CATEGORIES.has(lower)) return lower;
+  if (lower.includes('umrah') || lower.includes('hajj')) return 'umrah_hajj';
+  if (lower.includes('business')) return 'business';
+  if (lower.includes('student') || lower.includes('study')) return 'student';
+  if (lower.includes('work') || lower.includes('employment')) return 'work';
+  if (lower.includes('medical')) return 'medical';
+  if (lower.includes('transit')) return 'transit';
+  if (lower.includes('family')) return 'family';
+  return 'tourist';
 }
 
 /**
@@ -169,16 +220,37 @@ export async function ingestAndDispatchIntegrationEvent(
   }
 
   let crmContactId: string | null = null;
-  const shouldSyncCrm =
-    params.autoSyncCrm ?? Boolean(params.connection?.config?.autoSyncCrm);
+  let enquiryId: string | null = null;
+  let visaApplicationId: string | null = null;
+  let notificationId: string | null = null;
 
-  // 1. Bridge to existing CRM contacts & activities when normalized payload contains a contact email
-  if (shouldSyncCrm && normalized.contact?.email) {
+  const shouldSyncCrm =
+    params.autoSyncCrm ??
+    (params.provider === 'website_sdk'
+      ? params.connection?.config?.autoSyncCrm !== false
+      : Boolean(params.connection?.config?.autoSyncCrm));
+
+  // 1. Bridge to existing CRM contacts & activities when normalized payload contains contact details
+  if (shouldSyncCrm && (normalized.contact?.email || normalized.contact?.phone)) {
     crmContactId = await syncNormalizedContactToCrm(
       params.workspaceId,
       normalized,
       supabase
     );
+  }
+
+  // 2. Bridge website enquiries & visa requests into customer_enquiries, optional visa_applications, and internal notifications
+  if (shouldSyncCrm && (normalized.enquiry || normalized.contact)) {
+    const intake = await syncEnquiryVisaAndNotification(
+      params.workspaceId,
+      normalized,
+      crmContactId,
+      params.connection,
+      supabase
+    );
+    enquiryId = intake.enquiryId;
+    visaApplicationId = intake.visaApplicationId;
+    notificationId = intake.notificationId;
   }
 
   // 2. Bridge to existing Automation Engine (workflow_executions)
@@ -238,9 +310,231 @@ export async function ingestAndDispatchIntegrationEvent(
     deduplicated: false,
     event: eventRecord,
     crmContactId,
+    enquiryId,
+    visaApplicationId,
+    notificationId,
     triggeredWorkflows,
     enqueuedJobs,
   };
+}
+
+function resolveContactEmail(normalized: NormalizedIntegrationEvent): string | null {
+  if (normalized.contact?.email) return normalized.contact.email.trim().toLowerCase();
+  const digits = (normalized.contact?.phone || '').replace(/[^0-9]/g, '');
+  if (digits.length >= 6) {
+    return `phone-${digits}@website-lead.local`;
+  }
+  return null;
+}
+
+async function syncEnquiryVisaAndNotification(
+  workspaceId: string,
+  normalized: NormalizedIntegrationEvent,
+  crmContactId: string | null,
+  connection: IntegrationConnection | null | undefined,
+  supabase?: any
+): Promise<{
+  enquiryId: string | null;
+  visaApplicationId: string | null;
+  notificationId: string | null;
+}> {
+  const email = resolveContactEmail(normalized);
+  const fullName =
+    [normalized.contact?.firstName, normalized.contact?.lastName]
+      .filter(Boolean)
+      .join(' ')
+      .trim() || 'Website Visitor';
+  const phone = normalized.contact?.phone || null;
+  const isVisaRequest = Boolean(
+    normalized.enquiry?.isVisaRequest || normalized.eventType === 'visa.request'
+  );
+  const destination =
+    normalized.enquiry?.destination ||
+    normalized.enquiry?.country ||
+    'General Inquiry';
+  const serviceType = normalizeServiceType(
+    isVisaRequest ? 'visa' : normalized.enquiry?.serviceType
+  );
+  const now = new Date().toISOString();
+
+  let enquiryId: string | null = null;
+  let visaApplicationId: string | null = null;
+
+  if (normalized.enquiry && email) {
+    const enquiryNumber = `AZR-WEB-${new Date().getFullYear()}-${Math.floor(
+      10000 + Math.random() * 90000
+    )}`;
+
+    if (isTestMode(supabase)) {
+      const store = requireTestStore();
+      enquiryId = crypto.randomUUID();
+      const enquiries = store.enquiries.get(workspaceId) || [];
+      enquiries.unshift({
+        id: enquiryId,
+        workspace_id: workspaceId,
+        enquiry_number: enquiryNumber,
+        contact_id: crmContactId,
+        deal_id: null,
+        service_type: serviceType,
+        destination,
+        origin: null,
+        travel_start_date: normalized.enquiry.intendedTravelDate || null,
+        travel_end_date: null,
+        adults: 1,
+        children: 0,
+        estimated_budget: null,
+        currency: 'BDT',
+        customer_name: fullName,
+        customer_email: email,
+        customer_phone: phone,
+        requirements: normalized.enquiry.requirements || null,
+        status: 'new',
+        source: normalized.provider,
+        assigned_to: null,
+        internal_notes: normalized.enquiry.pageUrl
+          ? `Captured from ${normalized.enquiry.pageUrl}`
+          : null,
+        created_at: now,
+        updated_at: now,
+      });
+      store.enquiries.set(workspaceId, enquiries);
+
+      if (isVisaRequest && normalized.enquiry.passportNumber && crmContactId) {
+        visaApplicationId = crypto.randomUUID();
+        const visas = store.visas.get(workspaceId) || [];
+        visas.unshift({
+          id: visaApplicationId,
+          workspace_id: workspaceId,
+          application_reference: `AZR-VISA-${new Date().getFullYear()}-${Math.floor(
+            1000 + Math.random() * 9000
+          )}`,
+          contact_id: crmContactId,
+          booking_id: null,
+          supplier_id: null,
+          country: normalized.enquiry.country || destination,
+          visa_category: normalizeVisaCategory(normalized.enquiry.visaCategory),
+          applicant_name: fullName,
+          passport_number: normalized.enquiry.passportNumber,
+          passport_expiry: null,
+          nationality: 'Bangladeshi',
+          date_of_birth: null,
+          intended_travel_date: normalized.enquiry.intendedTravelDate || null,
+          current_stage: 'document_collection',
+          status: 'pending_documents',
+          document_checklist: DEFAULT_VISA_CHECKLIST.map((item) => ({ ...item })),
+          currency: 'BDT',
+          exchange_rate: 1,
+          embassy_fee: 0,
+          service_charge: 0,
+          supplier_cost: 0,
+          total_fee: 0,
+          payment_status: 'unpaid',
+          submission_date: null,
+          expected_decision_date: null,
+          approved_visa_number: null,
+          visa_valid_until: null,
+          assigned_to: null,
+          customer_notes: normalized.enquiry.requirements || null,
+          internal_notes: `Captured via ${normalized.provider}`,
+          created_by: null,
+          created_at: now,
+          updated_at: now,
+        });
+        store.visas.set(workspaceId, visas);
+      }
+    } else if (supabase) {
+      const { data: enquiryRow } = await supabase
+        .from('customer_enquiries')
+        .insert({
+          workspace_id: workspaceId,
+          enquiry_number: enquiryNumber,
+          contact_id: crmContactId,
+          service_type: serviceType,
+          destination,
+          travel_start_date: normalized.enquiry.intendedTravelDate || null,
+          adults: 1,
+          children: 0,
+          currency: 'BDT',
+          customer_name: fullName,
+          customer_email: email,
+          customer_phone: phone,
+          requirements: normalized.enquiry.requirements || null,
+          status: 'new',
+          source: normalized.provider,
+          internal_notes: normalized.enquiry.pageUrl
+            ? `Captured from ${normalized.enquiry.pageUrl}`
+            : null,
+        })
+        .select('id')
+        .maybeSingle();
+      enquiryId = enquiryRow?.id || null;
+
+      if (isVisaRequest && normalized.enquiry.passportNumber && crmContactId) {
+        const visaRef = `AZR-VISA-${new Date().getFullYear()}-${Math.floor(
+          1000 + Math.random() * 9000
+        )}`;
+        const { data: visaRow } = await supabase
+          .from('visa_applications')
+          .insert({
+            workspace_id: workspaceId,
+            application_reference: visaRef,
+            contact_id: crmContactId,
+            country: normalized.enquiry.country || destination,
+            visa_category: normalizeVisaCategory(normalized.enquiry.visaCategory),
+            applicant_name: fullName,
+            passport_number: normalized.enquiry.passportNumber,
+            intended_travel_date: normalized.enquiry.intendedTravelDate || null,
+            current_stage: 'document_collection',
+            status: 'pending_documents',
+            document_checklist: DEFAULT_VISA_CHECKLIST,
+            currency: 'BDT',
+            exchange_rate: 1,
+            embassy_fee: 0,
+            service_charge: 0,
+            supplier_cost: 0,
+            total_fee: 0,
+            payment_status: 'unpaid',
+            customer_notes: normalized.enquiry.requirements || null,
+            internal_notes: `Captured via ${normalized.provider}`,
+          })
+          .select('id')
+          .maybeSingle();
+        visaApplicationId = visaRow?.id || null;
+      }
+    }
+  }
+
+  let notificationId: string | null = null;
+  if (normalized.contact || normalized.enquiry) {
+    const sourceLabel =
+      connection?.name || normalized.enquiry?.pageUrl || normalized.provider;
+    const category = isVisaRequest
+      ? 'visa'
+      : normalized.enquiry
+      ? 'enquiry'
+      : 'lead';
+    const title = isVisaRequest
+      ? `New Website Visa Request: ${destination}`
+      : normalized.enquiry
+      ? `New Website Enquiry: ${destination}`
+      : `New Website Lead: ${fullName}`;
+    const contactDetail = [email, phone].filter(Boolean).join(' • ');
+    const message = `${fullName}${contactDetail ? ` (${contactDetail})` : ''} submitted via ${sourceLabel}.`;
+    const actionUrl = visaApplicationId ? '/visas' : '/leads';
+
+    const notif = await createNotificationRecord({
+      workspaceId,
+      audience: 'internal',
+      category,
+      title,
+      message,
+      actionUrl,
+      contactId: crmContactId,
+    });
+    notificationId = notif?.id || null;
+  }
+
+  return { enquiryId, visaApplicationId, notificationId };
 }
 
 async function syncNormalizedContactToCrm(
@@ -248,7 +542,7 @@ async function syncNormalizedContactToCrm(
   normalized: NormalizedIntegrationEvent,
   supabase?: any
 ): Promise<string | null> {
-  const email = normalized.contact?.email;
+  const email = resolveContactEmail(normalized);
   if (!email) return null;
 
   const now = new Date().toISOString();

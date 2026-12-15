@@ -61,6 +61,7 @@ export function normalizeIntegrationEvent(params: {
     idempotencyKey,
     occurredAt,
     contact: partial.contact,
+    enquiry: partial.enquiry,
     data: partial.data ?? params.rawPayload ?? {},
   };
 }

@@ -1,21 +1,41 @@
 import { IntegrationProviderAdapter, AdapterNormalizeContext } from './base';
 import { IntegrationConnection, IntegrationResource } from '@/lib/types/nexusconnect';
 
+function pickString(obj: Record<string, any>, keys: string[]): string | undefined {
+  for (const key of keys) {
+    const val = obj?.[key];
+    if (typeof val === 'string' && val.trim()) {
+      return val.trim();
+    }
+  }
+  return undefined;
+}
+
+function splitFullName(fullName?: string): { firstName: string; lastName: string } {
+  const cleaned = (fullName || '').trim();
+  if (!cleaned) return { firstName: 'Website', lastName: '' };
+  const parts = cleaned.split(/\s+/);
+  return {
+    firstName: parts[0] || 'Website',
+    lastName: parts.slice(1).join(' '),
+  };
+}
+
 /**
- * Phase 0 Foundation Adapter for Phase 1 (Universal Website SDK).
- * Registers multiple websites per workspace and prepares API-key + domain allowlist metadata
- * without implementing live Phase 1 browser SDK script capture yet.
+ * Phase 1 Adapter for the Universal Website SDK.
+ * Captures form submissions, visa requests, travel enquiries, and lead events from
+ * external websites authenticated via scoped `nc_live_*` API keys and domain allowlists.
  */
 export const WebsiteSdkAdapter: IntegrationProviderAdapter = {
   catalog: {
     provider: 'website_sdk',
-    name: 'Universal Website SDK (Phase 1 Ready)',
+    name: 'Universal Website SDK',
     category: 'website',
     description:
-      'Register multiple websites and domains with scoped API keys. Live browser script capture arrives in Phase 1.',
+      'Capture leads, visa requests, and travel enquiries directly from external websites via `<script>` embed or JS API.',
     supportsMultipleConnections: true,
     supportedResourceTypes: ['website'],
-    phaseReadiness: 'phase1_foundation',
+    phaseReadiness: 'phase1_active',
     configFields: [
       {
         key: 'domain',
@@ -50,23 +70,109 @@ export const WebsiteSdkAdapter: IntegrationProviderAdapter = {
 
   normalizeInboundEvent(ctx: AdapterNormalizeContext) {
     const raw = ctx.rawPayload || {};
-    const eventType = String(raw.event_type || raw.type || 'website.event');
-    const externalEventId = raw.event_id || raw.submission_id || null;
-    const email = typeof raw.email === 'string' ? raw.email.trim().toLowerCase() : undefined;
+    const nested =
+      raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data)
+        ? raw.data
+        : {};
+    const contactObj =
+      raw.contact && typeof raw.contact === 'object' && !Array.isArray(raw.contact)
+        ? raw.contact
+        : {};
+    const merged: Record<string, any> = { ...raw, ...nested, ...contactObj };
+
+    const rawEventType = pickString(raw, ['event_type', 'eventType', 'type']);
+    const formName = pickString(merged, ['form_name', 'formName', 'form_id', 'formId']);
+    const pageUrl = pickString(merged, ['page_url', 'pageUrl', 'url', 'source_url']);
+    const serviceTypeRaw = pickString(merged, ['service_type', 'serviceType', 'service'])?.toLowerCase();
+    const country = pickString(merged, ['visa_country', 'visaCountry', 'country', 'destination_country']);
+    const destination =
+      pickString(merged, ['destination', 'travel_destination']) || country;
+    const visaCategory = pickString(merged, ['visa_category', 'visaCategory', 'visa_type', 'visaType']);
+    const passportNumber = pickString(merged, ['passport_number', 'passportNumber', 'passport']);
+    const intendedTravelDate = pickString(merged, [
+      'intended_travel_date',
+      'intendedTravelDate',
+      'travel_date',
+      'travelDate',
+      'departure_date',
+    ]);
+    const requirements = pickString(merged, [
+      'requirements',
+      'message',
+      'notes',
+      'details',
+      'comments',
+      'inquiry',
+    ]);
+
+    const visaSignal =
+      rawEventType === 'visa.request' ||
+      rawEventType === 'visa_request' ||
+      serviceTypeRaw === 'visa' ||
+      Boolean(visaCategory || passportNumber || pickString(merged, ['visa_country', 'visaCountry'])) ||
+      Boolean(formName && /visa/i.test(formName)) ||
+      Boolean(pageUrl && /visa/i.test(pageUrl));
+
+    const enquirySignal =
+      visaSignal ||
+      rawEventType === 'enquiry.submitted' ||
+      Boolean(destination || serviceTypeRaw);
+
+    const eventType =
+      rawEventType ||
+      (visaSignal ? 'visa.request' : enquirySignal ? 'enquiry.submitted' : 'lead.captured');
+
+    const externalEventId =
+      raw.event_id ||
+      raw.eventId ||
+      raw.submission_id ||
+      raw.submissionId ||
+      nested.submission_id ||
+      null;
+
+    const email = pickString(merged, ['email', 'customer_email', 'customerEmail', 'user_email'])?.toLowerCase();
+    const phone = pickString(merged, ['phone', 'customer_phone', 'customerPhone', 'mobile', 'whatsapp']);
+    const explicitFirst = pickString(merged, ['first_name', 'firstName']);
+    const explicitLast = pickString(merged, ['last_name', 'lastName']);
+    const fullName = pickString(merged, ['full_name', 'fullName', 'customer_name', 'customerName', 'name']);
+    const split = splitFullName(fullName);
+
+    const firstName = explicitFirst || split.firstName;
+    const lastName = explicitLast ?? split.lastName;
+    const hasContact = Boolean(email || phone || fullName || explicitFirst);
+
+    const tags = new Set<string>(['website-sdk']);
+    if (visaSignal) tags.add('visa-request');
+    if (enquirySignal) tags.add('website-enquiry');
+    if (country) tags.add(country.toLowerCase());
 
     return {
       provider: 'website_sdk',
       eventType,
       externalEventId: externalEventId ? String(externalEventId) : null,
-      occurredAt: String(raw.occurred_at || new Date().toISOString()),
-      contact: email
+      occurredAt: String(raw.occurred_at || raw.timestamp || new Date().toISOString()),
+      contact: hasContact
         ? {
             email,
-            firstName: raw.first_name || raw.name?.split(' ')[0] || 'Website',
-            lastName: raw.last_name || '',
-            phone: raw.phone ? String(raw.phone) : undefined,
+            firstName,
+            lastName,
+            phone,
             source: 'website',
-            tags: ['website-sdk'],
+            tags: Array.from(tags),
+          }
+        : undefined,
+      enquiry: enquirySignal
+        ? {
+            serviceType: visaSignal ? 'visa' : serviceTypeRaw || 'custom',
+            destination: destination || 'General Inquiry',
+            country,
+            visaCategory: visaCategory || (visaSignal ? 'tourist' : undefined),
+            passportNumber,
+            intendedTravelDate,
+            requirements,
+            pageUrl,
+            formName,
+            isVisaRequest: visaSignal,
           }
         : undefined,
       data: raw,
@@ -79,13 +185,13 @@ export const WebsiteSdkAdapter: IntegrationProviderAdapter = {
     if (websiteResources.length === 0) {
       return {
         healthStatus: 'degraded',
-        message: 'No website resource registered yet. Add a website domain to prepare Phase 1 SDK.',
+        message: 'No website resource registered yet. Add a website domain to enable origin allowlisting.',
         checkedAt: now,
       };
     }
     return {
       healthStatus: connection.status === 'connected' ? 'healthy' : 'unknown',
-      message: `Phase 0 registry ready (${websiteResources.length} website resource(s) configured).`,
+      message: `Phase 1 Website SDK active (${websiteResources.length} website resource(s) allowlisted).`,
       checkedAt: now,
     };
   },

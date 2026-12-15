@@ -789,7 +789,7 @@ export function buildPhase1WebsiteSdkContract(params: {
 }): Phase1WebsiteSdkContract {
   return {
     phase: 1,
-    status: 'foundation_ready',
+    status: 'active',
     connectionId: params.connectionId,
     resourceId: params.resource.id,
     domain: params.resource.identifier || params.resource.external_id,
@@ -797,6 +797,7 @@ export function buildPhase1WebsiteSdkContract(params: {
     allowedOrigins: Array.isArray(params.resource.config?.allowedOrigins)
       ? params.resource.config.allowedOrigins
       : [],
+    scriptUrl: '/api/integrations/sdk/nexus.js',
     ingestEndpointPath: '/api/integrations/sdk/collect',
   };
 }

@@ -5,3 +5,4 @@ export * from './event-normalizer';
 export * from './connection-manager';
 export * from './dispatcher';
 export * from './job-processor';
+export * from './website-sdk';

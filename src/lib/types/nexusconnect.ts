@@ -179,6 +179,18 @@ export interface NormalizedIntegrationEvent {
     source?: string;
     tags?: string[];
   };
+  enquiry?: {
+    serviceType?: string;
+    destination?: string;
+    country?: string;
+    visaCategory?: string;
+    passportNumber?: string;
+    intendedTravelDate?: string;
+    requirements?: string;
+    pageUrl?: string;
+    formName?: string;
+    isVisaRequest?: boolean;
+  };
   data: Record<string, any>;
 }
 
@@ -253,12 +265,13 @@ export interface OAuthStatePayload {
  */
 export interface Phase1WebsiteSdkContract {
   phase: 1;
-  status: 'foundation_ready';
+  status: 'foundation_ready' | 'active';
   connectionId: string;
   resourceId: string;
   domain: string;
   apiKeyHint: string | null;
   allowedOrigins: string[];
+  scriptUrl: '/api/integrations/sdk/nexus.js';
   ingestEndpointPath: '/api/integrations/sdk/collect';
 }
 
