@@ -131,17 +131,18 @@ export default function DealsPage() {
       {/* Top Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#EBF7D8] dark:border-slate-800">
         <div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-bold tracking-tight text-[#111C16] dark:text-white">
               Deals & Sales Pipeline
             </h1>
             {pipelines.length > 0 && (
-              <div className="flex items-center gap-1.5 bg-[#EBF7D8]/50 dark:bg-slate-800 px-2.5 py-1 rounded-xl border border-[#9AE635]/30">
+              <div className="flex max-w-full items-center gap-1.5 bg-[#EBF7D8]/50 dark:bg-slate-800 px-2.5 py-1 rounded-xl border border-[#9AE635]/30">
                 <GitBranch className="w-3.5 h-3.5 text-[#142E22]" />
                 <select
+                  aria-label="Sales pipeline"
                   value={selectedPipelineId}
                   onChange={(e) => setSelectedPipelineId(e.target.value)}
-                  className="bg-transparent text-xs font-semibold text-[#111C16] dark:text-slate-200 border-none focus:outline-none cursor-pointer"
+                  className="min-w-0 truncate bg-transparent text-xs font-semibold text-[#111C16] dark:text-slate-200 border-none focus:outline-none cursor-pointer"
                 >
                   {pipelines.map((p) => (
                     <option key={p.id} value={p.id} className="dark:bg-slate-900 text-[#111C16] dark:text-white">
@@ -152,7 +153,7 @@ export default function DealsPage() {
                 <button
                   type="button"
                   onClick={() => setIsNewPipelineModalOpen(true)}
-                  className="p-1 hover:text-[#142E22] text-[#526058] cursor-pointer"
+                  className="shrink-0 p-1 hover:text-[#142E22] text-[#526058] cursor-pointer"
                   title="Create custom pipeline"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -165,7 +166,7 @@ export default function DealsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {/* View Mode Toggle */}
           <div className="flex items-center p-1 rounded-xl bg-[#EBF7D8]/50 dark:bg-slate-800 border border-[#9AE635]/30">
             <button
