@@ -23,7 +23,9 @@ const VALID_ROLES = new Set<WorkspaceRole>([
   'member',
 ]);
 
-export async function getUserWorkspaces(): Promise<Workspace[]> {
+type StaffWorkspace = Workspace & { membershipRole: WorkspaceRole };
+
+export async function getUserWorkspaces(): Promise<StaffWorkspace[]> {
   const supabase = await createClient();
   if (!supabase) return [];
 
@@ -45,10 +47,10 @@ export async function getUserWorkspaces(): Promise<Workspace[]> {
     return [];
   }
 
-  const workspaces: Workspace[] = [];
+  const workspaces: StaffWorkspace[] = [];
   for (const item of data) {
     if (item.workspace && item.is_active !== false && isInternalStaffRole(item.role)) {
-      workspaces.push(item.workspace as unknown as Workspace);
+      workspaces.push({ ...(item.workspace as unknown as Workspace), membershipRole: item.role });
     }
   }
 

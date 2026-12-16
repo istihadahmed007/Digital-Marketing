@@ -7,7 +7,7 @@ import { getSupabaseEnv } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 import { getUserWorkspaces } from '@/lib/actions/workspaces';
 import { Workspace, WorkspaceRole } from '@/lib/types/crm';
-import { isInternalStaffRole } from '@/lib/security/auth-context';
+import { isInternalStaffRole, ROLE_PERMISSIONS } from '@/lib/security/auth-context';
 import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
@@ -98,8 +98,7 @@ export default async function DashboardLayout({
       <Sidebar
         workspaces={workspaces}
         currentWorkspaceId={currentWorkspace?.id}
-        userEmail={userEmail}
-        userRole={userRole}
+        permissions={Array.from(ROLE_PERMISSIONS[userRole])}
       />
 
       {/* Main ERP Workspace Viewport */}

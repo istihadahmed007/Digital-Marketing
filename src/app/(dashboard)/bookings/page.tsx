@@ -53,7 +53,7 @@ function TravelBookingsInner() {
   const [statusFilter, setStatusFilter] = useState<TravelBookingStatus | 'all'>('all');
   const [sortBy, setSortBy] = useState<'travel_start_date' | 'created_at' | 'customer_price'>('travel_start_date');
 
-  const [modalOpen, setModalOpen] = useState(Boolean(preContactId));
+  const [modalOpen, setModalOpen] = useState(Boolean(preContactId) || searchParams.get('new') === '1');
   const [contactId, setContactId] = useState(preContactId);
   const [quotationId] = useState(preQuotationId);
   const [supplierId, setSupplierId] = useState('');

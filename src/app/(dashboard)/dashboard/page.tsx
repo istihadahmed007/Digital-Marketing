@@ -2,7 +2,7 @@ import React from 'react';
 import { cookies } from 'next/headers';
 import { getUserWorkspaces } from '@/lib/actions/workspaces';
 import { getErpOverviewSnapshot } from '@/lib/actions/erp-overview';
-import { ErpOverviewClient } from '@/components/dashboard/ErpOverviewClient';
+import { DashboardOverview } from '@/components/dashboard/DashboardOverview';
 import { EmptyState } from '@/components/crm/EmptyState';
 
 export default async function DashboardPage() {
@@ -29,10 +29,9 @@ export default async function DashboardPage() {
   const snapshot = await getErpOverviewSnapshot(activeWsId, '30d');
 
   return (
-    <ErpOverviewClient
+    <DashboardOverview
       initialSnapshot={snapshot}
-      workspaceId={activeWsId}
-      workspaceName={activeWorkspace?.name || 'NexusERP'}
+      role={activeWorkspace.membershipRole}
     />
   );
 }

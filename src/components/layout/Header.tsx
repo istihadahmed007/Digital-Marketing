@@ -100,12 +100,8 @@ export function Header({
   };
 
   return (
-    <header className="w-full h-14 flex items-center justify-between gap-4 px-4 sm:px-6 border-b border-[#E5EAE7] dark:border-white/10 bg-white dark:bg-[#111B16] select-none z-20 shrink-0">
-      {/* Left spacer on desktop for balanced center search */}
-      <div className="hidden lg:block w-36 shrink-0" aria-hidden="true" />
-
-      {/* Centered Global Search */}
-      <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md mx-auto">
+    <header className="w-full h-16 flex items-center justify-between gap-2 px-4 sm:px-6 border-b border-[#E5EAE7] dark:border-white/10 bg-white dark:bg-[#111B16] select-none z-20 shrink-0">
+      <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md min-w-0">
         <div className="relative flex items-center">
           <Search
             className="absolute left-3.5 w-4 h-4 text-[#6E7D75] pointer-events-none"
@@ -116,9 +112,9 @@ export function Header({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search"
-            aria-label="Search customers, bookings, or invoices"
-            className="w-full h-9 pl-9 pr-4 text-[13px] rounded-xl bg-[#F7F9F8] dark:bg-white/[0.06] border border-[#E5EAE7] dark:border-white/10 text-[#111C16] dark:text-white placeholder-[#6E7D75] focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/15 focus:border-[#142E22] dark:focus:border-[#9AE635] transition-colors"
+            placeholder="Search customers"
+            aria-label="Search customers"
+            className="w-full h-9 pl-9 pr-4 text-sm rounded-xl bg-[#F7F9F8] dark:bg-white/[0.06] border border-[#E5EAE7] dark:border-white/10 text-[#111C16] dark:text-white placeholder-[#6E7D75] focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/15 focus:border-[#142E22] dark:focus:border-[#9AE635] transition-colors"
           />
         </div>
       </form>
@@ -151,7 +147,7 @@ export function Header({
           >
             <Bell className="w-4 h-4" strokeWidth={1.5} />
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#142E22] text-[#9AE635] text-[10px] font-semibold flex items-center justify-center tabular-nums">
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#142E22] text-[#9AE635] text-xs font-semibold flex items-center justify-center tabular-nums">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
@@ -160,12 +156,12 @@ export function Header({
           {notificationsOpen && (
             <>
               <div className="fixed inset-0 z-30" onClick={() => setNotificationsOpen(false)} />
-              <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-[#16231C] border border-[#E5EAE7] dark:border-white/12 p-3 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] z-40">
+              <div className="absolute -right-16 sm:right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white dark:bg-[#16231C] border border-[#E5EAE7] dark:border-white/12 p-3 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] z-40">
                 <div className="flex items-center justify-between pb-2 border-b border-[#E5EAE7] dark:border-white/10">
-                  <span className="text-xs font-medium text-[#111C16] dark:text-white">
+                  <span className="text-sm font-medium text-[#111C16] dark:text-white">
                     Notifications
                   </span>
-                  <span className="text-[11px] font-mono text-[#6E7D75] tabular-nums">
+                  <span className="text-xs font-mono text-[#6E7D75] tabular-nums">
                     {unreadCount} unread
                   </span>
                 </div>
@@ -188,11 +184,11 @@ export function Header({
                         }`}
                       >
                         <div className="min-w-0">
-                          <p className="text-xs font-medium truncate">{notif.title}</p>
-                          <p className="text-[11px] text-[#526058] dark:text-[#A7BDB1] line-clamp-2 mt-0.5">
+                          <p className="text-sm font-medium truncate">{notif.title}</p>
+                          <p className="text-xs text-[#526058] dark:text-[#A7BDB1] line-clamp-2 mt-0.5">
                             {notif.message}
                           </p>
-                          <span className="text-[10px] font-mono text-[#6E7D75] mt-1 block">
+                          <span className="text-xs font-mono text-[#6E7D75] mt-1 block">
                             {new Date(notif.created_at).toLocaleString()}
                           </span>
                         </div>
@@ -211,19 +207,19 @@ export function Header({
         {/* User Profile Avatar & Role Badge */}
         <div className="relative">
           <button
-            id="erp-user-menu-button"
+            id="erp-user-menu-button" aria-label="Account menu" aria-expanded={profileDropdownOpen}
             type="button"
             onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
             className="flex items-center gap-2 h-9 pl-1.5 pr-2.5 rounded-lg bg-[#F7F9F8] dark:bg-white/[0.06] border border-[#E5EAE7] dark:border-white/10 hover:border-[#C5D1CA] transition-colors cursor-pointer"
           >
-            <div className="w-6 h-6 rounded-full bg-[#142E22] flex items-center justify-center text-[#9AE635] text-[11px] font-semibold">
+            <div className="w-6 h-6 rounded-full bg-[#142E22] flex items-center justify-center text-[#9AE635] text-xs font-semibold">
               {getInitials(userEmail)}
             </div>
-            <div className="hidden sm:flex flex-col items-start leading-none">
-              <span className="text-xs font-medium text-[#111C16] dark:text-white max-w-28 truncate">
+            <div className="hidden lg:flex flex-col items-start leading-none">
+              <span className="text-sm font-medium text-[#111C16] dark:text-white max-w-28 truncate">
                 {workspaceName}
               </span>
-              <span className="text-[10px] text-[#526058] dark:text-[#9BB2A5] capitalize mt-0.5">
+              <span className="text-xs text-[#526058] dark:text-[#9BB2A5] capitalize mt-0.5">
                 {userRole.replace('_', ' ')}
               </span>
             </div>
@@ -235,10 +231,10 @@ export function Header({
               <div className="fixed inset-0 z-30" onClick={() => setProfileDropdownOpen(false)} />
               <div className="absolute right-0 mt-2 w-60 bg-white dark:bg-[#16231C] border border-[#E5EAE7] dark:border-white/12 p-2 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] z-40">
                 <div className="px-3 py-2 border-b border-[#E5EAE7] dark:border-white/10 mb-1">
-                  <p className="text-xs font-medium text-[#111C16] dark:text-white truncate">
+                  <p className="text-sm font-medium text-[#111C16] dark:text-white truncate">
                     {userEmail}
                   </p>
-                  <p className="text-[11px] text-[#526058] dark:text-[#9BB2A5] truncate mt-0.5">
+                  <p className="text-xs text-[#526058] dark:text-[#9BB2A5] truncate mt-0.5">
                     {workspaceName} • <span className="capitalize">{userRole.replace('_', ' ')}</span>
                   </p>
                 </div>
@@ -248,7 +244,7 @@ export function Header({
                     setProfileDropdownOpen(false);
                     router.push('/settings/workspace');
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#111C16] dark:text-[#EDF3EF] hover:bg-[#F2F5F3] dark:hover:bg-white/[0.08] rounded-xl transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-sm font-medium text-[#111C16] dark:text-[#EDF3EF] hover:bg-[#F2F5F3] dark:hover:bg-white/[0.08] rounded-xl transition-colors cursor-pointer"
                 >
                   <User className="w-3.5 h-3.5 text-[#526058]" strokeWidth={1.5} />
                   <span>Settings &amp; Team Roles</span>
@@ -259,7 +255,7 @@ export function Header({
                     setProfileDropdownOpen(false);
                     router.push('/portal');
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#111C16] dark:text-[#EDF3EF] hover:bg-[#F2F5F3] dark:hover:bg-white/[0.08] rounded-xl transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-sm font-medium text-[#111C16] dark:text-[#EDF3EF] hover:bg-[#F2F5F3] dark:hover:bg-white/[0.08] rounded-xl transition-colors cursor-pointer"
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-[#526058]" strokeWidth={1.5} />
                   <span>Customer Portal</span>
@@ -267,7 +263,7 @@ export function Header({
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#DC2626] hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-sm font-medium text-[#DC2626] hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl transition-colors cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span>Sign Out</span>

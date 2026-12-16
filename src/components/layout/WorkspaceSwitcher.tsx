@@ -30,21 +30,17 @@ export function WorkspaceSwitcher({
 }: WorkspaceSwitcherProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedId, setSelectedId] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('nexusmark_active_workspace');
-      if (stored && workspaces.some((w) => w.id === stored)) {
-        return stored;
-      }
-    }
-    return currentWorkspaceId || (workspaces[0]?.id ?? '');
-  });
+  // The server has already checked membership for this workspace.
+  const selectedId = currentWorkspaceId;
+  React.useEffect(() => {
+    if (selectedId && selectedId !== 'ws-default') persistWorkspace(selectedId);
+  }, [selectedId]);
 
   const activeWorkspace =
     workspaces.find((w) => w.id === selectedId) || workspaces[0];
 
   const handleSelect = (ws: Workspace) => {
-    setSelectedId(ws.id);
+
     setIsOpen(false);
     persistWorkspace(ws.id);
     router.refresh();
@@ -66,10 +62,10 @@ export function WorkspaceSwitcher({
           </div>
           {!compact && (
             <div className="min-w-0">
-              <p className="text-xs font-medium text-white truncate">
+              <p className="text-sm font-medium text-white truncate">
                 {activeWorkspace ? activeWorkspace.name : 'Select workspace'}
               </p>
-              <p className="text-[11px] text-[#9BB2A5] truncate">
+              <p className="text-xs text-[#9BB2A5] truncate">
                 {activeWorkspace ? activeWorkspace.slug : 'No workspace'}
               </p>
             </div>
@@ -84,7 +80,7 @@ export function WorkspaceSwitcher({
         <>
           <div className="fixed inset-0 z-30" onClick={() => setIsOpen(false)} />
           <div className="absolute top-full left-0 min-w-56 right-0 mt-1.5 p-1.5 bg-[#193829] border border-white/15 rounded-xl shadow-xl z-40">
-            <div className="px-2.5 py-1.5 text-[11px] font-medium text-[#9BB2A5]">
+            <div className="px-2.5 py-1.5 text-xs font-medium text-[#9BB2A5]">
               Workspaces ({workspaces.length})
             </div>
 

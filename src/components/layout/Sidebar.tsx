@@ -2,12 +2,12 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/brand/Logo';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
-import { Workspace, WorkspaceRole } from '@/lib/types/crm';
+import { Workspace } from '@/lib/types/crm';
 import { AiAssistantModal } from '@/components/ai/AiAssistantModal';
-import { createClient } from '@/lib/supabase/client';
+
 import {
   LayoutDashboard,
   Users,
@@ -27,25 +27,41 @@ import {
   Menu,
   X,
   Bot,
-  ExternalLink,
+
   PanelLeftClose,
   PanelLeftOpen,
-  LogOut,
 } from 'lucide-react';
+
+import type { ErpPermission } from '@/lib/security/auth-context';
+
+const required: Partial<Record<string, ErpPermission>> = {
+  '/customers': 'customers:read',
+  '/leads': 'crm:read',
+  '/quotations': 'quotations:read',
+  '/bookings': 'bookings:read',
+  '/visas': 'visas:read',
+  '/invoices': 'invoices:read',
+  '/accounting': 'accounting:read',
+  '/expenses': 'expenses:read',
+  '/suppliers': 'suppliers:read',
+  '/marketing': 'marketing:read',
+  '/automations': 'automations:read',
+  '/reports': 'reports:read',
+  '/settings/workspace': 'settings:read',
+};
 
 interface SidebarProps {
   workspaces: Workspace[];
   currentWorkspaceId?: string;
-  userEmail?: string;
-  userRole?: WorkspaceRole;
+  permissions: ErpPermission[];
 }
 
 export function Sidebar({
   workspaces,
   currentWorkspaceId,
+  permissions,
 }: SidebarProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const [showAiModal, setShowAiModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -58,16 +74,6 @@ export function Sidebar({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileMenuOpen]);
-
-  const handleLogout = async () => {
-    const supabase = createClient();
-    if (supabase) {
-      await supabase.auth.signOut();
-    }
-    setMobileMenuOpen(false);
-    router.push('/login');
-    router.refresh();
-  };
 
   const navGroups = [
     {
@@ -91,7 +97,7 @@ export function Sidebar({
           active: pathname.startsWith('/customers') || pathname.startsWith('/contacts'),
         },
         {
-          label: 'Leads & CRM',
+          label: 'Leads',
           href: '/leads',
           icon: UserCheck,
           active:
@@ -112,13 +118,13 @@ export function Sidebar({
       label: 'Operations',
       items: [
         {
-          label: 'Travel Bookings',
+          label: 'Bookings',
           href: '/bookings',
           icon: Plane,
           active: pathname.startsWith('/bookings'),
         },
         {
-          label: 'Visa Management',
+          label: 'Visas',
           href: '/visas',
           icon: Stamp,
           active: pathname.startsWith('/visas'),
@@ -135,7 +141,7 @@ export function Sidebar({
       label: 'Finance',
       items: [
         {
-          label: 'Invoices & Payments',
+          label: 'Invoices & payments',
           href: '/invoices',
           icon: Receipt,
           active: pathname.startsWith('/invoices'),
@@ -161,7 +167,7 @@ export function Sidebar({
       ],
     },
     {
-      label: 'Growth & system',
+      label: 'Tools & settings',
       items: [
         {
           label: 'Marketing',
@@ -198,7 +204,13 @@ export function Sidebar({
         },
       ],
     },
-  ];
+  ].map(group => ({
+    ...group,
+    items: group.items.filter(item => {
+      const permission = required[item.href];
+      return !permission || permissions.includes(permission);
+    }),
+  })).filter(group => group.items.length > 0);
 
   const renderNavContent = (isCollapsed: boolean) => (
     <div className="flex flex-col h-full justify-between p-3">
@@ -243,7 +255,7 @@ export function Sidebar({
           {navGroups.map((group) => (
             <div key={group.label}>
               {!isCollapsed && (
-                <p className="px-2.5 mb-1.5 text-[11px] font-medium text-[#8BA396]">
+                <p className="px-2.5 mb-1.5 text-xs font-semibold tracking-wide text-[#a9c2b5]">
                   {group.label}
                 </p>
               )}
@@ -256,11 +268,13 @@ export function Sidebar({
                     <Link
                       key={item.label}
                       href={item.href}
+                      aria-current={isActive ? 'page' : undefined}
+                      aria-label={item.label}
                       onClick={() => setMobileMenuOpen(false)}
                       title={isCollapsed ? item.label : undefined}
                       className={`group flex items-center ${
                         isCollapsed ? 'justify-center px-2' : 'gap-2.5 px-2.5'
-                      } h-9 rounded-lg text-[13px] transition-colors duration-150 cursor-pointer ${
+                      } h-10 rounded-lg text-sm transition-colors duration-150 cursor-pointer ${
                         isActive
                           ? 'bg-[#9AE635] text-[#0E2218] font-medium'
                           : 'text-[#D3E0D9] hover:text-white hover:bg-white/[0.07] font-normal'
@@ -289,15 +303,7 @@ export function Sidebar({
       {/* Bottom Controls: Portal, AI Assistant, Collapse, Logout */}
       <div className="pt-3 mt-2 border-t border-white/10 space-y-1.5 shrink-0">
         {!isCollapsed && (
-          <div className="grid grid-cols-2 gap-1.5">
-            <Link
-              href="/portal"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-center gap-1.5 h-8 px-2 rounded-lg text-[12px] font-medium text-[#D3E0D9] bg-white/[0.05] border border-white/10 hover:bg-white/[0.1] hover:text-white transition-colors"
-            >
-              <span>Portal</span>
-              <ExternalLink className="w-3 h-3 text-[#9BB2A5]" />
-            </Link>
+          <div>
             <button
               id="sidebar-ai-assistant-btn"
               type="button"
@@ -305,7 +311,7 @@ export function Sidebar({
                 setShowAiModal(true);
                 setMobileMenuOpen(false);
               }}
-              className="flex items-center justify-center gap-1.5 h-8 px-2 rounded-lg text-[12px] font-medium text-[#D3E0D9] bg-white/[0.05] border border-white/10 hover:bg-white/[0.1] hover:text-white transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 h-10 px-2 rounded-lg text-sm font-medium text-[#D3E0D9] bg-white/[0.05] border border-white/10 hover:bg-white/[0.1] hover:text-white transition-colors cursor-pointer"
             >
               <Bot className="w-3.5 h-3.5 text-[#9AE635]" />
               <span>Assistant</span>
@@ -318,7 +324,7 @@ export function Sidebar({
           onClick={() => setCollapsed((prev) => !prev)}
           className={`hidden md:flex items-center ${
             isCollapsed ? 'justify-center px-2' : 'justify-center gap-2 px-3'
-          } w-full h-9 rounded-lg text-[13px] font-medium text-[#D3E0D9] bg-white/[0.05] border border-white/10 hover:bg-white/[0.1] hover:text-white transition-colors cursor-pointer`}
+          } w-full h-10 rounded-lg text-sm font-medium text-[#D3E0D9] bg-white/[0.05] border border-white/10 hover:bg-white/[0.1] hover:text-white transition-colors cursor-pointer`}
           title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {isCollapsed ? (
@@ -331,17 +337,6 @@ export function Sidebar({
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          title={isCollapsed ? 'Logout' : undefined}
-          className={`flex items-center ${
-            isCollapsed ? 'justify-center px-2' : 'justify-center gap-2 px-3'
-          } w-full h-9 rounded-lg text-[13px] font-medium text-[#D3E0D9] bg-white/[0.05] border border-white/10 hover:bg-white/[0.1] hover:text-white transition-colors cursor-pointer`}
-        >
-          <LogOut className="w-4 h-4 text-[#9BB2A5]" strokeWidth={1.5} />
-          {!isCollapsed && <span>Logout</span>}
-        </button>
       </div>
     </div>
   );
@@ -378,9 +373,9 @@ export function Sidebar({
       <aside
         className={`hidden md:flex ${
           collapsed ? 'md:w-[76px]' : 'md:w-64'
-        } flex-col h-full shrink-0 select-none p-2.5 pr-2 transition-[width] duration-200`}
+        } flex-col h-full shrink-0 select-none relative z-30 p-2.5 pr-2 transition-[width] duration-200`}
       >
-        <div className="w-full h-full rounded-2xl bg-[#142E22] border border-white/10 shadow-[0_2px_8px_rgba(10,25,18,0.12)] overflow-hidden flex flex-col justify-between">
+        <div className="w-full h-full rounded-2xl bg-[#142E22] border border-white/10 shadow-[0_2px_8px_rgba(10,25,18,0.12)] flex flex-col justify-between">
           {renderNavContent(collapsed)}
         </div>
       </aside>
