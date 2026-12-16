@@ -846,8 +846,33 @@ export async function createCustomerInvoice(
       payload.visa_application_id ? a.code === '4010' : a.code === '4000'
     );
 
-    const currency = payload.currency || 'BDT';
-    const exchangeRate = Math.max(0.0001, Number(payload.exchange_rate) || 1);
+    const testStore = getTestStore();
+    let currency = payload.currency || 'BDT';
+    let exchangeRate = currency === 'BDT' ? 1 : Number(payload.exchange_rate ?? 1);
+    if (payload.booking_id) {
+      const db = testStore ? null : await createClient();
+      const booking = testStore
+        ? testStore.bookings.get(session.workspaceId)?.find(b => b.id === payload.booking_id)
+        : (await db?.from('travel_bookings')
+            .select('contact_id,currency,exchange_rate')
+            .eq('workspace_id', session.workspaceId)
+            .eq('id', payload.booking_id)
+            .maybeSingle())?.data;
+      if (!booking || booking.contact_id !== payload.contact_id) {
+        return { success: false, error: 'Booking not found for this customer.' };
+      }
+      currency = booking.currency;
+      exchangeRate = currency === 'BDT' ? 1 : Number(booking.exchange_rate);
+      if ((payload.currency && payload.currency !== currency) ||
+          (payload.exchange_rate != null && Number(payload.exchange_rate) !== exchangeRate)) {
+        return { success: false, error: 'Currency or rate changed. Reopen the invoice from the booking.' };
+      }
+    }
+    if (!Number.isFinite(exchangeRate) || exchangeRate <= 0 ||
+        payload.items.some(it => !Number.isFinite(it.quantity) || it.quantity <= 0 ||
+          !Number.isFinite(it.unit_price) || it.unit_price < 0)) {
+      return { success: false, error: 'Check the exchange rate, quantities and prices.' };
+    }
     const discountAmount = Math.max(0, Number(payload.discount_amount) || 0);
     const issueDate = payload.issue_date || new Date().toISOString().slice(0, 10);
 
@@ -884,7 +909,9 @@ export async function createCustomerInvoice(
       payload.issueImmediately !== false ? 'issued' : 'draft';
     const invoiceNumber = `AZR-INV-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
 
-    const testStore = getTestStore();
+    if (!Number.isFinite(totalAmount) || totalAmount <= 0 || (status === 'issued' && (!arAcc || !revAcc))) {
+      return { success: false, error: 'Check the invoice total and receivable and revenue accounts.' };
+    }
     let createdInvoice: Invoice;
 
     if (testStore) {
@@ -990,6 +1017,10 @@ export async function createCustomerInvoice(
         return { success: false, error: invErr?.message || 'Failed to create invoice' };
       }
 
+      const incompleteInvoice = {
+        success: false, invoice: invRow as Invoice,
+        error: `Invoice ${invoiceNumber} was saved but posting is incomplete. Review it before issuing another invoice.`,
+      };
       const { data: itemRows } = await supabase
         .from('invoice_items')
         .insert(
@@ -1000,6 +1031,7 @@ export async function createCustomerInvoice(
         )
         .select('*');
 
+      if (itemRows?.length !== preparedItems.length) return incompleteInvoice;
       let journalEntryId: string | null = null;
       if (status === 'issued' && totalAmount > 0 && arAcc && revAcc) {
         const jeRes = await postJournalEntry(session.workspaceId, {
@@ -1027,13 +1059,12 @@ export async function createCustomerInvoice(
             },
           ],
         });
-        if (jeRes.entry) {
-          journalEntryId = jeRes.entry.id;
-          await supabase
-            .from('invoices')
-            .update({ journal_entry_id: journalEntryId })
-            .eq('id', invRow.id);
-        }
+        if (!jeRes.entry) return incompleteInvoice;
+        journalEntryId = jeRes.entry.id;
+        const linked = await supabase.from('invoices')
+          .update({ journal_entry_id: journalEntryId })
+          .eq('id', invRow.id).select('id').single();
+        if (!linked.data) return incompleteInvoice;
       }
 
       createdInvoice = {
@@ -1117,20 +1148,21 @@ export async function recordCustomerPayment(
     }
 
     const payAmount = Number(Number(payload.amount || 0).toFixed(2));
-    if (payAmount <= 0) {
+    if (!Number.isFinite(payAmount) || payAmount <= 0) {
       return { success: false, error: 'Payment amount must be greater than zero.' };
     }
 
     const accounts = await ensureChartOfAccountsSeeded(session.workspaceId);
     const banks = await getBankCashAccounts(session.workspaceId);
-    const selectedBank =
-      banks.find((b) => b.id === payload.bank_account_id) || banks[0];
+    const selectedBank = banks.find(b => b.is_active && (!payload.bank_account_id || b.id === payload.bank_account_id));
+    if (!selectedBank) return { success: false, error: 'Select an active bank or cash register.' };
     const cashGlId =
       selectedBank?.gl_account_id ||
       accounts.find((a) => a.code === '1010')?.id ||
       accounts.find((a) => a.code === '1000')?.id;
     const arAcc = accounts.find((a) => a.code === '1100');
 
+    if (!cashGlId || !arAcc) return { success: false, error: 'Check the cash and receivable accounts.' };
     const paymentDate = payload.payment_date || new Date().toISOString().slice(0, 10);
 
     const testStore = getTestStore();
@@ -1151,6 +1183,9 @@ export async function recordCustomerPayment(
       if (!invoice) return { success: false, error: 'Invoice not found' };
       if (invoice.status === 'paid' || invoice.balance_due <= 0) {
         return { success: false, error: 'Invoice is already paid in full.' };
+      }
+      if (!['issued', 'partially_paid', 'overdue'].includes(invoice.status)) {
+        return { success: false, error: 'This invoice cannot accept payments.' };
       }
       if (payAmount > Number(invoice.balance_due) + 0.001) {
         return {
@@ -1229,6 +1264,8 @@ export async function recordCustomerPayment(
         Number((Number(invoice.total_amount) - invoice.amount_paid + Number(invoice.refunded_amount || 0)).toFixed(2))
       );
       invoice.status = invoice.balance_due === 0 ? 'paid' : 'partially_paid';
+      const booking = testStore.bookings.get(session.workspaceId)?.find(b => b.id === invoice.booking_id);
+      if (booking) booking.payment_status = invoice.balance_due === 0 ? 'paid' : 'partial';
       testStore.invoices.set(session.workspaceId, invoices);
 
       // Update bank balance
@@ -1295,6 +1332,9 @@ export async function recordCustomerPayment(
     if (invoice.status === 'paid' || Number(invoice.balance_due) <= 0) {
       return { success: false, error: 'Invoice is already paid in full.' };
     }
+    if (!['issued', 'partially_paid', 'overdue'].includes(invoice.status)) {
+      return { success: false, error: 'This invoice cannot accept payments.' };
+    }
     if (payAmount > Number(invoice.balance_due) + 0.001) {
       return {
         success: false,
@@ -1340,6 +1380,10 @@ export async function recordCustomerPayment(
       return { success: false, error: payErr?.message || 'Failed to record payment' };
     }
 
+    const incompletePayment = {
+      success: false, payment: payRow as Payment,
+      error: `Payment ${paymentNumber} was saved but posting is incomplete. Do not pay again. Contact accounting.`,
+    };
     // 4. Post balanced double-entry journal entry
     if (cashGlId && arAcc) {
       const jeRes = await postJournalEntry(session.workspaceId, {
@@ -1367,20 +1411,22 @@ export async function recordCustomerPayment(
           },
         ],
       });
-      if (jeRes.entry) {
-        await supabase
+      if (!jeRes.entry) return incompletePayment;
+      {
+        const updated = await supabase
           .from('payments')
           .update({ journal_entry_id: jeRes.entry.id })
-          .eq('id', payRow.id);
+          .eq('id', payRow.id).select('id').single();
+        if (!updated.data) return incompletePayment;
       }
     }
 
     // 5. Update invoice & linked booking/visa payment status
     const newPaid = Number((Number(invoice.amount_paid) + payAmount).toFixed(2));
-    const newBalance = Math.max(0, Number((Number(invoice.total_amount) - newPaid).toFixed(2)));
+    const newBalance = Math.max(0, Number((Number(invoice.total_amount) - newPaid + Number(invoice.refunded_amount || 0)).toFixed(2)));
     const nextInvStatus: InvoiceStatus = newBalance === 0 ? 'paid' : 'partially_paid';
 
-    await supabase
+    const updated = await supabase
       .from('invoices')
       .update({
         amount_paid: newPaid,
@@ -1388,29 +1434,35 @@ export async function recordCustomerPayment(
         status: nextInvStatus,
         updated_at: new Date().toISOString(),
       })
-      .eq('id', invoice.id);
+      .eq('amount_paid', invoice.amount_paid)
+      .eq('id', invoice.id).select('id').single();
+    if (!updated.data) return incompletePayment;
 
     if (invoice.booking_id) {
-      await supabase
+      const updated = await supabase
         .from('travel_bookings')
         .update({ payment_status: newBalance === 0 ? 'paid' : 'partial' })
-        .eq('id', invoice.booking_id);
+        .eq('id', invoice.booking_id).select('id').single();
+      if (!updated.data) return incompletePayment;
     }
     if (invoice.visa_application_id) {
-      await supabase
+      const updated = await supabase
         .from('visa_applications')
         .update({ payment_status: newBalance === 0 ? 'paid' : 'partial' })
-        .eq('id', invoice.visa_application_id);
+        .eq('id', invoice.visa_application_id).select('id').single();
+      if (!updated.data) return incompletePayment;
     }
 
     if (selectedBank) {
       const nextBankBal = Number(
         (Number(selectedBank.current_balance) + payAmount * Number(invoice.exchange_rate || 1)).toFixed(2)
       );
-      await supabase
+      const updated = await supabase
         .from('bank_cash_accounts')
         .update({ current_balance: nextBankBal, updated_at: new Date().toISOString() })
-        .eq('id', selectedBank.id);
+        .eq('current_balance', selectedBank.current_balance)
+        .eq('id', selectedBank.id).select('id').single();
+      if (!updated.data) return incompletePayment;
     }
 
     // 6. Generate official Receipt
@@ -1430,6 +1482,7 @@ export async function recordCustomerPayment(
       .select('*')
       .single();
 
+    if (!receiptRow) return incompletePayment;
     await createNotificationRecord({
       workspaceId: session.workspaceId,
       audience: 'customer',

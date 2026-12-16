@@ -15,7 +15,7 @@ import {
   createOrUpdateUnifiedCustomer,
   detectDuplicateCustomers,
 } from '@/lib/actions/customers';
-import { createTravelBooking } from '@/lib/actions/bookings';
+import { createTravelBooking, getTravelBookings } from '@/lib/actions/bookings';
 import { createVisaApplication, advanceVisaApplicationStage } from '@/lib/actions/visas';
 
 describe('Azraq Trips ERP — Double-Entry Accounting, Idempotent Payments & CRM/Travel/Visa', () => {
@@ -35,6 +35,41 @@ describe('Azraq Trips ERP — Double-Entry Accounting, Idempotent Payments & CRM
 
   beforeEach(() => {
     initTestStore();
+  });
+
+  it('keeps the booked rate and reconciles two receipts with the booking', async () => {
+    await runWithTestAuth(OWNER, async () => {
+      const customer = await createOrUpdateUnifiedCustomer(WS_ID, {
+        first_name: 'Sample', last_name: 'Travel', email: 'sample@example.test',
+      });
+      const contact_id = customer.customer!.id;
+      const { booking } = await createTravelBooking(WS_ID, {
+        contact_id, booking_type: 'flight', title: 'Dubai flight', destination: 'Dubai',
+        travel_start_date: '2027-07-12', customer_price: 500, supplier_cost: 410,
+        currency: 'USD', exchange_rate: 120, status: 'confirmed',
+      });
+      const input = {
+        contact_id, booking_id: booking!.id, due_date: '2027-06-01',
+        items: [{ description: 'Flight', quantity: 1, unit_price: 500 }],
+      };
+      for (const change of [{ contact_id: 'another' }, { exchange_rate: 1 }, { currency: 'BDT' }]) {
+        expect((await createCustomerInvoice(WS_ID, { ...input, ...change })).success).toBe(false);
+      }
+      const { invoice } = await createCustomerInvoice(WS_ID, input);
+      expect(invoice).toMatchObject({ currency: 'USD', exchange_rate: 120, balance_due: 500 });
+      const payment = {
+        invoice_id: invoice!.id, payment_method: 'bank_transfer' as const,
+        amount: 200, idempotency_key: 'first-payment',
+      };
+      expect((await recordCustomerPayment(WS_ID, { ...payment, bank_account_id: 'missing' })).success).toBe(false);
+      const first = await recordCustomerPayment(WS_ID, payment);
+      expect(first.receipt).toMatchObject({ amount: 200, currency: 'USD' });
+      expect((await getTravelBookings(WS_ID))[0].payment_status).toBe('partial');
+      const last = await recordCustomerPayment(WS_ID, { ...payment, amount: 300, idempotency_key: 'final-payment' });
+      expect(last.receipt).toMatchObject({ amount: 300, currency: 'USD' });
+      expect((await getTravelBookings(WS_ID))[0].payment_status).toBe('paid');
+      expect((await recordCustomerPayment(WS_ID, { ...payment, idempotency_key: 'extra-payment' })).success).toBe(false);
+    });
   });
 
   it('enforces balanced double-entry accounting rules and rejects unbalanced journal entries', async () => {

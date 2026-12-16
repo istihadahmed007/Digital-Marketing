@@ -118,24 +118,11 @@ export async function createNotificationRecord(params: {
   }
 
   try {
-    const db = createAdminClient() || (await createClient());
+    const db = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ? createAdminClient() : await createClient();
     if (!db) return null;
-    const { data } = await db
-      .from('notifications')
-      .insert({
-        workspace_id: item.workspace_id,
-        recipient_user_id: item.recipient_user_id,
-        contact_id: item.contact_id,
-        audience: item.audience,
-        category: item.category,
-        title: item.title,
-        message: item.message,
-        action_url: item.action_url,
-        is_read: false,
-      })
-      .select('*')
-      .single();
-    return (data as ErpNotification) || null;
+    // Staff can insert customer notifications but cannot read them back under RLS.
+    const { error } = await db.from('notifications').insert(item);
+    return error ? null : item;
   } catch {
     return null;
   }

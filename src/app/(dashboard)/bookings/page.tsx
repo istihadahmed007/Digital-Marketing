@@ -364,7 +364,7 @@ function TravelBookingsInner() {
                     </td>
                     <td className="p-3.5 text-right">
                       <Link
-                        href={`/invoices?contactId=${bk.contact_id}&bookingId=${bk.id}&title=${encodeURIComponent(`${bk.booking_reference} - ${bk.title}`)}&amount=${bk.customer_price}&currency=${bk.currency}`}
+                        href={`/invoices?contactId=${bk.contact_id}&bookingId=${bk.id}&title=${encodeURIComponent(`${bk.booking_reference} - ${bk.title}`)}&amount=${bk.customer_price}&currency=${bk.currency}&exchangeRate=${bk.exchange_rate}`}
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg erp-btn-secondary text-xs"
                       >
                         <Receipt className="w-3 h-3 text-emerald-600" />
@@ -551,7 +551,7 @@ function TravelBookingsInner() {
                     <label className="block font-semibold mb-1">BDT Rate</label>
                     <input
                       type="number"
-                      step="0.01"
+                      step="0.0001" min="0.0001" disabled={currency === 'BDT'}
                       value={exchangeRate}
                       onChange={(e) => setExchangeRate(Number(e.target.value) || 1)}
                       className="w-full px-2 py-2 erp-input"
@@ -563,7 +563,7 @@ function TravelBookingsInner() {
                   <label className="block font-semibold mb-1">Customer Selling Price *</label>
                   <input
                     type="number"
-                    min="0"
+                    min="0" step="0.01"
                     value={customerPrice}
                     onChange={(e) => setCustomerPrice(Number(e.target.value) || 0)}
                     className="w-full px-3 py-2 erp-input"
@@ -575,7 +575,7 @@ function TravelBookingsInner() {
                   <label className="block font-semibold mb-1">Supplier Cost (Internal Only) *</label>
                   <input
                     type="number"
-                    min="0"
+                    min="0" step="0.01"
                     value={supplierCost}
                     onChange={(e) => setSupplierCost(Number(e.target.value) || 0)}
                     className="w-full px-3 py-2 erp-input"

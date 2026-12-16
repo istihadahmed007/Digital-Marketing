@@ -71,7 +71,7 @@ function InvoicesAndPaymentsInner() {
     return d.toISOString().slice(0, 10);
   });
   const [currency, setCurrency] = useState(preCurrency);
-  const [exchangeRate, setExchangeRate] = useState(1);
+  const [exchangeRate, setExchangeRate] = useState(preCurrency === 'BDT' ? 1 : Number(searchParams.get('exchangeRate')) || 1);
   const [discountAmount, setDiscountAmount] = useState(0);
   const [customerNotes, setCustomerNotes] = useState('');
   const [items, setItems] = useState<Array<{ description: string; quantity: number; unit_price: number; tax_rate: number }>>([
@@ -99,6 +99,7 @@ function InvoicesAndPaymentsInner() {
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [postingError, setPostingError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
@@ -113,15 +114,21 @@ function InvoicesAndPaymentsInner() {
     setPayments(prRes.payments);
     setReceipts(prRes.receipts);
     setRefunds(prRes.refunds);
-    setBanks(bankList);
-    if (bankList[0] && !payBankId) setPayBankId(bankList[0].id);
+    const activeBanks = bankList.filter(b => b.is_active);
+    setBanks(activeBanks);
+    setPayBankId(id => activeBanks.some(b => b.id === id) ? id : activeBanks[0]?.id || '');
     setCustomers(custRes.customers);
     setLoading(false);
-  }, [workspaceId, search, statusFilter, payBankId]);
+  }, [workspaceId, search, statusFilter]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  const closeInvoice = () => {
+    setInvModalOpen(false);
+    if (preContactId) window.history.replaceState(null, '', '/invoices');
+  };
 
   const handleCreateInvoice = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -142,10 +149,17 @@ function InvoicesAndPaymentsInner() {
     });
     setSaving(false);
     if (!res.success) {
+      if (res.invoice) {
+        closeInvoice();
+        setFeedback(null);
+        setPostingError(res.error || 'Review the saved record before retrying.');
+        await loadData();
+        return;
+      }
       setError(res.error || 'Failed to create invoice.');
       return;
     }
-    setInvModalOpen(false);
+    closeInvoice();
     setFeedback(`Invoice ${res.invoice?.invoice_number} issued and posted to Accounts Receivable.`);
     await loadData();
   };
@@ -165,6 +179,13 @@ function InvoicesAndPaymentsInner() {
     });
     setSaving(false);
     if (!res.success) {
+      if (res.payment) {
+        setPayInvoice(null);
+        setFeedback(null);
+        setPostingError(res.error || 'Review the saved record before retrying.');
+        await loadData();
+        return;
+      }
       setError(res.error || 'Payment failed.');
       return;
     }
@@ -212,6 +233,13 @@ function InvoicesAndPaymentsInner() {
           id="new-invoice-btn"
           onClick={() => {
             setError(null);
+            setContactId('');
+            setCustomerNotes('');
+            setCurrency('BDT');
+            setExchangeRate(1);
+            setDiscountAmount(0);
+            setDueDate(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+            setItems([{ description: '', quantity: 1, unit_price: 0, tax_rate: 0 }]);
             setInvModalOpen(true);
           }}
           className="inline-flex items-center gap-1.5 px-4 py-2 text-xs rounded-xl erp-btn-primary cursor-pointer"
@@ -243,6 +271,7 @@ function InvoicesAndPaymentsInner() {
         </div>
       </div>
 
+      {postingError && <div role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{postingError}</div>}
       {feedback && (
         <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between">
           <span className="flex items-center gap-2">
@@ -359,9 +388,11 @@ function InvoicesAndPaymentsInner() {
                       </span>
                     </td>
                     <td className="p-3.5 text-right space-x-2">
-                      {Number(inv.balance_due) > 0 && (
+                      {Number(inv.balance_due) > 0 && ['issued', 'partially_paid', 'overdue'].includes(inv.status) && (
                         <button
                           onClick={() => {
+                            setError(null);
+                            setPayRef('');
                             setError(null);
                             setPayInvoice(inv);
                             setPayAmount(Number(inv.balance_due));
@@ -503,7 +534,7 @@ function InvoicesAndPaymentsInner() {
           <div className="w-full max-w-2xl glass-panel-opaque p-6 max-h-[90vh] overflow-y-auto space-y-4 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">Create Customer Invoice</h2>
-              <button onClick={() => setInvModalOpen(false)} className="p-1 text-slate-400 cursor-pointer">
+              <button onClick={() => closeInvoice()} className="p-1 text-slate-400 cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -518,7 +549,7 @@ function InvoicesAndPaymentsInner() {
                 <div>
                   <label className="block font-semibold mb-1">Customer *</label>
                   <select
-                    value={contactId}
+                    disabled={Boolean(preBookingId)} value={contactId}
                     onChange={(e) => setContactId(e.target.value)}
                     className="w-full px-3 py-2 erp-input"
                     required
@@ -544,7 +575,7 @@ function InvoicesAndPaymentsInner() {
                 <div>
                   <label className="block font-semibold mb-1">Currency</label>
                   <select
-                    value={currency}
+                    disabled={Boolean(preBookingId)} value={currency}
                     onChange={(e) => {
                       setCurrency(e.target.value);
                       if (e.target.value === 'BDT') setExchangeRate(1);
@@ -561,7 +592,8 @@ function InvoicesAndPaymentsInner() {
                   <label className="block font-semibold mb-1">BDT Exchange Rate</label>
                   <input
                     type="number"
-                    step="0.01"
+                    step="0.0001" min="0.0001"
+                    disabled={Boolean(preBookingId) || currency === 'BDT'}
                     value={exchangeRate}
                     onChange={(e) => setExchangeRate(Number(e.target.value) || 1)}
                     className="w-full px-3 py-2 erp-input"
@@ -606,7 +638,7 @@ function InvoicesAndPaymentsInner() {
                     <input
                       type="number"
                       min="0"
-                      value={it.unit_price}
+                      step="0.01" value={it.unit_price}
                       onChange={(e) =>
                         setItems((prev) => prev.map((x, i) => (i === idx ? { ...x, unit_price: Number(e.target.value) } : x)))
                       }
@@ -632,7 +664,7 @@ function InvoicesAndPaymentsInner() {
                   <input
                     type="number"
                     min="0"
-                    value={discountAmount}
+                    step="0.01" value={discountAmount}
                     onChange={(e) => setDiscountAmount(Number(e.target.value) || 0)}
                     className="w-full px-3 py-2 erp-input"
                   />
@@ -650,7 +682,7 @@ function InvoicesAndPaymentsInner() {
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button type="button" onClick={() => setInvModalOpen(false)} className="px-4 py-2 rounded-xl erp-btn-secondary cursor-pointer">
+                <button type="button" onClick={() => closeInvoice()} className="px-4 py-2 rounded-xl erp-btn-secondary cursor-pointer">
                   Cancel
                 </button>
                 <button type="submit" disabled={saving} className="px-5 py-2 rounded-xl erp-btn-primary cursor-pointer">
@@ -683,7 +715,7 @@ function InvoicesAndPaymentsInner() {
                 <input
                   type="number"
                   step="0.01"
-                  max={payInvoice.balance_due}
+                  min="0.01" max={payInvoice.balance_due}
                   value={payAmount}
                   onChange={(e) => setPayAmount(Number(e.target.value) || 0)}
                   className="w-full px-3 py-2 erp-input"
@@ -693,7 +725,7 @@ function InvoicesAndPaymentsInner() {
               <div>
                 <label className="block font-semibold mb-1">Deposit Into Cash / Bank Register *</label>
                 <select
-                  value={payBankId}
+                  required value={payBankId}
                   onChange={(e) => setPayBankId(e.target.value)}
                   className="w-full px-3 py-2 erp-input"
                 >
