@@ -8,10 +8,10 @@ import { EmptyState } from '@/components/crm/EmptyState';
 export default async function DashboardPage() {
   const cookieStore = await cookies();
   const workspaces = await getUserWorkspaces();
-  const activeWsId =
-    cookieStore.get('nexusmark_active_workspace')?.value || workspaces[0]?.id;
+  const preferredId = cookieStore.get('nexusmark_active_workspace')?.value;
+  const activeWorkspace = workspaces.find(w => w.id === preferredId) || workspaces[0];
 
-  if (!activeWsId) {
+  if (!activeWorkspace) {
     return (
       <div className="py-12">
         <EmptyState
@@ -25,7 +25,7 @@ export default async function DashboardPage() {
     );
   }
 
-  const activeWorkspace = workspaces.find((w) => w.id === activeWsId) || workspaces[0];
+  const activeWsId = activeWorkspace.id;
   const snapshot = await getErpOverviewSnapshot(activeWsId, '30d');
 
   return (

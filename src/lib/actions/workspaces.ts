@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
   getAuthorizedWorkspace,
+  isInternalStaffRole,
   recordSecurityAuditLog,
 } from '@/lib/security/auth-context';
 import { getTestStore } from '@/lib/security/test-mock-store';
@@ -34,8 +35,10 @@ export async function getUserWorkspaces(): Promise<Workspace[]> {
 
   const { data, error } = await supabase
     .from('workspace_members')
-    .select('workspace:workspaces(*)')
-    .eq('user_id', user.id);
+    // Older schemas omit is_active. Read membership fields without naming a missing column.
+    .select('*, workspace:workspaces(*)')
+    .eq('user_id', user.id)
+    .order('created_at').order('workspace_id');
 
   if (error || !data) {
     console.error('Error fetching user workspaces:', error);
@@ -44,7 +47,7 @@ export async function getUserWorkspaces(): Promise<Workspace[]> {
 
   const workspaces: Workspace[] = [];
   for (const item of data) {
-    if (item.workspace) {
+    if (item.workspace && item.is_active !== false && isInternalStaffRole(item.role)) {
       workspaces.push(item.workspace as unknown as Workspace);
     }
   }

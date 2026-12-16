@@ -68,7 +68,7 @@ export default async function DashboardLayout({
       redirect('/workspaces/new');
     }
 
-    const activeId = cookieWorkspaceId || workspaces[0]?.id;
+    const activeId = workspaces.find(w => w.id === cookieWorkspaceId)?.id || workspaces[0].id;
     const activeMembership =
       staffMemberships.find((m: any) => String(m.workspace_id) === activeId) ||
       staffMemberships[0];
@@ -89,16 +89,15 @@ export default async function DashboardLayout({
     ];
   }
 
-  const activeWsId = cookieWorkspaceId || workspaces[0]?.id;
   const currentWorkspace =
-    workspaces.find((w) => w.id === activeWsId) || workspaces[0];
+    workspaces.find((w) => w.id === cookieWorkspaceId) || workspaces[0];
 
   return (
     <div className="flex flex-col md:flex-row h-screen overflow-hidden text-[#111C16] dark:text-[#EDF3EF] font-sans relative bg-[#F7F9F8] dark:bg-[#0D1511]">
       {/* Persistent Dark Forest-Green ERP Sidebar */}
       <Sidebar
         workspaces={workspaces}
-        currentWorkspaceId={activeWsId}
+        currentWorkspaceId={currentWorkspace?.id}
         userEmail={userEmail}
         userRole={userRole}
       />
