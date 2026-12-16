@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { emailRedirect } from '@/lib/supabase/email-links';
+import { emailRedirect, emailRequestError } from '@/lib/supabase/email-links';
+import { GoogleSignIn } from '@/components/auth/GoogleSignIn';
 import { createClient } from '@/lib/supabase/client';
 import { Lock, Mail, Loader2, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
 
@@ -52,7 +53,7 @@ export default function CustomerPortalLoginPage() {
           options: { emailRedirectTo: emailRedirect(window.location.origin, 'portal') },
         });
         if (signUpErr) {
-          setError(signUpErr.message);
+          setError(emailRequestError(signUpErr));
         } else if (data.session) {
           router.replace('/portal/account');
           router.refresh();
@@ -81,6 +82,8 @@ export default function CustomerPortalLoginPage() {
             Use the email address associated with your Azraq Trips enquiry, quotation, or booking.
           </p>
         </div>
+
+        <GoogleSignIn disabled={loading} destination="portal" />
 
         {error && (
           <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2">

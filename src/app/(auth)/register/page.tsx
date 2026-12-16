@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { emailRedirect } from '@/lib/supabase/email-links';
+import { emailRedirect, emailRequestError } from '@/lib/supabase/email-links';
+import { GoogleSignIn } from '@/components/auth/GoogleSignIn';
 import { createClient } from '@/lib/supabase/client';
 import { Logo } from '@/components/brand/Logo';
 import { Loader2, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
@@ -81,7 +82,7 @@ export default function RegisterPage() {
       });
 
       if (authError) {
-        setError(authError.message);
+        setError(emailRequestError(authError));
         setLoading(false);
         return;
       }
@@ -150,6 +151,7 @@ export default function RegisterPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              <GoogleSignIn disabled={loading} />
               {error && (
                 <div className="p-3 text-xs bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900 rounded-xl flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />

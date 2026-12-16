@@ -9,6 +9,13 @@ export function emailRedirect(origin: string, destination: 'reset' | 'staff' | '
   return url.href;
 }
 
+export function emailRequestError(error: { code?: string; message: string }) {
+  if (error.code === 'over_email_send_rate_limit' || /email rate limit exceeded/i.test(error.message)) {
+    return 'Email limit reached. Please wait before requesting another email. If you already have a password, sign in instead.';
+  }
+  return error.message;
+}
+
 type Auth = Pick<SupabaseClient['auth'], 'exchangeCodeForSession' | 'verifyOtp' | 'setSession'>;
 export const invalidLink = 'This link is invalid, expired or already used. Request a new link and open it in the browser where you requested it.';
 

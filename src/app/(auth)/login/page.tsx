@@ -3,6 +3,7 @@
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { GoogleSignIn } from '@/components/auth/GoogleSignIn';
 import { createClient } from '@/lib/supabase/client';
 import { Logo } from '@/components/brand/Logo';
 import { Loader2, ArrowRight, AlertCircle } from 'lucide-react';
@@ -18,7 +19,7 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(
     searchParams.get('error') === 'auth-callback-failed'
-      ? 'That confirmation link could not be verified. If your email is confirmed, sign in here. Otherwise request a new link and open it in the same browser.'
+      ? 'Sign-in did not finish. Try again in the same browser. If you used an email link, open the latest one.'
       : null
   );
 
@@ -60,6 +61,7 @@ function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <GoogleSignIn disabled={loading} />
       {error && (
         <div className="p-3 text-xs bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900 rounded-xl flex items-start gap-2">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
