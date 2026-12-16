@@ -1,26 +1,35 @@
-import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 
+// Relative Location keeps the browser on the public ERP host behind Hostinger.
+function redirect(path: string) {
+  return new Response(null, {
+    status: 303,
+    headers: { Location: path, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
+  });
+}
+
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
-  const code = searchParams.get('code');
-  const next = searchParams.get('next') || '/dashboard';
-
-  const forwardedHost = request.headers.get('x-forwarded-host');
-  const forwardedProto = request.headers.get('x-forwarded-proto') || 'https';
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '') ||
-    (forwardedHost ? `${forwardedProto}://${forwardedHost}` : origin);
-
-  if (code) {
-    const supabase = await createClient();
-    if (supabase) {
-      const { error } = await supabase.auth.exchangeCodeForSession(code);
-      if (!error) {
-        return NextResponse.redirect(`${siteUrl}${next.startsWith('/') ? next : `/${next}`}`);
-      }
-    }
+  const params = new URL(request.url).searchParams;
+  const code = params.get('code');
+  const type = params.get('type');
+  const tokenHash = params.get('token_hash');
+  const next = params.get('next');
+  if (type === 'recovery' || next === '/reset-password') {
+    return redirect('/reset-password?' + params.toString());
   }
 
-  // Return to login with error
-  return NextResponse.redirect(`${siteUrl}/login?error=auth-callback-failed`);
+  const failure = '/login?error=auth-callback-failed';
+  if (params.has('error') || params.has('error_code')) return redirect(failure);
+  const supabase = await createClient();
+  if (!supabase) return redirect(failure);
+
+  const flowId = params.get('sb_flow_id');
+  const result = code
+    ? await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined)
+    : tokenHash && (type === 'signup' || type === 'email')
+      ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type })
+      : null;
+  if (!result?.data.session || result.error) return redirect(failure);
+  if (next === '/portal/account' || next === '/workspaces/new') return redirect(next);
+  return redirect('/dashboard');
 }

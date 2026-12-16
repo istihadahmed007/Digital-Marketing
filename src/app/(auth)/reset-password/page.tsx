@@ -1,14 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { invalidLink, verifyRecoveryLink } from '@/lib/supabase/email-links';
 import { createClient } from '@/lib/supabase/client';
 import { Logo } from '@/components/brand/Logo';
 import { Loader2, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export default function ResetPasswordPage() {
-  const router = useRouter();
+  const started = useRef(false);
+  const [checking, setChecking] = useState(true);
+  const [verifiedId, setVerifiedId] = useState<string | null>(null);
+  const [email, setEmail] = useState('');
+  const [otp, setOtp] = useState('');
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -16,10 +20,54 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const url = new URL(window.location.href);
+    // Remove credentials before constructing the browser client. Otherwise
+    // auto-detection and our handler can both consume the one-use PKCE code.
+    window.history.replaceState(window.history.state, '', '/reset-password');
+    const supabase = createClient();
+    const verification = supabase
+      ? verifyRecoveryLink(supabase.auth, url)
+      : Promise.reject(new Error('Authentication is not configured.'));
+    verification
+      .then(result => {
+        if (result.kind === 'signin') window.location.replace('/dashboard');
+        if (result.kind === 'recovery') setVerifiedId(result.userId);
+      })
+      .catch(() => setError(supabase ? invalidLink : 'Authentication is not configured.'))
+      .finally(() => setChecking(false));
+  }, []);
+
+  const verifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      const client = createClient();
+      if (!client) throw new Error('Authentication is not configured.');
+      const { data, error } = await client.auth.verifyOtp({
+        email: email.trim(), token: otp.trim(), type: 'recovery',
+      });
+      if (error || !data.session) {
+        setError('The code is invalid or expired. Use the latest email or request a new one.');
+        return;
+      }
+      setOtp('');
+      setVerifiedId(data.session.user.id);
+    } catch {
+      setError('Unable to verify the recovery code. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
+    if (!verifiedId || loading) return;
     if (password !== confirmPassword) {
       setError('Passwords do not match');
       return;
@@ -40,6 +88,13 @@ export default function ResetPasswordPage() {
     }
 
     try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || user.id !== verifiedId) {
+        setVerifiedId(null);
+        setError('Your session changed. Please request a new reset link.');
+        setLoading(false);
+        return;
+      }
       const { error: updateError } = await supabase.auth.updateUser({
         password,
       });
@@ -50,9 +105,11 @@ export default function ResetPasswordPage() {
         return;
       }
 
+      setPassword('');
+      setConfirmPassword('');
       setSuccess(true);
       setTimeout(() => {
-        router.push('/dashboard');
+        window.location.replace('/dashboard');
       }, 2000);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'An error occurred');
@@ -68,15 +125,36 @@ export default function ResetPasswordPage() {
             <Logo size="lg" />
           </div>
           <h1 className="text-xl font-bold tracking-tight text-[#111C16] dark:text-white">
-            Set New Password
+            {verifiedId ? 'Set New Password' : 'Verify password reset'}
           </h1>
           <p className="text-xs text-[#526058] dark:text-slate-400 mt-1">
-            Choose a new secure password for your account
+            {verifiedId ? 'Choose a new secure password for your account' : 'Use the latest reset email for your account.'}
           </p>
         </div>
 
         <div className="p-6 sm:p-8 rounded-3xl border border-[#9AE635]/30 glass-panel-opaque shadow-[0_20px_60px_rgba(22,122,160,0.12)]">
-          {success ? (
+          {checking ? (
+            <p role="status" className="text-center text-sm">Checking your link…</p>
+          ) : !verifiedId ? (
+            <div className="space-y-4 text-sm">
+              {error && <p role="alert" className="text-rose-600">{error}</p>}
+              <p className="text-xs">Open the email link in this browser. If you received a numeric recovery code instead, enter it below.</p>
+              <form onSubmit={verifyCode} className="space-y-3">
+                <label className="block text-xs font-semibold">Email Address
+                  <input className="mt-1 w-full erp-input" required type="email" autoComplete="email"
+                    value={email} onChange={e => setEmail(e.target.value)} />
+                </label>
+                <label className="block text-xs font-semibold">Recovery code
+                  <input className="mt-1 w-full erp-input" required inputMode="numeric" autoComplete="one-time-code"
+                    pattern="[0-9]{6,10}" maxLength={10} value={otp} onChange={e => setOtp(e.target.value.trim())} />
+                </label>
+                <button type="submit" disabled={loading} className="w-full erp-btn-primary py-2.5">
+                  {loading ? 'Verifying…' : 'Verify code'}
+                </button>
+              </form>
+              <Link href="/forgot-password" className="block text-center text-xs underline">Request a new reset email</Link>
+            </div>
+          ) : success ? (
             <div className="text-center py-4 space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mx-auto">
                 <CheckCircle2 className="w-6 h-6" />
@@ -103,6 +181,7 @@ export default function ResetPasswordPage() {
                 </label>
                 <input
                   type="password"
+                  autoComplete="new-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -117,6 +196,7 @@ export default function ResetPasswordPage() {
                 </label>
                 <input
                   type="password"
+                  autoComplete="new-password"
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}

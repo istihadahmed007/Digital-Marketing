@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { emailRedirect } from '@/lib/supabase/email-links';
 import { createClient } from '@/lib/supabase/client';
 import { Logo } from '@/components/brand/Logo';
 import { Loader2, ArrowLeft, Send, CheckCircle2, AlertCircle } from 'lucide-react';
@@ -27,13 +28,10 @@ export default function ForgotPasswordPage() {
     }
 
     try {
-      const siteUrl =
-        process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
-
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(
         email.trim(),
         {
-          redirectTo: `${siteUrl}/reset-password`,
+          redirectTo: emailRedirect(window.location.origin, 'reset'),
         }
       );
 
@@ -76,14 +74,17 @@ export default function ForgotPasswordPage() {
                 Check Your Email
               </h3>
               <p className="text-xs text-[#526058] dark:text-slate-400 leading-relaxed">
-                We sent a password reset link to <strong className="text-[#111C16] dark:text-white">{email}</strong>.
+                Check the latest email sent to <strong className="text-[#111C16] dark:text-white">{email}</strong>. Open the link in this browser, or enter the recovery code if your email contains one.
               </p>
               <Link
-                href="/login"
+                href="/reset-password"
                 className="inline-block mt-2 text-xs font-bold text-[#142E22] dark:text-[#9AE635] hover:underline"
               >
-                Back to Sign In
+                Enter recovery code
               </Link>
+              <button type="button" onClick={() => setSent(false)} className="block mx-auto text-xs underline">
+                Request a new email
+              </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">

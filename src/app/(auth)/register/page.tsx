@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { emailRedirect } from '@/lib/supabase/email-links';
 import { createClient } from '@/lib/supabase/client';
 import { Logo } from '@/components/brand/Logo';
 import { Loader2, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
@@ -16,6 +17,31 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const [code, setCode] = useState('');
+
+  const verifySignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const client = createClient();
+      if (!client) throw new Error();
+      const { data, error } = await client.auth.verifyOtp({
+        email: email.trim(), token: code.trim(), type: 'signup',
+      });
+      if (error || !data.session) {
+        setError('This confirmation code is invalid or expired. Use the latest email.');
+        return;
+      }
+      window.location.replace('/dashboard');
+    } catch {
+      setError('Unable to verify your email. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,10 +70,7 @@ export default function RegisterPage() {
     }
 
     try {
-      const siteUrl = (
-        process.env.NEXT_PUBLIC_SITE_URL || window.location.origin
-      ).replace(/\/+$/, '');
-      const emailRedirectTo = `${siteUrl}/auth/callback?next=/workspaces/new`;
+      const emailRedirectTo = emailRedirect(window.location.origin, 'staff');
 
       const { data, error: authError } = await supabase.auth.signUp({
         email: email.trim(),
@@ -68,9 +91,10 @@ export default function RegisterPage() {
         router.push('/workspaces/new');
         router.refresh();
       } else {
-        // Email confirmation flow
+        setPassword('');
+        setConfirmPassword('');
         setSuccessMessage(
-          'Account created successfully! Please check your email inbox to verify your account before logging in.'
+          'Open the latest confirmation link in this browser. If the email includes a numeric signup code, you can enter it here.'
         );
         setLoading(false);
       }
@@ -107,6 +131,16 @@ export default function RegisterPage() {
               <p className="text-xs text-[#526058] dark:text-slate-400 leading-relaxed">
                 {successMessage}
               </p>
+              <form onSubmit={verifySignup} className="space-y-3 text-left">
+                <label className="block text-xs font-semibold">Confirmation code
+                  <input className="mt-1 w-full erp-input" required inputMode="numeric" autoComplete="one-time-code"
+                    pattern="[0-9]{6,10}" maxLength={10} value={code} onChange={e => setCode(e.target.value.trim())} />
+                </label>
+                {error && <p role="alert" className="text-xs text-rose-600">{error}</p>}
+                <button type="submit" disabled={loading} className="w-full erp-btn-primary py-2.5">
+                  {loading ? 'Verifying…' : 'Verify email'}
+                </button>
+              </form>
               <Link
                 href="/login"
                 className="inline-block mt-2 text-xs font-bold text-[#142E22] dark:text-[#9AE635] hover:underline"

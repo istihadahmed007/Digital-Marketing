@@ -35,6 +35,16 @@ const PROTECTED_INTERNAL_PREFIXES = [
 ];
 
 export async function proxy(request: NextRequest) {
+  // Supabase may send email links to the site root when a redirect isn't
+  // allowlisted. Let the verifier distinguish signup from password recovery.
+  const { pathname, searchParams } = request.nextUrl;
+  if ((pathname === '/' || pathname === '/login') &&
+      (searchParams.has('code') || searchParams.get('type') === 'recovery' || searchParams.get('error_code') === 'otp_expired')) {
+    const target = request.nextUrl.clone();
+    target.pathname = '/reset-password';
+    return NextResponse.redirect(target);
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   });
@@ -75,9 +85,7 @@ export async function proxy(request: NextRequest) {
 
     const isAuthPage =
       path.startsWith('/login') ||
-      path.startsWith('/register') ||
-      path.startsWith('/forgot-password') ||
-      path.startsWith('/reset-password');
+      path.startsWith('/register');
 
     const isProtectedInternalPage = PROTECTED_INTERNAL_PREFIXES.some(
       (prefix) => path === prefix || path.startsWith(`${prefix}/`)

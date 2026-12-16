@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { emailRedirect } from '@/lib/supabase/email-links';
 import { createClient } from '@/lib/supabase/client';
 import { Lock, Mail, Loader2, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
 
@@ -45,12 +46,16 @@ export default function CustomerPortalLoginPage() {
           router.refresh();
         }
       } else {
-        const { error: signUpErr } = await supabase.auth.signUp({
+        const { data, error: signUpErr } = await supabase.auth.signUp({
           email: email.trim().toLowerCase(),
           password,
+          options: { emailRedirectTo: emailRedirect(window.location.origin, 'portal') },
         });
         if (signUpErr) {
           setError(signUpErr.message);
+        } else if (data.session) {
+          router.replace('/portal/account');
+          router.refresh();
         } else {
           setSuccessMsg(
             'Customer portal account created! Please verify your email if prompted, or sign in directly using the same email address used on your Azraq Trips booking or enquiry.'
@@ -154,6 +159,7 @@ export default function CustomerPortalLoginPage() {
               : 'Already have a portal password? Sign in'}
           </button>
 
+          {mode === 'signin' && <Link href="/forgot-password" className="hover:underline">Forgot password?</Link>}
           <Link href="/portal/enquiry" className="hover:text-slate-800">
             Don&apos;t have a booking yet? Submit a travel enquiry →
           </Link>
