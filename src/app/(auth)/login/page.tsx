@@ -125,7 +125,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen relative flex flex-col justify-center items-center p-4 bg-[#F7F9F8] dark:bg-[#0D1511] text-[#111C16] dark:text-[#EDF3EF] overflow-hidden">
+    <div className="ui-page min-h-screen relative flex flex-col justify-center items-center p-4 bg-[#F7F9F8] dark:bg-[#0D1511] text-[#111C16] dark:text-[#EDF3EF] overflow-hidden">
       <LiquidBackground />
       <div className="w-full max-w-sm space-y-6 relative z-10">
         <div className="text-center">

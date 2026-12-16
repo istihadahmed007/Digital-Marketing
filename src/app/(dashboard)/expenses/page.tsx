@@ -96,12 +96,8 @@ export default function ExpensesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Expenses
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Track business operating expenses in BDT with automatic double-entry General Ledger posting.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Expenses</h1>
+          <p className="text-xs text-slate-500 mt-0.5">Record spending and review expenses in BDT.</p>
         </div>
 
         <button

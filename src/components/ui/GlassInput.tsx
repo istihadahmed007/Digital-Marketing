@@ -36,6 +36,8 @@ export function GlassInput({
         )}
         <input
           id={inputId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={inputId && (error || helperText) ? `${inputId}-help` : undefined}
           className={`w-full px-3 py-2 text-[13px] rounded-lg bg-white dark:bg-[#16231C] border border-[#E5EAE7] dark:border-white/12 text-[#111C16] dark:text-white placeholder-[#6E7D75] dark:placeholder-[#8BA396] focus:outline-hidden focus:ring-2 focus:ring-[#142E22]/15 focus:border-[#142E22] dark:focus:border-[#9AE635] transition-colors ${
             icon ? 'pl-9' : ''
           } ${
@@ -47,9 +49,9 @@ export function GlassInput({
         />
       </div>
       {error ? (
-        <p className="text-[11px] text-[#DC2626] dark:text-rose-400 font-medium">{error}</p>
+        <p id={inputId ? `${inputId}-help` : undefined} className="text-[11px] text-[#DC2626] dark:text-rose-400 font-medium">{error}</p>
       ) : helperText ? (
-        <p className="text-[11px] text-[#6E7D75] dark:text-[#8BA396]">{helperText}</p>
+        <p id={inputId ? `${inputId}-help` : undefined} className="text-[11px] text-[#6E7D75] dark:text-[#8BA396]">{helperText}</p>
       ) : null}
     </div>
   );

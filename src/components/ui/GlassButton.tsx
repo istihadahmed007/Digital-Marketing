@@ -41,7 +41,7 @@ export function GlassButton({
   return (
     <button
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center font-medium cursor-pointer transition-colors duration-150 select-none disabled:opacity-50 disabled:cursor-not-allowed ${sizeClasses} ${variantClasses} ${className}`}
+      className={`ui-button ui-button-${size} ui-${variant} inline-flex items-center justify-center font-medium cursor-pointer transition-colors duration-150 select-none disabled:opacity-50 disabled:cursor-not-allowed ${sizeClasses} ${variantClasses} ${className}`}
       {...props}
     >
       {loading ? (

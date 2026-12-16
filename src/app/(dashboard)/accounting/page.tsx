@@ -159,12 +159,8 @@ function AccountingWorkspaceInner() {
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Double-Entry Accounting Ledger
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Authoritative BDT General Ledger with Chart of Accounts, balanced Journal Entries, Customer Receivables (AR), Supplier Payables (AP), Bank Reconciliation, and P&amp;L / Cash-Flow statements.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Accounting</h1>
+          <p className="text-xs text-slate-500 mt-0.5">Review account balances, journal entries and cash flow.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -220,16 +216,17 @@ function AccountingWorkspaceInner() {
       )}
 
       {/* Accounting Navigation Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+      <div className="flex flex-wrap items-center gap-2">
         {[
-          { key: 'coa', label: `Chart of Accounts (${accounts.length})` },
-          { key: 'journal', label: `General Ledger & Journals (${entries.length})` },
-          { key: 'arap', label: `Receivables (AR) & Payables (AP)` },
-          { key: 'reconciliation', label: `Cash, Bank & Reconciliation (${banks.length})` },
-          { key: 'statements', label: `P&L and Cash-Flow Reports` },
+          { key: 'coa', label: `Accounts (${accounts.length})` },
+          { key: 'journal', label: `Journals (${entries.length})` },
+          { key: 'arap', label: `Receivables & payables` },
+          { key: 'reconciliation', label: `Cash & bank (${banks.length})` },
+          { key: 'statements', label: `Profit & cash flow` },
         ].map((t) => (
           <button
             key={t.key}
+            aria-pressed={tab === t.key}
             onClick={() => setTab(t.key as AccountingTab)}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 cursor-pointer ${
               tab === t.key ? 'bg-[#142E22] text-white' : 'erp-btn-secondary'

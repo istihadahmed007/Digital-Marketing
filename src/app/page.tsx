@@ -18,10 +18,10 @@ import {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex flex-col text-slate-900 dark:text-slate-100 font-sans">
+    <div className="ui-page public-home min-h-screen flex flex-col text-slate-900 dark:text-slate-100 font-sans">
       {/* Top Navigation */}
       <header className="glass-header sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap gap-3 items-center justify-between">
           <Logo size="md" subtitle="Platform" />
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -36,7 +36,7 @@ export default function HomePage() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/portal"
               className="px-3.5 py-2 text-xs font-semibold rounded-xl erp-btn-secondary transition"

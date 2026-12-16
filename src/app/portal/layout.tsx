@@ -9,15 +9,15 @@ export default function CustomerPortalLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F9F8] dark:bg-[#0D1511] text-[#111C16] dark:text-[#EDF3EF] font-sans">
+    <div className="ui-page min-h-screen flex flex-col bg-[#F7F9F8] dark:bg-[#0D1511] text-[#111C16] dark:text-[#EDF3EF] font-sans">
       {/* Customer-Friendly Top Bar (Separate from Internal ERP) */}
       <header className="glass-header sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <Link href="/portal" className="flex items-center gap-2">
             <Logo size="sm" subtitle="Customer Portal" />
           </Link>
 
-          <nav className="flex items-center gap-2 sm:gap-3">
+          <nav className="flex flex-wrap items-center gap-2 sm:gap-3">
             <Link
               href="/portal/enquiry"
               className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl erp-btn-secondary"

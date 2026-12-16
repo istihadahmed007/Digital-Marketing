@@ -161,12 +161,8 @@ export default function ContactsPage() {
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#111C16] dark:text-white">
-            Contacts Directory
-          </h1>
-          <p className="text-xs text-[#526058] dark:text-slate-400 mt-1">
-            Manage prospects, track rule-based lead scores, marketing consent, and attribution sources.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-[#111C16] dark:text-white">Contacts</h1>
+          <p className="text-xs text-[#526058] dark:text-slate-400 mt-1">Manage contact details, lead scores and marketing preferences.</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">

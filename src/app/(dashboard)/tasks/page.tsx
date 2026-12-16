@@ -64,12 +64,8 @@ export default function TasksPage() {
       {/* Top Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#9AE635]/20 dark:border-slate-800">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#111C16] dark:text-white">
-            Workspace Tasks
-          </h1>
-          <p className="text-xs text-[#526058] dark:text-slate-300 mt-1">
-            Track action items, follow-ups, client discovery calls, and deadlines across your team.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-[#111C16] dark:text-white">Tasks</h1>
+          <p className="text-xs text-[#526058] dark:text-slate-300 mt-1">Plan follow-ups and track work assigned to your team.</p>
         </div>
 
         <button

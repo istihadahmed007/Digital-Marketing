@@ -84,7 +84,7 @@ export default function PublicFormLandingPage({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F7F9F8] dark:bg-[#0D1511] flex items-center justify-center p-6 text-[#111C16] dark:text-[#EDF3EF]">
+      <div className="ui-page min-h-screen bg-[#F7F9F8] dark:bg-[#0D1511] flex items-center justify-center p-6 text-[#111C16] dark:text-[#EDF3EF]">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="w-8 h-8 text-[#142E22] animate-spin" />
           <p className="text-sm text-[#526058] dark:text-slate-400">Loading form...</p>
@@ -95,7 +95,7 @@ export default function PublicFormLandingPage({
 
   if (!form) {
     return (
-      <div className="min-h-screen bg-[#F7F9F8] dark:bg-[#0D1511] flex items-center justify-center p-6 text-[#111C16] dark:text-[#EDF3EF]">
+      <div className="ui-page min-h-screen bg-[#F7F9F8] dark:bg-[#0D1511] flex items-center justify-center p-6 text-[#111C16] dark:text-[#EDF3EF]">
         <div className="max-w-md w-full glass-panel-opaque border border-[#9AE635]/40 rounded-3xl p-8 text-center space-y-4 shadow-xl">
           <div className="w-12 h-12 rounded-2xl bg-[#9AE635]/15 border border-[#9AE635]/30 flex items-center justify-center mx-auto text-[#142E22] dark:text-[#9AE635]">
             <FileText className="w-6 h-6" />
@@ -110,7 +110,7 @@ export default function PublicFormLandingPage({
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] dark:bg-[#0D1511] flex items-center justify-center p-4 sm:p-8 relative overflow-hidden">
+    <div className="ui-page min-h-screen bg-[#F7F9F8] dark:bg-[#0D1511] flex items-center justify-center p-4 sm:p-8 relative overflow-hidden">
 
       <div className="max-w-xl w-full glass-panel-opaque border border-[#9AE635]/40 rounded-3xl shadow-2xl overflow-hidden relative z-10 animate-in fade-in zoom-in-95 duration-200">
         {/* Top Decorative Header */}

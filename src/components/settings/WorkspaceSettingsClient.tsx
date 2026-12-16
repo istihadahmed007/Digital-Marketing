@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   Building2,
-  ShieldCheck,
   Users,
   Calendar,
   Save,
@@ -149,14 +148,14 @@ export function WorkspaceSettingsClient({
       <div className="pb-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#111C16]">
-            Settings, Team &amp; Security Controls
+            Workspace settings
           </h1>
           <p className="text-xs text-[#526058] mt-1">
-            Manage Azraq Trips business profile, employee roles &amp; permissions, and tenant security.
+            Update your business details and manage team access.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/visas"
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-200 text-[#111C16] hover:bg-[#EBF7D8]"
@@ -208,58 +207,58 @@ export function WorkspaceSettingsClient({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div>
-            <label className="block font-semibold text-[#111C16] mb-1">
+            <label htmlFor="business-name" className="block font-semibold text-[#111C16] mb-1">
               Business Name <span className="text-rose-500">*</span>
             </label>
-            <input
+            <input id="business-name"
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Azraq Trips"
-              className="erp-input"
+              className="w-full px-3 erp-input"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-[#111C16] mb-1">Official Contact Email</label>
-            <input
+            <label htmlFor="contact-email" className="block font-semibold text-[#111C16] mb-1">Official Contact Email</label>
+            <input id="contact-email"
               type="email"
               value={businessEmail}
               onChange={(e) => setBusinessEmail(e.target.value)}
               placeholder="hello@azraqtrips.com"
-              className="erp-input"
+              className="w-full px-3 erp-input"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-[#111C16] mb-1">Business Phone</label>
-            <input
+            <label htmlFor="phone" className="block font-semibold text-[#111C16] mb-1">Business Phone</label>
+            <input id="phone"
               type="text"
               value={businessPhone}
               onChange={(e) => setBusinessPhone(e.target.value)}
               placeholder="+880 17..."
-              className="erp-input"
+              className="w-full px-3 erp-input"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-[#111C16] mb-1">Office Address</label>
-            <input
+            <label htmlFor="address" className="block font-semibold text-[#111C16] mb-1">Office Address</label>
+            <input id="address"
               type="text"
               value={businessAddress}
               onChange={(e) => setBusinessAddress(e.target.value)}
               placeholder="Dhaka, Bangladesh"
-              className="erp-input"
+              className="w-full px-3 erp-input"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-[#111C16] mb-1">Default Ledger Currency</label>
-            <select
+            <label htmlFor="currency" className="block font-semibold text-[#111C16] mb-1">Default Ledger Currency</label>
+            <select id="currency"
               value={defaultCurrency}
               onChange={(e) => setDefaultCurrency(e.target.value)}
-              className="erp-input"
+              className="w-full px-3 erp-input"
             >
               <option value="BDT">BDT — Bangladeshi Taka</option>
               <option value="USD">USD — US Dollar</option>
@@ -270,11 +269,11 @@ export function WorkspaceSettingsClient({
           </div>
 
           <div>
-            <label className="block font-semibold text-[#111C16] mb-1">Operational Timezone</label>
-            <select
+            <label htmlFor="timezone" className="block font-semibold text-[#111C16] mb-1">Operational Timezone</label>
+            <select id="timezone"
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
-              className="erp-input"
+              className="w-full px-3 erp-input"
             >
               <option value="Asia/Dhaka">Asia/Dhaka (UTC+6)</option>
               <option value="UTC">UTC</option>
@@ -284,7 +283,7 @@ export function WorkspaceSettingsClient({
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+        <div className="flex flex-wrap gap-3 items-center justify-between pt-3 border-t border-slate-100 text-xs">
           <span className="text-[#526058] flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5 text-[#2E5A14]" />
             Created {new Date(workspace.created_at).toLocaleDateString()}
@@ -296,7 +295,7 @@ export function WorkspaceSettingsClient({
             className="erp-btn-primary inline-flex items-center gap-1.5"
           >
             {savingProfile ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-            Save Business Settings
+            Save settings
           </button>
         </div>
       </form>
@@ -304,7 +303,7 @@ export function WorkspaceSettingsClient({
       {/* Team Members & RBAC */}
       <div className="p-6 rounded-2xl glass-panel-opaque space-y-5">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Users className="w-4 h-4 text-[#2E5A14]" />
             <h3 className="text-base font-bold text-[#111C16]">
               Team Members &amp; Role Permissions ({members.length})
@@ -315,37 +314,37 @@ export function WorkspaceSettingsClient({
         {/* Add Registered Employee Form */}
         <form
           onSubmit={handleAddMember}
-          className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-4 gap-3 items-end text-xs"
+          className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 items-end text-xs"
         >
           <div>
-            <label className="block font-semibold text-[#111C16] mb-1">
+            <label htmlFor="employee-email" className="block font-semibold text-[#111C16] mb-1">
               Employee Email <span className="text-rose-500">*</span>
             </label>
-            <input
+            <input id="employee-email"
               type="email"
               required
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
               placeholder="staff@azraqtrips.com"
-              className="erp-input"
+              className="w-full px-3 erp-input"
             />
           </div>
           <div>
-            <label className="block font-semibold text-[#111C16] mb-1">Display Name</label>
-            <input
+            <label htmlFor="display-name" className="block font-semibold text-[#111C16] mb-1">Display Name</label>
+            <input id="display-name"
               type="text"
               value={newDisplayName}
               onChange={(e) => setNewDisplayName(e.target.value)}
               placeholder="Consultant Name"
-              className="erp-input"
+              className="w-full px-3 erp-input"
             />
           </div>
           <div>
-            <label className="block font-semibold text-[#111C16] mb-1">Role</label>
-            <select
+            <label htmlFor="employee-role" className="block font-semibold text-[#111C16] mb-1">Role</label>
+            <select id="employee-role"
               value={newRole}
               onChange={(e) => setNewRole(e.target.value as WorkspaceRole)}
-              className="erp-input"
+              className="w-full px-3 erp-input"
             >
               {ROLE_OPTIONS.map((r) => (
                 <option key={r.value} value={r.value}>
@@ -389,7 +388,7 @@ export function WorkspaceSettingsClient({
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <select
                   value={member.role}
                   onChange={(e) => handleRoleChange(member.id, e.target.value as WorkspaceRole)}
@@ -418,31 +417,6 @@ export function WorkspaceSettingsClient({
             </div>
           ))}
         </div>
-      </div>
-
-      {/* Security & Isolation Status */}
-      <div className="p-6 rounded-2xl glass-panel space-y-3">
-        <div className="flex items-center gap-2 text-emerald-700">
-          <ShieldCheck className="w-5 h-5 text-emerald-600" />
-          <h3 className="text-sm font-bold text-[#111C16]">
-            Row Level Security (RLS) &amp; Customer Portal Isolation Active
-          </h3>
-        </div>
-        <p className="text-xs text-[#526058] leading-relaxed">
-          All ERP tables enforce workspace staff isolation via{' '}
-          <code className="bg-[#EBF7D8] border border-[#E5EAE7] px-1.5 py-0.5 rounded font-mono text-[#2E5A14]">
-            public.is_workspace_member(workspace_id)
-          </code>{' '}
-          (explicitly excluding customer accounts and inactive members), financial role checks via{' '}
-          <code className="bg-[#EBF7D8] border border-[#E5EAE7] px-1.5 py-0.5 rounded font-mono text-[#2E5A14]">
-            public.has_workspace_role(...)
-          </code>
-          , and strict record-level isolation for Customer Portal users via{' '}
-          <code className="bg-[#EBF7D8] border border-[#E5EAE7] px-1.5 py-0.5 rounded font-mono text-[#2E5A14]">
-            public.is_portal_customer_of_contact(contact_id)
-          </code>
-          .
-        </p>
       </div>
     </div>
   );

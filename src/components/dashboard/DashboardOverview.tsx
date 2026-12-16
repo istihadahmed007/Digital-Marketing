@@ -99,7 +99,7 @@ export function DashboardOverview({
     balances.push(['Due to suppliers', data.accountsPayableBdt, '/suppliers', Landmark]);
 
   return (
-    <div className="space-y-5 py-6 sm:py-8 text-sm leading-5">
+    <div className="space-y-5 pb-6 sm:pb-8 text-sm leading-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-[26px] sm:text-[30px] leading-tight font-semibold tracking-[-0.035em]">

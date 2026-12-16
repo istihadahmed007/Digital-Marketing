@@ -159,12 +159,8 @@ function QuotationsWorkspaceInner() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Sales &amp; Quotations
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Prepare itemized travel and visa quotations in BDT or foreign currency, send to the Customer Portal, and convert into bookings or invoices.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Quotations</h1>
+          <p className="text-xs text-slate-500 mt-0.5">Prepare itemized quotes for travel and visa services.</p>
         </div>
 
         <button

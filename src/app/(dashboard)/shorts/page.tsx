@@ -1067,7 +1067,7 @@ export default function ShortsStudioPage() {
       </div>
 
       {/* Navigation Tabs for Interactive Editor, Trimmer, and Calendar */}
-      <div className="flex items-center gap-1 border-b border-[#9AE635]/35 dark:border-slate-800 text-xs font-semibold pt-4">
+      <div className="flex flex-wrap items-center gap-1 border-b border-[#9AE635]/35 dark:border-slate-800 text-xs font-semibold pt-4">
         <button
           onClick={() => setActiveTab('editor')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-all duration-140 cursor-pointer ${
@@ -1077,7 +1077,7 @@ export default function ShortsStudioPage() {
           }`}
         >
           <Scissors className="w-3.5 h-3.5" />
-          <span>Video Studio &amp; Trimmer</span>
+          <span>Editor</span>
         </button>
 
         <button
@@ -1089,7 +1089,7 @@ export default function ShortsStudioPage() {
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
-          <span>Clip Library ({clips.length})</span>
+          <span>Clips ({clips.length})</span>
         </button>
 
         <button
@@ -1101,7 +1101,7 @@ export default function ShortsStudioPage() {
           }`}
         >
           <Calendar className="w-3.5 h-3.5" />
-          <span>Publishing Calendar</span>
+          <span>Calendar</span>
         </button>
 
         <button
@@ -1113,7 +1113,7 @@ export default function ShortsStudioPage() {
           }`}
         >
           <Clock className="w-3.5 h-3.5" />
-          <span>Publishing History ({publishingJobs.length})</span>
+          <span>History ({publishingJobs.length})</span>
         </button>
       </div>
 

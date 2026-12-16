@@ -223,12 +223,8 @@ function CustomersDirectoryInner() {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Customers
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Single unified customer directory connecting enquiries, bookings, visas, invoices, follow-up reminders, and portal access.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Customers</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Find customer details, bookings, invoices and follow-ups.</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">

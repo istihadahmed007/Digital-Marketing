@@ -170,12 +170,8 @@ function TravelBookingsInner() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Travel Bookings
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Manage verified flight PNRs, hotel reservations, Umrah &amp; tour itineraries, passenger manifests, supplier costs, and booking profitability.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Bookings</h1>
+          <p className="text-xs text-slate-500 mt-0.5">Manage flights, stays, tours and travel dates.</p>
         </div>
 
         <button

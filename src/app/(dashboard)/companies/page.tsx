@@ -78,12 +78,8 @@ export default function CompaniesPage() {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#EBF7D8] dark:border-slate-800">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#111C16] dark:text-white">
-            Companies & Organizations
-          </h1>
-          <p className="text-xs text-[#526058] dark:text-slate-400 mt-1">
-            Track business accounts, domains, industries, and associated contacts.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-[#111C16] dark:text-white">Companies</h1>
+          <p className="text-xs text-[#526058] dark:text-slate-400 mt-1">Keep business details and related contacts together.</p>
         </div>
 
         <button

@@ -73,12 +73,8 @@ export default function LeadsAndCrmPage() {
       {/* Header & Contextual CRM Sub-Tools */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Leads &amp; CRM
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Capture travel enquiries, assign leads to consultants, monitor lead scores, and manage sales opportunities and follow-up tasks.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Leads</h1>
+          <p className="text-xs text-slate-500 mt-0.5">Assign enquiries and track the next step for each lead.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">

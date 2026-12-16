@@ -103,12 +103,8 @@ export default function ReportsPage() {
             <FileText className="w-3.5 h-3.5" />
             Azraq Trips Analytics &amp; Reports
           </span>
-          <h1 className="text-2xl font-bold text-[#111C16] mt-1.5">
-            Business Intelligence &amp; Financial Reports
-          </h1>
-          <p className="text-sm text-[#526058] mt-0.5">
-            Verified travel profitability, visa pipeline throughput, receivables, expenses, and authentic marketing telemetry.
-          </p>
+          <h1 className="text-2xl font-bold text-[#111C16] mt-1.5">Reports</h1>
+          <p className="text-sm text-[#526058] mt-0.5">Review bookings, visas and financial results by date.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

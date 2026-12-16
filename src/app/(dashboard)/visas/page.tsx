@@ -172,12 +172,8 @@ function VisaManagementInner() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Visa Management
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Track visa applications across configurable workflow stages, verify document checklists, manage embassy &amp; service charges, and notify applicants automatically.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Visas</h1>
+          <p className="text-xs text-slate-500 mt-0.5">Track applications, documents and processing stages.</p>
         </div>
 
         <div className="flex items-center gap-2">

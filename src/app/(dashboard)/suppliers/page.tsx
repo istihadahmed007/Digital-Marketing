@@ -127,12 +127,8 @@ export default function SuppliersPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Suppliers
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Internal directory of airlines, GDS consolidators, hotels, tour operators, and visa agents (strictly hidden from Customer Portal).
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Suppliers</h1>
+          <p className="text-xs text-slate-500 mt-0.5">Manage supplier details and check what you owe.</p>
         </div>
 
         <div className="flex items-center gap-2">

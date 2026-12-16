@@ -85,22 +85,18 @@ export default function MarketingHubPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Marketing Automation
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Consent-verified email campaigns, customer segmentation, AI email drafting, campaign calendar, Google Analytics 4, Search Console, and SEO audits—using real provider telemetry only.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Marketing</h1>
+          <p className="text-xs text-slate-500 mt-0.5">Plan campaigns and review customer engagement.</p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link href="/ai-studio" className="px-3.5 py-2 text-xs rounded-xl erp-btn-secondary inline-flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-[#2E5A14]" />
-            <span>AI Content Drafting</span>
+            <span>Draft content</span>
           </Link>
           <Link href="/campaigns" className="px-4 py-2 text-xs rounded-xl erp-btn-primary inline-flex items-center gap-1.5">
             <Mail className="w-3.5 h-3.5" />
-            <span>Email Campaigns</span>
+            <span>Email campaigns</span>
           </Link>
         </div>
       </div>
@@ -123,7 +119,7 @@ export default function MarketingHubPage() {
             </div>
 
             <div className="glass-panel p-4">
-              <span className="text-slate-500 font-semibold">Email Campaigns</span>
+              <span className="text-slate-500 font-semibold">Email campaigns</span>
               <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
                 {campaigns.length}
               </p>

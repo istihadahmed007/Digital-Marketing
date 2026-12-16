@@ -40,7 +40,7 @@ export default function NewWorkspacePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] dark:bg-[#0D1511] flex flex-col justify-center items-center p-4 relative overflow-hidden">
+    <div className="ui-page min-h-screen bg-[#F7F9F8] dark:bg-[#0D1511] flex flex-col justify-center items-center p-4 relative overflow-hidden">
 
       <div className="w-full max-w-md space-y-6 relative z-10 animate-in fade-in zoom-in-95 duration-200">
         <div className="text-center">
