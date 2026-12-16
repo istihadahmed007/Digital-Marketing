@@ -2,19 +2,28 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { emailRedirect, emailRequestError } from '@/lib/supabase/email-links';
 import { GoogleSignIn } from '@/components/auth/GoogleSignIn';
 import { createClient } from '@/lib/supabase/client';
 import { Lock, Mail, Loader2, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
 
 export default function CustomerPortalLoginPage() {
+  return <React.Suspense><PortalLoginForm /></React.Suspense>;
+}
+
+function PortalLoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    searchParams.get('error') === 'auth-callback-failed'
+      ? 'Portal sign-in did not finish. Try again in the same browser.'
+      : null
+  );
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const handleAuth = async (e: React.FormEvent) => {

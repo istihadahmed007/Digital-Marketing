@@ -4,7 +4,7 @@ import { emailRedirect } from './email-links';
 
 // Read GoTrue's public provider flags at runtime so enabling Google does not
 // require a new Hostinger build. Never put the Google secret in the frontend.
-export async function googleEnabled(signal: AbortSignal): Promise<boolean> {
+export async function googleEnabled(signal: AbortSignal): Promise<boolean | null> {
   const { url, anonKey, isConfigured } = getSupabaseEnv();
   if (!isConfigured) return false;
   try {
@@ -13,9 +13,11 @@ export async function googleEnabled(signal: AbortSignal): Promise<boolean> {
       cache: 'no-store',
       signal,
     });
-    return response.ok && (await response.json()).external?.google === true;
+    if (!response.ok) return null;
+    const enabled = (await response.json()).external?.google;
+    return typeof enabled === 'boolean' ? enabled : null;
   } catch {
-    return false;
+    return null;
   }
 }
 

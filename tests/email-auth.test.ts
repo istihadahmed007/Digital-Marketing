@@ -84,3 +84,13 @@ describe('ERP email authentication', () => {
     expect(recovery.headers.get('location')).toBe('/reset-password?type=recovery&token_hash=test');
   });
 });
+
+it('keeps portal callback errors on the portal without forwarding provider details', async () => {
+  const callback = site + '/auth/callback?next=%2Fportal%2Faccount&';
+  identity.exchangeCodeForSession.mockRejectedValueOnce(new Error('offline'));
+  for (const query of ['error=access_denied', 'error_description=private&code=unused', 'code=test&sb_flow_id=flow']) {
+    const response = await GET(new Request(callback + query));
+    expect(response.headers.get('location')).toBe('/portal/login?error=auth-callback-failed');
+  }
+  expect(identity.exchangeCodeForSession).toHaveBeenCalledExactlyOnceWith('test', { flowId: 'flow' });
+});

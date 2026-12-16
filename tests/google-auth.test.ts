@@ -34,8 +34,8 @@ describe('Google sign-in', () => {
     vi.stubGlobal('fetch', vi.fn()
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValueOnce(Response.json({ external: { google: true } }, { status: 503 })));
-    expect(await googleEnabled(signal)).toBe(false);
-    expect(await googleEnabled(signal)).toBe(false);
+    expect(await googleEnabled(signal)).toBeNull();
+    expect(await googleEnabled(signal)).toBeNull();
   });
 
   it.each(['staff', 'portal'] as const)('uses Google OAuth without sending email for %s', async destination => {

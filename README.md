@@ -71,6 +71,13 @@ OPENAI_MODEL=gpt-4o-mini
 GEMINI_API_KEY=AIzaSy...
 ```
 
+### Google sign-in with Supabase
+
+1. In Google Cloud, add the exact callback URL shown by the Supabase Google provider to the Web OAuth client's authorized redirect URIs. It usually looks like `https://<project-ref>.supabase.co/auth/v1/callback`.
+2. Enable Google in Supabase Authentication and save the client ID and secret there. The analytics integration variables above do not enable sign-in.
+3. Set the Supabase Site URL to the app origin. Allow the app's `https://<app-host>/auth/callback` redirect for each deployed origin, including the portal return with `?next=%2Fportal%2Faccount`. Use the same hostname throughout sign-in so the browser sends the PKCE cookie.
+4. Build with the matching public Supabase URL and anon or publishable key. Test both `/login` and `/portal/login` in a fresh browser session. Cancelling consent should return to the corresponding login page.
+
 ---
 
 ## 🗄️ Database Migrations

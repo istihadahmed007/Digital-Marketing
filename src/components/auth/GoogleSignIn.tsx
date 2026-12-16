@@ -9,13 +9,14 @@ export function GoogleSignIn({ disabled, destination = 'staff' }: {
   disabled: boolean;
   destination?: 'staff' | 'portal';
 }) {
-  const [enabled, setEnabled] = useState(false);
+  const [enabled, setEnabled] = useState<boolean | null>(false);
+  const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    googleEnabled(controller.signal).then(available => {
+    googleEnabled(AbortSignal.any([controller.signal, AbortSignal.timeout(10000)])).then(available => {
       if (!controller.signal.aborted) setEnabled(available);
     });
     // A cancelled account chooser can restore the previous page from bfcache.
@@ -25,7 +26,7 @@ export function GoogleSignIn({ disabled, destination = 'staff' }: {
       controller.abort();
       window.removeEventListener('pageshow', restore);
     };
-  }, []);
+  }, [attempt]);
 
   async function signIn() {
     if (busy || disabled) return;
@@ -42,6 +43,17 @@ export function GoogleSignIn({ disabled, destination = 'staff' }: {
     }
   }
 
+  if (enabled === null) {
+    return (
+      <p role="status" className="text-sm text-slate-600 dark:text-slate-300">
+        Could not check Google sign-in.{' '}
+        <button type="button" className="underline" onClick={() => {
+          setEnabled(false);
+          setAttempt(value => value + 1);
+        }}>Try again</button> or use email below.
+      </p>
+    );
+  }
   if (!enabled) return null;
   return (
     <div className="space-y-3">
