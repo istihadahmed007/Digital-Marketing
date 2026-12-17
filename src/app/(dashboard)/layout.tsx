@@ -1,3 +1,4 @@
+import '@/components/dashboard/operations.css';
 import React from 'react';
 import { cookies } from 'next/headers';
 import { Sidebar } from '@/components/layout/Sidebar';
@@ -93,8 +94,8 @@ export default async function DashboardLayout({
     workspaces.find((w) => w.id === cookieWorkspaceId) || workspaces[0];
 
   return (
-    <div className="flex flex-col md:flex-row h-screen overflow-hidden text-[#111C16] dark:text-[#EDF3EF] font-sans relative bg-[#F7F9F8] dark:bg-[#0D1511]">
-      {/* Persistent Dark Forest-Green ERP Sidebar */}
+    <div className="az-shell flex flex-col md:flex-row h-screen overflow-hidden text-[#111C16] dark:text-[#EDF3EF] font-sans relative bg-[#F7F9F8] dark:bg-[#0D1511]">
+      {/* Workspace navigation */}
       <Sidebar
         workspaces={workspaces}
         currentWorkspaceId={currentWorkspace?.id}
@@ -102,7 +103,7 @@ export default async function DashboardLayout({
       />
 
       {/* Main ERP Workspace Viewport */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative z-10 bg-white dark:bg-[#111B16] md:my-2.5 md:mr-2.5 md:rounded-2xl md:border md:border-[#E5EAE7] dark:md:border-white/10 md:shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+      <div className="az-surface flex-1 flex flex-col min-w-0 h-full overflow-hidden relative z-10 bg-white dark:bg-[#111B16] md:my-2.5 md:mr-2.5 md:rounded-2xl md:border md:border-[#E5EAE7] dark:md:border-white/10 md:shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
         <Header
           userEmail={userEmail}
           workspaceName={currentWorkspace?.name}

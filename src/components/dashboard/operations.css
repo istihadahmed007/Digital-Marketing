@@ -1,0 +1,910 @@
+/* This surface is limited to the signed-in overview. */
+.az-identity {
+  display: none;
+}
+.az-shell:has(.az-board) {
+  --ink: #101621;
+  --muted: #45536b;
+  --glass: rgba(255, 255, 255, 0.32);
+  --gap: clamp(10px, 1.16vw, 22px);
+  --pad: clamp(15px, 1.9vw, 36px);
+  --radius: clamp(20px, 2.15vw, 38px);
+  --side: clamp(76px, 8.45vw, 156px);
+  background:
+    radial-gradient(ellipse at 0% 0%, #839fdf 0%, #a7bae4 30%, transparent 75%),
+    linear-gradient(120deg, #afc3e5, #cddbe3 72%);
+  box-shadow: 0 0 0 10vmax #e7ecf2;
+  border-radius: clamp(16px, 1.6vw, 36px);
+  margin: clamp(12px, 3.2vmin, 42px) auto;
+  width: min(94%, 1850px);
+  height: calc(100dvh - 2 * clamp(12px, 3.2vmin, 42px));
+  color: var(--ink);
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  font-size: clamp(13px, min(1.04vw, 1.59vh), 18px);
+}
+body:has(.az-board) {
+  display: flow-root;
+  background: #e7ecf2;
+}
+.az-shell:has(.az-board) aside {
+  padding: var(--pad) 0;
+  align-items: center;
+}
+.az-shell:has(.az-board) aside[data-compact='true'] {
+  width: var(--side);
+}
+.az-shell:has(.az-board) aside > div {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.az-shell:has(.az-board) aside > div > div {
+  padding: 0 12px;
+}
+.az-shell:has(.az-board) aside nav {
+  scrollbar-width: thin;
+  scrollbar-color: #7187ae55 transparent;
+  padding: 0;
+}
+.az-shell:has(.az-board) aside nav a,
+.az-shell:has(.az-board) aside nav svg,
+.az-shell:has(.az-board) aside button:not([role]) > svg,
+.az-shell:has(.az-board) aside > div > div > div:last-child button,
+.az-shell:has(.az-board) aside nav p {
+  color: var(--ink);
+}
+.az-shell:has(.az-board) aside nav a[aria-current],
+.az-shell:has(.az-board) aside nav a:hover,
+.az-shell:has(.az-board) aside button:hover {
+  background: var(--glass);
+}
+.az-shell:has(.az-board) aside[data-compact='true'] nav > div {
+  margin: 0;
+}
+.az-shell:has(.az-board) aside[data-compact='true'] nav a,
+.az-shell:has(.az-board) aside[data-compact='true'] button[title] {
+  width: clamp(34px, 3.2vw, 54px);
+  height: clamp(34px, min(4.35vh, 3.2vw), 54px);
+  margin: 2px auto;
+  border: 0;
+  border-radius: 30%;
+  background-color: transparent;
+}
+.az-shell:has(.az-board) aside[data-compact='true'] nav svg {
+  width: clamp(16px, 1.37vw, 24px);
+  height: auto;
+  stroke-width: 1.75;
+}
+.az-shell:has(.az-board) aside[data-compact='true'] nav a:is(:hover, [aria-current]),
+.az-shell:has(.az-board) aside[data-compact='true'] button[title]:hover {
+  background: var(--glass);
+}
+.az-shell:has(.az-board) aside[data-compact='true'] button[title] {
+  display: flex;
+}
+.az-shell:has(.az-board) aside[data-compact='true'] button[title] div.uppercase {
+  color: var(--ink);
+  background: #ffffff38;
+  border: 0;
+}
+.az-shell:has(.az-board) aside[data-compact='false'] > div {
+  background: #203354;
+}
+.az-shell:has(.az-board)
+  aside[data-compact='false']
+  :is(nav a, nav svg, nav p, button, button > svg) {
+  color: white;
+}
+.az-shell:has(.az-board) .az-surface {
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: var(--pad) var(--pad) var(--pad) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(15.5em, 1.13fr) minmax(13.2em, 1fr) minmax(14.6em, 1.13fr);
+  gap: var(--gap) 3.6%;
+  align-content: start;
+}
+.az-shell:has(.az-board) header {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  height: auto;
+  min-height: 3.25em;
+  gap: 0.65em;
+  z-index: 22;
+}
+.az-shell:has(.az-board) header + .bg-amber-500\/10 {
+  grid-column: 1/-1;
+  grid-row: 2;
+}
+.az-identity strong,
+.az-feed h2 {
+  font-size: 1.68em;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+.az-shell:has(.az-board) .az-identity {
+  display: grid;
+  max-width: 44%;
+  margin-right: auto;
+  min-width: 0;
+}
+.az-identity strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.az-identity span,
+.az-board small,
+.az-board time,
+.az-feed > small {
+  font-size: 0.89em;
+  color: var(--muted);
+}
+.az-shell:has(.az-board) header form {
+  max-width: 15em;
+}
+.az-shell:has(.az-board) header input,
+.az-shell:has(.az-board) header > div > button,
+.az-shell:has(.az-board) header > div > div > button {
+  background: #ffffff13;
+  border: 1px solid #3447621a;
+  color: var(--ink);
+  border-radius: 1.2em;
+}
+.az-shell:has(.az-board) header input::placeholder,
+.az-shell:has(.az-board) header button svg,
+.az-shell:has(.az-board) header form svg {
+  color: #34425b;
+}
+.az-shell:has(.az-board) #erp-user-menu-button {
+  padding: 4px;
+  border: 0;
+  background: none;
+}
+.az-shell:has(.az-board) #erp-user-menu-button > div:first-child {
+  background: #141b2d;
+  color: white;
+  width: 2.35em;
+  height: 2.35em;
+}
+.az-shell:has(.az-board) #erp-user-menu-button > :not(:first-child) {
+  display: none;
+}
+.az-shell:has(.az-board) main,
+.az-shell:has(.az-board) main > .ui-page,
+.az-board {
+  display: contents;
+}
+.ui-page .az-board :is(h1, h2) {
+  font-size: 1.02em;
+  font-weight: 550;
+  letter-spacing: -0.022em;
+  margin: 0;
+}
+.ui-page .az-board .az-feed h2 {
+  font-size: 1.68em;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.az-board a {
+  text-decoration: none;
+  color: inherit;
+  transition:
+    background-color 0.16s,
+    box-shadow 0.16s;
+}
+.az-board :is(a, button):hover {
+  box-shadow: 0 3px 14px #3949691a;
+  background-color: #ffffff38;
+}
+.az-board :is(a, button):focus-visible {
+  outline: 3px solid #244ca5 !important;
+}
+.az-card {
+  min-width: 0;
+  border-radius: var(--radius);
+  padding: var(--pad);
+  background: var(--glass);
+  box-shadow: inset 0 1px 2px #ffffff32;
+  display: flex;
+  flex-direction: column;
+}
+.az-between,
+.az-note a,
+.az-summary,
+.az-shortcuts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55em;
+}
+.az-pill,
+.az-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  border-radius: 100px;
+  background: #ffffff55;
+  padding: 0.36em 0.88em;
+  font-size: 0.85em;
+  line-height: 1.4;
+  font-weight: 500;
+}
+.az-board .az-button {
+  padding: 0.85em 1.45em;
+  background: transparent;
+  border: 1px solid #25345b1a;
+  font-size: 0.94em;
+  white-space: nowrap;
+}
+.az-board .az-black {
+  background: #100f10;
+  color: white;
+  border-color: transparent;
+}
+.az-board .az-black:hover {
+  background: #29334e;
+}
+.az-balance {
+  grid-row: 3;
+  grid-column: 1;
+  padding-bottom: 1.35em;
+}
+.az-total {
+  font-size: 2.1em;
+  letter-spacing: -0.052em;
+  line-height: 1.12;
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.az-summary {
+  flex: 1;
+  margin-top: 0.65em;
+  gap: 5%;
+}
+.az-orbs {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+.az-orbs:before {
+  content: '';
+  position: absolute;
+  inset: 30% 11%;
+  z-index: -1;
+  background: linear-gradient(90deg, #d8e4f6, #76c1ff, #8363fa, #7abaff, #e6edfb);
+  filter: blur(0.64em);
+}
+.az-orbs a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  aspect-ratio: 1;
+  width: 30%;
+  max-width: 15vh;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #ffffff48, #ffffff27);
+  box-shadow: inset 0 0 0.75em #ffffff7a;
+  min-width: 0;
+  text-align: center;
+}
+.az-orbs a:nth-child(2) {
+  background: radial-gradient(ellipse at 45% 50%, #6851ed 10%, #826afa 46%, #9bb2ff);
+  color: white;
+}
+.az-orbs a:nth-child(2) small {
+  color: #f1efff;
+}
+.az-orbs strong {
+  font-weight: 550;
+  font-size: clamp(13px, 1.28vw, 23px);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+  max-width: 99%;
+  line-height: 1.2;
+}
+.az-actions {
+  display: grid;
+  gap: 0.75em;
+  min-width: 24%;
+}
+.az-charts {
+  grid-row: 4;
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.az-bars,
+.az-spark {
+  padding: 1.38em;
+  min-height: 0;
+}
+.az-columns {
+  display: flex;
+  flex: 1;
+  gap: 3%;
+  margin-top: 1em;
+  min-height: 0;
+}
+.az-columns a {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  gap: 0.55em;
+  position: relative;
+  border-radius: 0.8em;
+}
+.az-columns a > div {
+  position: relative;
+  width: 100%;
+  min-height: 0.45em;
+  border-radius: 0.85em;
+  background: linear-gradient(#fff6, #ffffff13);
+  box-shadow: inset 0 1px 7px #ffffff55;
+}
+.az-columns a:nth-child(3) > div,
+.az-columns a:hover > div {
+  background: linear-gradient(#6379fd, #77b9ff, #e1eaf7);
+}
+.az-columns b {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.82em;
+  font-weight: 500;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+.az-columns a:nth-child(3) b {
+  background: #131112;
+  color: white;
+  padding: 0 0.6em;
+  border-radius: 1em;
+}
+.az-columns small {
+  font-size: 0.8em;
+}
+.az-spark {
+  background: linear-gradient(170deg, #6873f5, #68aefe 50%, #dbe7f4);
+  color: white;
+  position: relative;
+}
+.az-spark strong {
+  font-size: 2.05em;
+  font-weight: 450;
+  line-height: 1.08;
+  margin-top: 0.32em;
+}
+.az-spark > small {
+  color: white;
+}
+.az-spark > svg {
+  height: 40%;
+  position: absolute;
+  bottom: 16%;
+  left: 6%;
+  width: 88%;
+  overflow: visible;
+}
+.az-spark .az-between > svg {
+  background: #ffffff3d;
+  border-radius: 50%;
+  padding: 0.24em;
+  width: 1.9em;
+  height: 1.9em;
+}
+.az-feed {
+  grid-row: 1/5;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.24em 0.1em 0.65em;
+}
+.az-feed ul,
+.az-trips ul {
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #7d8fa544 transparent;
+  flex: 1;
+  margin-top: 1.25em;
+  min-height: 0;
+  height: 0;
+  padding: 0;
+}
+.az-feed ul {
+  min-height: 16em;
+}
+.az-feed li,
+.az-trips li {
+  display: grid;
+  align-items: center;
+  gap: 0.65em;
+  grid-template-columns: 1.8em minmax(0, 1fr) auto minmax(4.8em, 26%);
+  border-bottom: 1px solid #384b660d;
+  height: 16.66%;
+  min-height: 3em;
+}
+.az-feed li > svg,
+.az-trips li > svg,
+.az-shortcuts svg {
+  width: 1.8em;
+  height: 1.8em;
+  padding: 0.39em;
+  background: #ffffff36;
+  border-radius: 50%;
+  stroke-width: 1.6;
+}
+.az-board li > span,
+.az-board li > small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.az-board li > small {
+  text-transform: capitalize;
+  font-size: 0.8em;
+}
+.az-feed li small {
+  display: block;
+  text-align: center;
+  justify-self: end;
+  max-width: 100%;
+}
+.az-board li:first-child .az-pill {
+  background: linear-gradient(110deg, #6c7ff8, #72bdf9);
+  color: #101832;
+}
+.az-note {
+  margin-top: 1.3em;
+  display: grid;
+  gap: 0.4em;
+}
+.az-note a {
+  padding: 0.3em 0.1em;
+  border-radius: 0.4em;
+}
+.az-note strong {
+  font-size: 1.15em;
+  font-weight: 550;
+}
+.az-trips {
+  grid-row: 5;
+  grid-column: 1;
+  min-height: 0;
+  padding-block: 1.35em;
+}
+.az-trips ul {
+  margin-top: 0.65em;
+  min-height: 0;
+}
+.az-trips li {
+  grid-template-columns: 1.8em 1.25fr 0.85fr 1fr 1fr 0.84fr;
+  height: 33.33%;
+  padding: 0.3em 0.65em;
+  border-radius: 0.94em;
+  border: none;
+}
+.az-trips li:nth-child(even) {
+  background: #ffffff38;
+}
+.az-trips time {
+  justify-self: start;
+  font-size: 0.8em;
+}
+.az-trips li > small {
+  text-align: right;
+}
+.az-queue {
+  grid-area: 5/2;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 1.35em;
+}
+.az-shortcuts {
+  margin: auto 0;
+  justify-content: space-around;
+}
+.az-shortcuts a {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  flex: 1;
+  text-align: center;
+  gap: 0.3em;
+  line-height: 1.25;
+  border-radius: 1em;
+  min-width: 0;
+}
+.az-shortcuts svg {
+  width: 2.85em;
+  height: 2.85em;
+  padding: 0.72em;
+  border: 1px solid #304c6913;
+}
+.az-shortcuts a:nth-child(2) svg {
+  background: #b5c8fc;
+}
+.az-shortcuts a:nth-child(3) svg {
+  background: #f0dccb;
+}
+.az-shortcuts a:nth-child(4) svg {
+  background: #c0d4e0;
+}
+.az-shortcuts small {
+  font-size: 0.82em;
+  min-height: 2.5em;
+}
+.az-shortcuts b {
+  font-size: 1.12em;
+  font-weight: 550;
+}
+.az-queue strong {
+  font-size: 1.36em;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.az-empty {
+  margin: auto;
+  text-align: center;
+  color: var(--muted);
+  padding: 1em;
+}
+@media (min-width: 760px) and (max-width: 1120px) {
+  .az-shell:has(.az-board) {
+    font-size: 12px;
+    --pad: 14px;
+    --side: 64px;
+  }
+  .az-shell:has(.az-board) .az-surface {
+    column-gap: 2%;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+  .az-shell:has(.az-board) header form {
+    max-width: 15em;
+  }
+  .az-board .az-button {
+    padding: 0.75em 1em;
+  }
+  .az-trips li {
+    grid-template-columns: 1.6em 1fr 0.8fr 1fr 1fr;
+  }
+  .az-trips li span:last-of-type {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .az-shell:has(.az-board) .az-surface {
+    display: flex;
+    gap: 14px;
+    padding: 15px;
+  }
+  .az-shell:has(.az-board) .az-board {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .az-board > * {
+    flex-shrink: 0;
+  }
+  .az-bars,
+  .az-spark {
+    min-height: 16em;
+  }
+  .az-orbs a {
+    max-width: none;
+  }
+  .az-orbs {
+    max-width: 420px;
+  }
+  .az-feed ul {
+    height: auto;
+    max-height: 24em;
+  }
+  .az-feed {
+    padding: 1em;
+  }
+  .az-trips ul {
+    height: 12em;
+    flex: none;
+  }
+  .az-queue {
+    order: 1;
+  }
+  .az-trips {
+    order: 2;
+  }
+  .az-feed {
+    order: 3;
+  }
+  .az-queue .az-shortcuts small {
+    min-height: 0;
+  }
+}
+@media (max-width: 767px) {
+  .az-shell:has(.az-board) {
+    height: 100dvh;
+    margin: 0;
+    width: 100%;
+    border-radius: 0;
+  }
+  .az-shell:has(.az-board) > div:first-child {
+    background: #243755;
+  }
+  .az-shell:has(.az-board) .az-identity {
+    display: none;
+  }
+  .az-shell:has(.az-board) header form {
+    max-width: none;
+  }
+  .az-shell:has(.az-board) header > div > div {
+    position: static;
+  }
+  .az-shell:has(.az-board) header {
+    position: relative;
+  }
+  .az-shell:has(.az-board) header > div > div > div.absolute {
+    max-width: 100%;
+  }
+  .az-board .az-button {
+    padding: 0.72em 1em;
+  }
+  .az-orbs strong {
+    font-size: clamp(12px, 3.6vw, 17px);
+  }
+}
+@media (max-width: 600px) {
+  .az-summary {
+    display: grid;
+    grid-template-columns: 100%;
+    gap: 1em;
+  }
+  .az-orbs {
+    width: 100%;
+    max-width: none;
+  }
+  .az-actions {
+    grid-auto-flow: column;
+  }
+  .az-orbs small {
+    font-size: 0.8em;
+  }
+  .az-trips li {
+    grid-template-columns: 1.8em 1fr auto;
+    gap: 0 0.65em;
+    padding: 0.6em;
+  }
+  .az-trips li svg {
+    grid-row: span 2;
+  }
+  .az-trips li span:last-of-type {
+    display: none;
+  }
+  .az-trips li span:nth-of-type(2) {
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  .az-trips ul {
+    height: 15em;
+  }
+  .az-charts {
+    grid-template-columns: 1fr;
+  }
+  .az-bars,
+  .az-spark {
+    min-height: 16em;
+  }
+  .az-shortcuts small {
+    min-height: 2.5em;
+  }
+}
+
+.az-shell:has(.az-board)
+  aside[data-compact='true']
+  a[href='/dashboard']:not([aria-current])
+  > div
+  > div:first-child {
+  background: #111723;
+}
+.az-shell:has(.az-board)
+  aside[data-compact='true']
+  a[href='/dashboard']:not([aria-current])
+  svg
+  path {
+  stroke: white;
+}
+.az-shell:has(.az-board) header > div > div > div.absolute button svg {
+  color: inherit;
+}
+.az-shell:has(.az-board) .az-orbs a:hover {
+  box-shadow: inset 0 0 1.2em white;
+}
+.az-shell:has(.az-board) .az-surface {
+  container-type: inline-size;
+}
+.az-board .az-orbs strong {
+  font-size: clamp(12px, 1.4cqw, 23px);
+}
+.az-board .az-orbs small {
+  font-size: clamp(10px, 1.1cqw, 16px);
+}
+@media (min-width: 941px) {
+  .az-balance,
+  .az-summary,
+  .az-charts,
+  .az-queue {
+    min-height: 0;
+  }
+  .az-orbs {
+    max-width: 48vh;
+  }
+  .az-actions {
+    margin-left: auto;
+  }
+  .az-shell:has(aside[data-compact='false']):has(.az-board) aside {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    padding: 0;
+  }
+  .az-shell:has(aside[data-compact='false']):has(.az-board) .az-surface {
+    margin-left: var(--side);
+  }
+}
+@media (max-width: 940px) {
+  .az-board .az-orbs strong {
+    font-size: clamp(12px, 3.8vw, 18px);
+  }
+  .az-board .az-orbs small {
+    font-size: 12px;
+  }
+}
+
+.az-shell:has(.az-board) main > .ui-page {
+  font-size: inherit;
+  color: var(--ink);
+  color-scheme: light;
+}
+.ui-page .az-board h1 {
+  color: inherit;
+}
+.az-spark .az-between:last-child {
+  margin-top: auto;
+}
+.az-reference {
+  display: none;
+}
+.az-board .az-orbs .az-long {
+  font-size: clamp(10px, 1.05cqw, 16px);
+}
+.az-queue .az-between:last-child {
+  flex-wrap: wrap;
+}
+.az-queue .az-shortcuts a {
+  overflow-wrap: anywhere;
+}
+.az-board .az-trips li span {
+  min-width: 0;
+}
+.az-feed ul:empty {
+  display: none;
+}
+.az-note a span {
+  min-width: 0;
+}
+.az-note strong {
+  overflow-wrap: anywhere;
+}
+.az-shell:has(.az-board) #erp-notifications-button + div + div {
+  color: var(--text-main);
+}
+.az-shell:has(.az-board) header > div > div > div.absolute {
+  color: var(--text-main);
+}
+@media (max-width: 767px) {
+  .az-shell:has(.az-board) header > div > div > div.absolute {
+    right: 0;
+  }
+}
+@media (max-width: 600px), (min-width: 941px) and (max-width: 1120px) {
+  .az-reference {
+    display: block;
+    font-size: 0.73em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (min-width: 941px) and (max-height: 870px) {
+  .az-shell:has(.az-board) {
+    --gap: 11px;
+    --pad: 16px;
+  }
+  .az-queue,
+  .az-spark,
+  .az-bars,
+  .az-trips {
+    padding: 1em 1.25em;
+  }
+  .az-queue {
+    gap: 0.55em;
+  }
+  .az-queue strong {
+    font-size: 1.2em;
+  }
+  .az-queue .az-button {
+    padding: 0.55em 1em;
+  }
+  .az-spark strong {
+    font-size: 1.75em;
+    margin-top: 0;
+  }
+  .az-spark > svg {
+    height: 33%;
+  }
+  .az-summary {
+    margin-top: 0.35em;
+  }
+  .az-balance {
+    padding-bottom: 0.8em;
+  }
+}
+@media (min-width: 941px) and (max-width: 1120px) {
+  .az-queue .az-button {
+    padding: 0.56em 0.8em;
+  }
+  .az-queue strong {
+    font-size: 1.08em;
+  }
+  .az-identity span {
+    font-size: 0.8em;
+  }
+  .az-shell:has(.az-board) header input {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 941px) and (max-height: 820px) {
+  .az-shell:has(.az-board) aside[data-compact='true'] nav a {
+    height: clamp(28px, 3.7vh, 32px);
+    margin: 1px auto;
+  }
+}
+.az-board .az-orbs a:only-child {
+  margin: auto;
+}
+.az-board .az-orbs:has(a:only-child)::before {
+  display: none;
+}
+.az-board .az-bars a[data-empty='true'] > div {
+  min-height: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.az-board .az-columns b {
+  max-width: 125%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

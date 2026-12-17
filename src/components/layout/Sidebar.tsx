@@ -64,7 +64,8 @@ export function Sidebar({
   const pathname = usePathname();
   const [showAiModal, setShowAiModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [compact, setCompact] = useState<boolean | null>(null);
+  const collapsed = compact ?? (pathname === '/dashboard');
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -302,26 +303,24 @@ export function Sidebar({
 
       {/* Bottom Controls: Portal, AI Assistant, Collapse, Logout */}
       <div className="pt-3 mt-2 border-t border-white/10 space-y-1.5 shrink-0">
-        {!isCollapsed && (
-          <div>
-            <button
-              id="sidebar-ai-assistant-btn"
-              type="button"
-              onClick={() => {
-                setShowAiModal(true);
-                setMobileMenuOpen(false);
-              }}
-              className="w-full flex items-center justify-center gap-2 h-10 px-2 rounded-lg text-sm font-medium text-[#D3E0D9] bg-white/[0.05] border border-white/10 hover:bg-white/[0.1] hover:text-white transition-colors cursor-pointer"
-            >
-              <Bot className="w-3.5 h-3.5 text-[#9AE635]" />
-              <span>Assistant</span>
-            </button>
-          </div>
-        )}
+        <div>
+          <button
+            id="sidebar-ai-assistant-btn" title="Assistant" aria-label="Assistant"
+            type="button"
+            onClick={() => {
+              setShowAiModal(true);
+              setMobileMenuOpen(false);
+            }}
+            className="w-full flex items-center justify-center gap-2 h-10 px-2 rounded-lg text-sm font-medium text-[#D3E0D9] bg-white/[0.05] border border-white/10 hover:bg-white/[0.1] hover:text-white transition-colors cursor-pointer"
+          >
+            <Bot className="w-3.5 h-3.5 text-[#9AE635]" />
+            {!isCollapsed && <span>Assistant</span>}
+          </button>
+        </div>
 
         <button
           type="button"
-          onClick={() => setCollapsed((prev) => !prev)}
+          onClick={() => setCompact(!collapsed)}
           className={`hidden md:flex items-center ${
             isCollapsed ? 'justify-center px-2' : 'justify-center gap-2 px-3'
           } w-full h-10 rounded-lg text-sm font-medium text-[#D3E0D9] bg-white/[0.05] border border-white/10 hover:bg-white/[0.1] hover:text-white transition-colors cursor-pointer`}
@@ -369,8 +368,8 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* Desktop Persistent Dark Forest-Green Sidebar */}
-      <aside
+      {/* Desktop sidebar */}
+      <aside data-compact={collapsed}
         className={`hidden md:flex ${
           collapsed ? 'md:w-[76px]' : 'md:w-64'
         } flex-col h-full shrink-0 select-none relative z-30 p-2.5 pr-2 transition-[width] duration-200`}

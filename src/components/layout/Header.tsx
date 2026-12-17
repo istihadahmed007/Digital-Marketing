@@ -101,6 +101,10 @@ export function Header({
 
   return (
     <header className="w-full h-16 flex items-center justify-between gap-2 px-4 sm:px-6 border-b border-[#E5EAE7] dark:border-white/10 bg-white dark:bg-[#111B16] select-none z-20 shrink-0">
+      <div className="az-identity">
+        <strong>{workspaceName}</strong>
+        <span>Operations dashboard</span>
+      </div>
       <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md min-w-0">
         <div className="relative flex items-center">
           <Search
