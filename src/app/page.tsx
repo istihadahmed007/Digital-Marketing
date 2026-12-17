@@ -59,7 +59,7 @@ export default function HomePage() {
         <section className="py-16 md:py-24 px-4 sm:px-6">
           <div className="max-w-5xl mx-auto text-center space-y-6">
             <p className="text-xs font-medium text-[#2E5A14] dark:text-[#9AE635]">
-              NexusERP Operations &amp; Customer Service Platform
+              Digi ERP Operations &amp; Customer Service Platform
             </p>
 
             <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#111C16] dark:text-white leading-tight max-w-4xl mx-auto">
@@ -246,7 +246,7 @@ export default function HomePage() {
       {/* Footer */}
       <footer className="border-t border-[#E5EAE7] dark:border-slate-800 py-6 px-4 sm:px-6 glass-header">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <Logo size="sm" subtitle="ERP" />
+          <Logo size="sm" />
           <p>© {new Date().getFullYear()} Azraq Trips. All business data protected by tenant &amp; customer isolation.</p>
           <div className="flex items-center gap-4 font-semibold">
             <Link href="/portal" className="hover:text-[#142E22]">

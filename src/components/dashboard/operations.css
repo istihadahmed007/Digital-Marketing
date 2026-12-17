@@ -709,20 +709,6 @@
   }
 }
 
-.az-shell
-  > aside[data-compact='true']
-  a[href='/dashboard']:not([aria-current])
-  > div
-  > div:first-child {
-  background: #111723;
-}
-.az-shell
-  > aside[data-compact='true']
-  a[href='/dashboard']:not([aria-current])
-  svg
-  path {
-  stroke: white;
-}
 .az-shell > .az-surface > header > div > div > div.absolute button svg {
   color: inherit;
 }

@@ -28,7 +28,7 @@ interface HeaderProps {
 
 export function Header({
   userEmail = 'staff@nexuserp.com',
-  workspaceName = 'NexusERP',
+  workspaceName = 'Digi ERP',
   workspaceId = 'ws-default',
   userRole = 'owner',
 }: HeaderProps) {

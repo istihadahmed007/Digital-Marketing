@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Azraq Trips ERP — Travel Operations & Customer Portal",
+  title: "Digi ERP — Travel Operations & Customer Portal",
   description:
     "Unified travel, visa, CRM, quotation, invoicing, double-entry accounting, marketing automation, workflow automation, and customer self-service platform for Azraq Trips.",
 };
