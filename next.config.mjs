@@ -37,6 +37,8 @@ const nextConfig = {
     ];
   },
   experimental: {
+    // Use the TypeScript 5 API to avoid truncated CLI configuration on large projects.
+    useTypeScriptCli: false,
     agentUpgrade: 'security',
   },
   serverExternalPackages: ['@ffmpeg-installer/ffmpeg', '@ffprobe-installer/ffprobe'],

@@ -1,5 +1,6 @@
 'use client';
 
+import { aging, isIssued } from '@/lib/receivables';
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -137,11 +138,11 @@ export default function Customer360ProfilePage() {
 
   const { customer } = profile;
   const totalInvoicedBdt = profile.invoices
-    .filter((i) => i.status !== 'void')
+    .filter(isIssued)
     .reduce((acc, i) => acc + Number(i.total_amount || 0) * Number(i.exchange_rate || 1), 0);
-  const outstandingBdt = profile.invoices
-    .filter((i) => i.status !== 'void')
-    .reduce((acc, i) => acc + Number(i.balance_due || 0) * Number(i.exchange_rate || 1), 0);
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Dhaka' }).format(new Date());
+  const buckets = aging(profile.invoices, today);
+  const outstandingBdt = buckets.reduce((sum, item) => sum + item.amount, 0);
 
   return (
     <div className="space-y-6">
@@ -278,6 +279,25 @@ export default function Customer360ProfilePage() {
         </div>
       </div>
 
+      {outstandingBdt > 0 && (
+        <section aria-label="Receivables aging" className="rounded-2xl border border-slate-200 dark:border-slate-700 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-semibold">Outstanding by due date · BDT</h2>
+            <button className="text-sm font-semibold underline underline-offset-4" onClick={() => setActiveTab('billing')}>
+              Review invoices
+            </button>
+          </div>
+          <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {buckets.map(({ label, amount }, index) => (
+              <div key={label} className={index && amount ? 'rounded-xl bg-amber-50 text-amber-950 p-3' : 'rounded-xl bg-slate-100 text-slate-800 p-3'}>
+                <dt className="text-xs">{label}</dt>
+                <dd className="mt-1 text-lg font-semibold tabular-nums">৳{amount.toLocaleString('en-BD')}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
       {/* Unified Tabs */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
         {[
@@ -392,7 +412,7 @@ export default function Customer360ProfilePage() {
             profile.invoices.map((inv) => (
               <div key={inv.id} className="p-3.5 rounded-xl border border-slate-200/70 flex items-center justify-between">
                 <div>
-                  <span className="font-mono font-bold text-[#2E5A14]">{inv.invoice_number}</span>
+                  <span className="font-mono font-bold text-[#2E5A14]">{inv.invoice_number} · Due {inv.due_date}</span>
                   <p className="text-slate-500">Issued: {inv.issue_date} • Due: {inv.due_date}</p>
                 </div>
                 <div className="text-right">

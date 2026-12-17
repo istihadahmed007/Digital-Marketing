@@ -1,5 +1,6 @@
 'use server';
 
+import { bookingMoney, bookingTotals } from '@/lib/booking-money';
 import { createClient } from '@/lib/supabase/server';
 import {
   getAuthorizedWorkspace,
@@ -561,9 +562,8 @@ export async function getErpReportsData(
   const scopedBookings = bookings.filter(
     (b) => b.status !== 'cancelled' && (!b.created_at || b.created_at.slice(0, 10) >= cutoffDate)
   );
-  const totalSellingBdt = scopedBookings.reduce((a, b) => a + Number(b.customer_price || 0), 0);
-  const totalSupplierCostBdt = scopedBookings.reduce((a, b) => a + Number(b.supplier_cost || 0), 0);
-  const grossProfitBdt = totalSellingBdt - totalSupplierCostBdt;
+  const { sales: totalSellingBdt, costs: totalSupplierCostBdt, profit: grossProfitBdt } =
+    bookingTotals(scopedBookings);
   const marginPercent =
     totalSellingBdt > 0 ? Number(((grossProfitBdt / totalSellingBdt) * 100).toFixed(1)) : 0;
 
@@ -571,8 +571,9 @@ export async function getErpReportsData(
   for (const bk of scopedBookings) {
     const entry = byTypeMap.get(bk.booking_type) || { count: 0, revenueBdt: 0, profitBdt: 0 };
     entry.count++;
-    entry.revenueBdt += Number(bk.customer_price || 0);
-    entry.profitBdt += Number(bk.customer_price || 0) - Number(bk.supplier_cost || 0);
+    const { sale, cost } = bookingMoney(bk);
+    entry.revenueBdt += sale;
+    entry.profitBdt += sale - cost;
     byTypeMap.set(bk.booking_type, entry);
   }
 
@@ -633,7 +634,7 @@ export async function getErpReportsData(
       totalSupplierCostBdt: Math.round(totalSupplierCostBdt),
       grossProfitBdt: Math.round(grossProfitBdt),
       marginPercent,
-      byType: Array.from(byTypeMap.entries()).map(([type, stats]) => ({ type, ...stats })),
+      byType: Array.from(byTypeMap.entries()).map(([type, stats]) => ({ type, count: stats.count, revenueBdt: stats.revenueBdt / 100, profitBdt: stats.profitBdt / 100 })),
     },
     visaSummary: {
       totalApplications: scopedVisas.length,
