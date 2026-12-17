@@ -10,6 +10,13 @@ import { validateSafePublicUrl, isUnsafeIp } from '../src/lib/security/ssrf';
 
 describe('External Provider Adapters & Resilience', () => {
   describe('Resend Email Provider Adapter', () => {
+    // Public fixtures are deterministic offline. Keep real URL and IP validation.
+    beforeEach(() => {
+      const resolver: { lookup: (host: string, options: { all: true }) => Promise<import('dns').LookupAddress[]> } = dns.promises;
+      vi.spyOn(resolver, 'lookup').mockResolvedValue([{ address: '93.184.216.34', family: 4 }]);
+    });
+    afterEach(() => { vi.restoreAllMocks(); });
+
     it('disables sending and returns clear setup instructions when credentials are missing', async () => {
       const provider = new ResendEmailProvider('', '');
       expect(provider.isConfigured()).toBe(false);

@@ -1,5 +1,6 @@
 'use client';
 
+import { bookingTotals } from '@/lib/booking-money';
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -66,7 +67,7 @@ function TravelBookingsInner() {
   const [status, setStatus] = useState<TravelBookingStatus>('confirmed');
   const [pnr, setPnr] = useState('');
   const [currency, setCurrency] = useState(preCurrency);
-  const [exchangeRate, setExchangeRate] = useState(1);
+  const [exchangeRate, setExchangeRate] = useState(preCurrency === 'BDT' ? 1 : Number(searchParams.get('exchangeRate')) || 0);
   const [customerPrice, setCustomerPrice] = useState(preAmount);
   const [supplierCost, setSupplierCost] = useState(0);
 
@@ -110,13 +111,8 @@ function TravelBookingsInner() {
     loadData();
   }, [loadData]);
 
-  const totalSellBdt = bookings
-    .filter((b) => b.status !== 'cancelled')
-    .reduce((acc, b) => acc + Number(b.customer_price || 0) * Number(b.exchange_rate || 1), 0);
-  const totalCostBdt = bookings
-    .filter((b) => b.status !== 'cancelled')
-    .reduce((acc, b) => acc + Number(b.supplier_cost || 0) * Number(b.exchange_rate || 1), 0);
-  const totalProfitBdt = totalSellBdt - totalCostBdt;
+  const { sales: totalSellBdt, costs: totalCostBdt, profit: totalProfitBdt } =
+    bookingTotals(bookings.filter((b) => b.status !== 'cancelled'));
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -537,7 +533,7 @@ function TravelBookingsInner() {
                       onChange={(e) => {
                         const c = e.target.value;
                         setCurrency(c);
-                        if (c === 'BDT') setExchangeRate(1);
+                        setExchangeRate(c === 'BDT' ? 1 : 0);
                       }}
                       className="w-full px-2 py-2 erp-input"
                     >
@@ -551,9 +547,9 @@ function TravelBookingsInner() {
                     <label className="block font-semibold mb-1">BDT Rate</label>
                     <input
                       type="number"
-                      step="0.0001" min="0.0001" disabled={currency === 'BDT'}
-                      value={exchangeRate}
-                      onChange={(e) => setExchangeRate(Number(e.target.value) || 1)}
+                      step="0.000001" min="0.000001" disabled={currency === 'BDT'}
+                      required value={exchangeRate || ''}
+                      onChange={(e) => setExchangeRate(Number(e.target.value))}
                       className="w-full px-2 py-2 erp-input"
                     />
                   </div>

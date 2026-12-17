@@ -1,4 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import * as transport from '@/lib/security/ssrf';
+import dns from 'dns';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { validateVideoClip } from '../src/lib/video/validator';
 import {
   getShortsProjects,
@@ -115,6 +117,13 @@ describe('Shorts Studio — Video Quality, Validation & Publishing Engine', () =
   });
 
   describe('2. Direct Video URL Validation & SSRF Security', () => {
+    // Public fixtures are deterministic offline. Keep real URL and IP validation.
+    beforeEach(() => {
+      const resolver: { lookup: (host: string, options: { all: true }) => Promise<import('dns').LookupAddress[]> } = dns.promises;
+      vi.spyOn(resolver, 'lookup').mockResolvedValue([{ address: '93.184.216.34', family: 4 }]);
+    });
+    afterEach(() => { vi.restoreAllMocks(); });
+
     it('accepts YouTube watch and shorts URLs for automated stream downloading', async () => {
       const res = await validateVideoFileUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
       expect(res.valid).toBe(true);
@@ -149,6 +158,7 @@ describe('Shorts Studio — Video Quality, Validation & Publishing Engine', () =
     });
 
     it('rejects arbitrary non-video web pages (HTML) with clear guidance', async () => {
+      vi.spyOn(transport, 'safeFetch').mockResolvedValueOnce(new Response(null, { headers: { 'content-type': 'text/html' } }));
       const res = await validateVideoFileUrl('https://example.com');
       expect(res.valid).toBe(false);
       expect(res.isSharePage).toBe(true);
@@ -167,6 +177,7 @@ describe('Shorts Studio — Video Quality, Validation & Publishing Engine', () =
 
     it('accepts valid public direct video URLs ending in .mp4', async () => {
       const sampleUrl = 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4';
+      vi.spyOn(transport, 'safeFetch').mockResolvedValueOnce(new Response(null, { headers: { 'content-type': 'video/mp4' } }));
       const res = await validateVideoFileUrl(sampleUrl);
       expect(res.valid).toBe(true);
       expect(res.sanitizedUrl).toBe(sampleUrl);

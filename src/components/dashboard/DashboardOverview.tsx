@@ -54,6 +54,12 @@ export function DashboardOverview({
 }) {
   const can = (permission: Parameters<typeof roleHasPermission>[1]) =>
     roleHasPermission(role, permission);
+  const queue = [
+    { label: 'Pending tasks', count: data.pendingTasksCount, href: '/tasks' },
+    ...(can('visas:read') ? [{ label: 'Visas in progress', count: data.pendingVisaApplications, href: '/visas' }] : []),
+    ...(can('invoices:read') ? [{ label: 'Open invoices', count: data.outstandingInvoicesCount, href: '/invoices' }] : []),
+    ...(can('automations:read') ? [{ label: 'Failed runs', count: data.automationFailuresCount, href: '/automations' }] : []),
+  ];
   const metrics: Metric[] = [
     {
       title: 'Customers',
@@ -79,11 +85,11 @@ export function DashboardOverview({
       href: '/bookings',
       color: 'bg-[#eee9ff] text-[#6647a6]',
     });
-  metrics.push({
-    title: 'Pending tasks',
-    value: data.pendingTasksCount,
+  if (can('crm:read')) metrics.push({
+    title: 'New enquiries',
+    value: data.newEnquiries,
     icon: ListChecks,
-    href: '/tasks',
+    href: '/leads',
     color: 'bg-[#fff0d7] text-[#925312]',
   });
   const balances: [string, number, string, typeof Users][] = [];
@@ -103,7 +109,7 @@ export function DashboardOverview({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-[26px] sm:text-[30px] leading-tight font-semibold tracking-[-0.035em]">
-            Dashboard
+            Operations dashboard
           </h1>
           <p className={`text-[13px] sm:text-sm mt-1.5 ${muted}`}>
             {date(data.refreshedAt, {
@@ -124,6 +130,23 @@ export function DashboardOverview({
           </Link>
         )}
       </div>
+      <section className="rounded-2xl bg-[#103B35] p-5 text-white sm:p-6" aria-label="Work queue">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">Work queue</h2>
+          <span className="text-xs text-emerald-100">Updated {new Date(data.refreshedAt).toLocaleTimeString('en-GB', {timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit'})} · Dhaka</span>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-3">
+          {queue.map(({ label, count, href }) => (
+            <Link key={href} href={href} className="flex min-w-36 flex-1 items-center justify-between gap-3 rounded-xl bg-white/10 p-4 hover:bg-white/20 focus-visible:outline-2">
+              <span>
+                <span className="block text-xs text-emerald-50">{label}</span>
+                <strong className={href === '/automations' && count ? 'text-2xl text-amber-300' : 'text-2xl'}>{count}</strong>
+              </span>
+              <ArrowUpRight size={17} aria-hidden />
+            </Link>
+          ))}
+        </div>
+      </section>
       <div
         className={`grid gap-3 sm:gap-4 ${metrics.length === 4 ? 'grid-cols-2 xl:grid-cols-4' : metrics.length === 3 ? 'min-[600px]:grid-cols-3' : 'grid-cols-2'}`}
       >

@@ -93,7 +93,7 @@ export const ROLE_PERMISSIONS: Record<WorkspaceRole, Set<ErpPermission>> = {
   admin: new Set(ALL_INTERNAL_PERMISSIONS),
   member: new Set(
     ALL_INTERNAL_PERMISSIONS.filter(
-      (p) => p !== 'settings:manage' && p !== 'refunds:write' && p !== 'ai:sensitive_action'
+      (p) => p !== 'settings:manage' && p !== 'payments:write' && p !== 'accounting:write' && p !== 'refunds:write' && p !== 'ai:sensitive_action'
     )
   ),
   sales: new Set([
@@ -109,7 +109,6 @@ export const ROLE_PERMISSIONS: Record<WorkspaceRole, Set<ErpPermission>> = {
     'invoices:read',
     'invoices:write',
     'payments:read',
-    'payments:write',
     'documents:read',
     'documents:write',
     'reports:read',

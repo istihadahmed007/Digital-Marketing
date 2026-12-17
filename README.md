@@ -1,12 +1,19 @@
-# NexusMark — AI-Powered Growth & Digital Marketing CRM
+# Azraq Trips ERP — Travel Operations, Finance & CRM
 
-> **Status & System Architecture**: Full-featured, multi-tenant digital marketing SaaS and CRM engine built with Next.js 16 (App Router), React 19, and Supabase PostgreSQL. Enforces workspace isolation with PostgreSQL Row Level Security (RLS), enterprise SSRF protection, AES-256-GCM credential encryption at rest, sandboxed workflow execution, grounded AI generation, and genuine third-party provider verification.
+Azraq Trips ERP brings travel bookings, customer records, visa processing, invoicing and marketing workflows into one workspace.
 
----
+## Operations release
 
-## 🚀 Overview & System Architecture
+For an existing database migrated through NexusConnect Phase 0, apply both migrations below in order before deploying this app. For a new database use the complete migration history in filename order. The consolidated schema alone does not include these changes.
 
-**NexusMark** is an original digital marketing SaaS and growth CRM built from scratch. It features original branding, clean modern UI aesthetics, responsive layouts, strict database tenant isolation, and zero simulated metrics.
+1. `supabase/migrations/20261216000000_finance_permissions.sql` limits posting payments and receipts to owners, admins and accountants. Staff cannot hard-delete these records. Members also lose accounting write access in the app.
+2. `supabase/migrations/20261216000001_atomic_booking.sql` installs the invoker-rights booking RPC. It writes the booking, travellers, optional quotation conversion and activity in one transaction. Notifications and audit logging occur separately.
+
+Check these permissions in staging with actual workspace users. Reconcile any older non-BDT bookings with a rate of 1 against original invoices before relying on historical margins. The app does not backfill missing rates.
+
+### Verification
+
+Use Node 24 and `npm ci`, then `npm test`, `npm run lint` and `npm run build`. For the isolated PostgreSQL checks, run `npm install --prefix verification --no-save @electric-sql/pglite@0.6.3` and `node verification/erp.mjs` from the project root. This harness uses temporary data and simplified identity and membership functions.
 
 ### Technology Stack
 - **Framework**: Next.js 16 (App Router) & React 19
@@ -82,7 +89,7 @@ GEMINI_API_KEY=AIzaSy...
 
 ## 🗄️ Database Migrations
 
-Open your Supabase project's **SQL Editor** and execute the migration files located in `supabase/migrations/` (or apply the consolidated schema from `supabase/COMPLETE_SCHEMA.sql` followed by `supabase/migrations/20261213000001_azraq_erp_platform_and_security.sql`):
+Apply the ordered migrations as described above. Selected milestones follow.
 
 1. **`supabase/migrations/20261007000000_phase1_crm_schema.sql`**:
    - Creates `workspaces`, `workspace_members`, `contacts`, `companies`, `deals`, `activities`, and `tasks`.
@@ -111,7 +118,7 @@ Open your Supabase project's **SQL Editor** and execute the migration files loca
 
 ## 🚦 Feature Operational Status Matrix
 
-To provide total clarity and eliminate misleading claims, features in NexusMark fall into three clear categories:
+To provide total clarity and eliminate misleading claims, features in Azraq Trips ERP fall into three clear categories:
 
 ### A. Working Core Features (Fully Operational Out-of-the-Box)
 These features function immediately upon completing Supabase database setup:

@@ -1,5 +1,6 @@
 'use server';
 
+import { bookingRate } from '@/lib/booking-money';
 import { createClient } from '@/lib/supabase/server';
 import {
   getAuthorizedWorkspace,
@@ -149,7 +150,7 @@ export async function createTravelBooking(
     const bookingRef = `AZR-BK-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
     const status: TravelBookingStatus = payload.status || 'pending';
     const currency = payload.currency || 'BDT';
-    const exchangeRate = Math.max(0.0001, Number(payload.exchange_rate) || 1);
+    const exchangeRate = bookingRate(currency, payload.exchange_rate);
     const customerPrice = Math.max(0, Number(payload.customer_price) || 0);
     const supplierCost = Math.max(0, Number(payload.supplier_cost) || 0);
     const paxList = (payload.passengers || []).filter((p) => p.full_name?.trim());
@@ -219,9 +220,8 @@ export async function createTravelBooking(
       const supabase = await createClient();
       if (!supabase) return { success: false, error: 'Database unconfigured' };
 
-      const { data: bkRow, error: bkErr } = await supabase
-        .from('travel_bookings')
-        .insert({
+      const { data, error } = await supabase.rpc('create_travel_booking_atomic', {
+        booking: {
           workspace_id: session.workspaceId,
           booking_reference: bookingRef,
           contact_id: payload.contact_id,
@@ -249,59 +249,19 @@ export async function createTravelBooking(
           passenger_count: Math.max(1, paxList.length || 1),
           customer_notes: payload.customer_notes?.trim() || null,
           internal_notes: payload.internal_notes?.trim() || null,
-          assigned_to: session.user.id,
-          created_by: session.user.id,
-        })
-        .select('*')
-        .single();
-
-      if (bkErr || !bkRow) {
-        return { success: false, error: bkErr?.message || 'Failed to create travel booking' };
-      }
-
-      let insertedPax: TravelBookingPassenger[] = [];
-      if (paxList.length > 0) {
-        const { data: paxRows } = await supabase
-          .from('travel_booking_passengers')
-          .insert(
-            paxList.map((p, idx) => ({
-              workspace_id: session.workspaceId,
-              booking_id: bkRow.id,
-              full_name: p.full_name.trim(),
-              passenger_type: p.passenger_type || 'adult',
-              passport_number: p.passport_number?.trim() || null,
-              passport_expiry: p.passport_expiry || null,
-              nationality: p.nationality?.trim() || 'Bangladeshi',
-              ticket_number: p.ticket_number?.trim() || null,
-              is_primary: idx === 0,
-            }))
-          )
-          .select('*');
-        insertedPax = (paxRows || []) as TravelBookingPassenger[];
-      }
-
-      if (payload.quotation_id) {
-        await supabase
-          .from('quotations')
-          .update({ status: 'converted', updated_at: new Date().toISOString() })
-          .eq('workspace_id', session.workspaceId)
-          .eq('id', payload.quotation_id);
-      }
-
-      await supabase.from('activities').insert({
-        workspace_id: session.workspaceId,
-        contact_id: payload.contact_id,
-        type: 'booking',
-        title: `Booking ${bookingRef} (${status})`,
-        description: `${payload.title.trim()} to ${payload.destination.trim()} departing ${payload.travel_start_date}.`,
-        user_id: session.user.id,
-        is_customer_visible: true,
+        },
+        passengers: paxList.map((p, idx) => ({
+          full_name: p.full_name.trim(),
+          passenger_type: p.passenger_type || 'adult',
+          passport_number: p.passport_number?.trim() || null,
+          passport_expiry: p.passport_expiry || null,
+          nationality: p.nationality?.trim() || 'Bangladeshi',
+          ticket_number: p.ticket_number?.trim() || null,
+          is_primary: idx === 0,
+        })),
       });
-
-      createdBooking = {
-        ...(bkRow as TravelBooking),
-        passengers: insertedPax,
-      };
+      if (error || !data) return { success: false, error: error?.message || 'Booking failed' };
+      createdBooking = data as TravelBooking;
     }
 
     if (status === 'confirmed' || status === 'ticketed') {
