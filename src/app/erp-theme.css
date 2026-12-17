@@ -111,6 +111,9 @@
   }
 }
 @media screen and (prefers-color-scheme: dark) {
+  .ui-page a.text-slate-600:not([class*="dark:text-"], [class*="bg-"]) {
+    color: var(--text-secondary);
+  }
   .ui-page:not(:has(.az-board)) {
     --ui-line: #a1bcdf42;
     --ui-field: #91a8cb80;
