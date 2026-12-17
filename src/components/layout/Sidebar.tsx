@@ -64,8 +64,7 @@ export function Sidebar({
   const pathname = usePathname();
   const [showAiModal, setShowAiModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [compact, setCompact] = useState<boolean | null>(null);
-  const collapsed = compact ?? (pathname === '/dashboard');
+  const [collapsed, setCompact] = useState(true);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;

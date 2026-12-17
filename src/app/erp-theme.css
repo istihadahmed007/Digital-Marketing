@@ -1,0 +1,142 @@
+/* Keep document printing and the overview's custom chart palette independent. */
+@media screen {
+  .ui-page:not(:has(.az-board)) {
+    --ui-line: #7186aa40;
+    --ui-field: #7186aa80;
+    --ui-muted: #45536b;
+    --ui-action: #101216;
+    --ui-action-hover: #253657;
+    --ui-on-action: white;
+    --ui-tint: #e1ebff;
+    --bg-main: #dce6f4;
+    --bg-highlight: #f6f9ff;
+    --text-main: #101621;
+    --text-secondary: #364662;
+    --text-muted: var(--ui-muted);
+    --primary-accent: #344ca3;
+    --ice-border: #ffffff61;
+    --ice-border-strong: var(--ui-field);
+    --glass-fill: #ffffff59;
+    --glass-fill-opaque: #ffffff82;
+    --glass-fill-subtle: #ffffff42;
+    --glass-fill-hover: #ffffff94;
+    --radius-glass: clamp(18px, 1.8vw, 30px);
+    --ice-shadow-sm: inset 0 1px 1px #ffffff24, 0 8px 26px #22396b08;
+    font-family: var(--font-geist-sans), Arial, sans-serif;
+    color: var(--text-main);
+  }
+  .ui-page.min-h-screen {
+    background:
+      radial-gradient(
+        ellipse at top left,
+        #839fdf,
+        #a7bae4 30%,
+        transparent 75%
+      ),
+      linear-gradient(120deg, #afc3e5, #cddbe3 72%);
+    background-attachment: fixed;
+  }
+  .ui-page.min-h-screen
+    > .absolute.inset-0.pointer-events-none[aria-hidden="true"] {
+    background: transparent;
+  }
+  .ui-page .glass-header {
+    background: color-mix(in srgb, var(--bg-highlight) 80%, transparent);
+    backdrop-filter: blur(20px);
+  }
+  .ui-page :is(.fixed, .absolute) .glass-panel-opaque,
+  .ui-page .glass-panel-opaque:is(.fixed, .absolute),
+  .ui-page [role="dialog"] {
+    background-color: var(--bg-highlight);
+  }
+  .ui-page
+    :is(.rounded-2xl, .rounded-3xl).border:is(
+      .bg-white,
+      [class~="bg-white/70"]
+    ):not(.fixed, .absolute, [role="dialog"]) {
+    background-color: var(--glass-fill-opaque);
+    border-color: var(--ice-border);
+    border-radius: var(--radius-glass);
+    box-shadow: var(--ice-shadow-sm);
+  }
+  .ui-page:not(:has(.az-board))
+    :is(.erp-btn-primary, .erp-btn-secondary, .glass-button-press),
+  .ui-page:not(:has(.az-board))
+    :is(a, button):is([class~="bg-[#142E22]"], [class~="bg-[#9AE635]"]) {
+    border-radius: 999px;
+  }
+  .ui-page
+    :is(
+      .erp-btn-primary,
+      button[class~="bg-[#142E22]"],
+      a[class~="bg-[#142E22]"]
+    ) {
+    background: var(--ui-action);
+    color: var(--ui-on-action);
+  }
+  .ui-page
+    :is(
+      .erp-btn-primary,
+      button[class~="bg-[#142E22]"],
+      a[class~="bg-[#142E22]"]
+    ):hover:not(:disabled) {
+    background: var(--ui-action-hover);
+  }
+  .ui-page .erp-btn-secondary {
+    background: var(--glass-fill);
+    border-color: var(--ui-line);
+  }
+  .ui-page [class~="bg-[#EBF7D8]"] {
+    background-color: var(--ui-tint);
+  }
+  .ui-page [class~="text-[#2E5A14]"] {
+    color: var(--primary-accent);
+  }
+  .ui-page :is(a, button, input, textarea, select):focus-visible {
+    outline: 2px solid var(--primary-accent);
+    outline-offset: 2px;
+  }
+  .ui-page table thead {
+    background: var(--glass-fill-subtle);
+  }
+  .ui-page table tbody tr:hover {
+    background: var(--glass-fill-hover);
+  }
+  .ui-page .grid > .glass-panel:not(.fixed, .absolute) {
+    background-image: radial-gradient(
+      ellipse at top right,
+      #819dff30,
+      transparent 68%
+    );
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  .ui-page:not(:has(.az-board)) {
+    --ui-line: #a1bcdf42;
+    --ui-field: #91a8cb80;
+    --ui-muted: #bdcbe5;
+    --ui-action: #dae6ff;
+    --ui-action-hover: #f4f8ff;
+    --ui-on-action: #101621;
+    --ui-tint: #233558;
+    --bg-main: #121d32;
+    --bg-highlight: #1c2a43;
+    --text-main: #f2f6ff;
+    --text-secondary: #d3dff3;
+    --primary-accent: #afc7ff;
+    --ice-border: #b1caff30;
+    --glass-fill: #17253ad9;
+    --glass-fill-opaque: #192843f2;
+    --glass-fill-subtle: #8eb6ff10;
+    --glass-fill-hover: #8eb6ff24;
+  }
+  .ui-page.min-h-screen,
+  .az-shell:not(:has(.az-board)) > .az-surface > main {
+    background:
+      radial-gradient(ellipse at top left, #304a81, transparent 74%), #111e34;
+  }
+  .az-shell:not(:has(.az-board)) > .az-surface > main {
+    border-radius: 22px 22px 0 0;
+    padding-inline: var(--gap);
+  }
+}
