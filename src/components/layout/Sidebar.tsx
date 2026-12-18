@@ -2,13 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { Logo } from '@/components/brand/Logo';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { Workspace } from '@/lib/types/crm';
 import { AiAssistantModal } from '@/components/ai/AiAssistantModal';
 
 import {
+  ChevronDown,
   LayoutDashboard,
   Users,
   UserCheck,
@@ -192,8 +193,24 @@ export function Sidebar({
         .map(([label, href]) => ({ label, href })),
     }))
     .filter((g) => g.items.length);
-  const active = navGroups.find((g) =>
-    g.items.some((i) => i.href.split('?')[0] === pathname),
+  const query = useSearchParams();
+  const links = navGroups.flatMap((group) => group.items);
+  const current =
+    links.find(({ href }) => {
+      const [path, params] = href.split('?');
+      return (
+        path === pathname &&
+        params &&
+        Array.from(new URLSearchParams(params)).every(
+          ([key, value]) => query.get(key) === value,
+        )
+      );
+    }) ??
+    links.find(
+      ({ href }) => href === pathname || pathname.startsWith(href + '/'),
+    );
+  const active = navGroups.find(
+    (group) => current && group.items.includes(current),
   )?.label;
   const renderNavContent = (isCollapsed: boolean) => (
     <div className="flex flex-col h-full justify-between p-3">
@@ -233,14 +250,14 @@ export function Sidebar({
         {/* Grouped ERP Navigation */}
         <nav
           aria-label="ERP Main Navigation"
-          className="overflow-y-auto flex-1 pr-0.5 space-y-4"
+          className="digi-nav overflow-y-auto flex-1"
         >
           {navGroups.map(({ label, icon: Icon, items }) => {
             const expanded =
               !isCollapsed &&
               (opened ?? active ?? navGroups[0]?.label) === label;
             return (
-              <div key={label}>
+              <div key={label} data-current={active === label}>
                 <button
                   type="button"
                   title={label}
@@ -256,7 +273,11 @@ export function Sidebar({
                   {!isCollapsed && (
                     <>
                       <span className="flex-1 text-left">{label}</span>
-                      <span aria-hidden>{expanded ? '−' : '+'}</span>
+                      <ChevronDown
+                        size={15}
+                        aria-hidden="true"
+                        className="digi-caret"
+                      />
                     </>
                   )}
                 </button>
@@ -266,8 +287,9 @@ export function Sidebar({
                       prefetch={false}
                       key={item.href}
                       href={item.href}
+                      aria-current={item === current ? 'page' : undefined}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block rounded-lg py-2 pl-7 text-sm text-white hover:bg-white/15"
+                      className="digi-nav-link"
                     >
                       {item.label}
                     </Link>
@@ -279,7 +301,7 @@ export function Sidebar({
       </div>
 
       {/* Bottom Controls: Portal, AI Assistant, Collapse, Logout */}
-      <div className="pt-3 mt-2 border-t border-white/10 space-y-1.5 shrink-0">
+      <div className="digi-tools pt-3 mt-2 border-t border-white/10 space-y-1.5 shrink-0">
         <div>
           <button
             id="sidebar-ai-assistant-btn"
@@ -292,7 +314,7 @@ export function Sidebar({
             }}
             className="w-full flex items-center justify-center gap-2 h-10 px-2 rounded-lg text-sm font-medium text-[#D3E0D9] bg-white/[0.05] border border-white/10 hover:bg-white/[0.1] hover:text-white transition-colors cursor-pointer"
           >
-            <Bot className="w-3.5 h-3.5 text-[#9AE635]" />
+            <Bot className="w-3.5 h-3.5 text-[#d7dcff]" />
             {!isCollapsed && <span>Assistant</span>}
           </button>
         </div>
@@ -335,7 +357,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => setShowAiModal(true)}
-            className="p-2 rounded-lg bg-white/10 text-[#9AE635] cursor-pointer"
+            className="p-2 rounded-lg bg-white/10 text-[#d7dcff] cursor-pointer"
             title="AI Business Assistant"
             aria-label="Open AI Business Assistant"
           >
@@ -376,7 +398,7 @@ export function Sidebar({
             className="fixed inset-0 bg-[#0A1811]/60 transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-72 max-w-[86vw] bg-[#142E22] h-full flex flex-col z-10 shadow-2xl border-r border-white/10">
+          <div className="digi-drawer relative w-72 max-w-[86vw] bg-[#142E22] h-full flex flex-col z-10 shadow-2xl border-r border-white/10">
             {renderNavContent(false)}
           </div>
         </div>

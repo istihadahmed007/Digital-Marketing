@@ -1,11 +1,11 @@
 /* Keep document printing and the overview's custom chart palette independent. */
 @media screen {
   .ui-page:not(:has(.az-board)) {
-    --ui-line: #7186aa40;
+    --ui-line: #637aa333;
     --ui-field: #7186aa80;
     --ui-muted: #45536b;
-    --ui-action: #101216;
-    --ui-action-hover: #253657;
+    --ui-action: #131e40;
+    --ui-action-hover: #3730a3;
     --ui-on-action: white;
     --ui-tint: #e1ebff;
     --bg-main: #dce6f4;
@@ -13,11 +13,11 @@
     --text-main: #101621;
     --text-secondary: #364662;
     --text-muted: var(--ui-muted);
-    --primary-accent: #344ca3;
+    --primary-accent: #4235ae;
     --ice-border: #ffffff61;
     --ice-border-strong: var(--ui-field);
-    --glass-fill: #ffffff59;
-    --glass-fill-opaque: #ffffff82;
+    --glass-fill: #ffffff8c;
+    --glass-fill-opaque: #ffffffad;
     --glass-fill-subtle: #ffffff42;
     --glass-fill-hover: #ffffff94;
     --radius-glass: clamp(18px, 1.8vw, 30px);
@@ -29,15 +29,15 @@
     background:
       radial-gradient(
         ellipse at top left,
-        #839fdf,
-        #a7bae4 30%,
+        #b5c6f5,
+        #cbd7f8 30%,
         transparent 75%
       ),
-      linear-gradient(120deg, #afc3e5, #cddbe3 72%);
+      linear-gradient(120deg, #c3d0f5, #e6eef9 72%);
     background-attachment: fixed;
   }
   .ui-page.min-h-screen
-    > .absolute.inset-0.pointer-events-none[aria-hidden="true"] {
+    > .absolute.inset-0.pointer-events-none[aria-hidden='true'] {
     background: transparent;
   }
   .ui-page .glass-header {
@@ -46,14 +46,14 @@
   }
   .ui-page :is(.fixed, .absolute) .glass-panel-opaque,
   .ui-page .glass-panel-opaque:is(.fixed, .absolute),
-  .ui-page [role="dialog"] {
+  .ui-page [role='dialog'] {
     background-color: var(--bg-highlight);
   }
   .ui-page
     :is(.rounded-2xl, .rounded-3xl).border:is(
       .bg-white,
-      [class~="bg-white/70"]
-    ):not(.fixed, .absolute, [role="dialog"]) {
+      [class~='bg-white/70']
+    ):not(.fixed, .absolute, [role='dialog']) {
     background-color: var(--glass-fill-opaque);
     border-color: var(--ice-border);
     border-radius: var(--radius-glass);
@@ -62,14 +62,14 @@
   .ui-page:not(:has(.az-board))
     :is(.erp-btn-primary, .erp-btn-secondary, .glass-button-press),
   .ui-page:not(:has(.az-board))
-    :is(a, button):is([class~="bg-[#142E22]"], [class~="bg-[#9AE635]"]) {
+    :is(a, button):is([class~='bg-[#142E22]'], [class~='bg-[#9AE635]']) {
     border-radius: 999px;
   }
   .ui-page
     :is(
       .erp-btn-primary,
-      button[class~="bg-[#142E22]"],
-      a[class~="bg-[#142E22]"]
+      button[class~='bg-[#142E22]'],
+      a[class~='bg-[#142E22]']
     ) {
     background: var(--ui-action);
     color: var(--ui-on-action);
@@ -77,8 +77,8 @@
   .ui-page
     :is(
       .erp-btn-primary,
-      button[class~="bg-[#142E22]"],
-      a[class~="bg-[#142E22]"]
+      button[class~='bg-[#142E22]'],
+      a[class~='bg-[#142E22]']
     ):hover:not(:disabled) {
     background: var(--ui-action-hover);
   }
@@ -86,10 +86,10 @@
     background: var(--glass-fill);
     border-color: var(--ui-line);
   }
-  .ui-page [class~="bg-[#EBF7D8]"] {
+  .ui-page [class~='bg-[#EBF7D8]'] {
     background-color: var(--ui-tint);
   }
-  .ui-page [class~="text-[#2E5A14]"] {
+  .ui-page [class~='text-[#2E5A14]'] {
     color: var(--primary-accent);
   }
   .ui-page :is(a, button, input, textarea, select):focus-visible {
@@ -111,7 +111,7 @@
   }
 }
 @media screen and (prefers-color-scheme: dark) {
-  .ui-page a.text-slate-600:not([class*="dark:text-"], [class*="bg-"]) {
+  .ui-page a.text-slate-600:not([class*='dark:text-'], [class*='bg-']) {
     color: var(--text-secondary);
   }
   .ui-page:not(:has(.az-board)) {
@@ -141,5 +141,78 @@
   .az-shell:not(:has(.az-board)) > .az-surface > main {
     border-radius: 22px 22px 0 0;
     padding-inline: var(--gap);
+  }
+}
+
+@media screen {
+  .ui-page:not(:has(.az-board))
+    :is(.glass-panel, .glass-panel-opaque):not(
+      .absolute,
+      .fixed,
+      [role='dialog']
+    ) {
+    border-color: var(--ice-border);
+    box-shadow:
+      0 2px 5px #18294c08,
+      0 10px 30px #2439670c,
+      inset 0 1px 0 #ffffff16;
+  }
+  .ui-page .glass-header {
+    border-color: var(--ui-line);
+    box-shadow: 0 4px 22px #26397408;
+  }
+  .ui-page .glass-header nav a[href^='#'] {
+    padding: 0.55rem 0.8rem;
+    border-radius: 999px;
+  }
+  .ui-page .glass-header nav a[href^='#']:hover {
+    background: var(--ui-tint);
+    color: var(--primary-accent);
+  }
+  .ui-page :is(.glass-panel, .glass-panel-opaque) :is(h2, h3) {
+    letter-spacing: -0.02em;
+  }
+  .ui-page .preview-tile-3d,
+  .ui-page #portal .glass-panel-opaque {
+    background-image: radial-gradient(
+      ellipse at 100% 0%,
+      #828aff22,
+      transparent 67%
+    );
+  }
+  .ui-page #portal .glass-panel-opaque > div:first-child,
+  .ui-page .preview-tile-3d > div:first-child.w-9 {
+    background: linear-gradient(135deg, #6542d9, #394ec4);
+    color: white;
+    box-shadow: 0 5px 14px #403cad2b;
+  }
+  .ui-page #portal .glass-panel-opaque > div:first-child svg {
+    color: white;
+  }
+  .ui-page
+    :is(
+      a.glass-panel,
+      button.glass-panel,
+      .glass-panel:focus-within,
+      .glass-panel-opaque:focus-within
+    ) {
+    border-color: var(--ui-field);
+  }
+  .ui-page table thead th {
+    font-size: 0.78rem;
+    letter-spacing: 0.015em;
+    color: var(--text-secondary);
+    background-color: var(--glass-fill-subtle);
+  }
+  .ui-page table tbody td {
+    font-variant-numeric: tabular-nums;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ui-page:not(:has(.az-board))
+    :is(a.glass-panel, button.glass-panel, .preview-tile-3d):hover {
+    transform: translateY(-3px);
+    border-color: #7b85db66;
+    box-shadow: 0 12px 32px #2439671c;
   }
 }
