@@ -216,3 +216,69 @@
     box-shadow: 0 12px 32px #2439671c;
   }
 }
+
+/* Phone typography keeps compact metadata separate from reading text. */
+@media screen and (max-width: 767px) {
+  body .az-shell {
+    font-size: clamp(.875rem, 3.9vw, .9375rem);
+  }
+  .az-shell .digi-drawer .digi-nav :is(button, .digi-nav-link) {
+    font-size: .9375rem;
+    line-height: 1.4;
+    min-height: 46px;
+  }
+  .az-shell .az-surface > header form input {
+    font-size: 1rem;
+    min-width: 0;
+  }
+  .az-shell .ui-page .az-board .az-card h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -.012em;
+  }
+  .az-board .az-actions .az-button {
+    min-height: 44px;
+    padding-inline: .6em;
+    font-size: .875rem;
+  }
+  .az-board .az-shortcuts small, .az-board .az-reference {
+    font-size: .8125rem;
+    line-height: 1.35;
+  }
+  .ui-page:not(:has(.az-board)) {
+    font-size: .9375rem;
+    line-height: 1.55;
+    --ui-muted: #40516a;
+  }
+  .ui-page:not(:has(.az-board)) :is(.text-sm, p.text-xs, li.text-xs, h1 + p, .erp-btn-primary, .erp-btn-secondary, [role="tab"]) {
+    font-size: .9375rem;
+    line-height: 1.5;
+  }
+  .ui-page:not(:has(.az-board)) :is(label:not(.sr-only), .text-xs, table td, table thead th) {
+    font-size: .875rem;
+    line-height: 1.5;
+  }
+  .ui-page :is([class~="text-[10px]"], [class~="text-[11px]"]) {
+    font-size: .8125rem;
+  }
+  .ui-page:not(:has(.az-board)) :is(h2,h3) {
+    line-height: 1.35;
+    letter-spacing: -.01em;
+  }
+  .ui-page:not(:has(.az-board)) :is(.glass-panel,.glass-panel-opaque) {
+    border-color: #ffffff85;
+    box-shadow: 0 5px 18px #192c580d;
+  }
+  .ui-page .glass-header nav {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}
+@media screen and (max-width: 767px) and (prefers-color-scheme: dark) {
+  .ui-page:not(:has(.az-board)) {
+    --ui-muted: #c4d2ed;
+  }
+  .ui-page:not(:has(.az-board)) :is(.glass-panel,.glass-panel-opaque) {
+    border-color: #cddaff24;
+  }
+}
