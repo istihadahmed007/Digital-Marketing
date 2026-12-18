@@ -337,7 +337,7 @@ export async function getAuthorizedWorkspace(options?: {
 
   const { data: memberships, error: memError } = await supabase
     .from('workspace_members')
-    .select('workspace_id, role')
+    .select('*')
     .eq('user_id', user.id);
 
   if (memError || !memberships || memberships.length === 0) {
@@ -346,6 +346,7 @@ export async function getAuthorizedWorkspace(options?: {
 
   // Filter strictly to internal staff roles (never treat 'customer' as staff!)
   const staffMemberships: Array<{ workspace_id: string; role: WorkspaceRole }> = memberships
+    .filter((m) => m.is_active !== false)
     .map((m: any) => ({
       workspace_id: String(m.workspace_id),
       role: m.role as WorkspaceRole,

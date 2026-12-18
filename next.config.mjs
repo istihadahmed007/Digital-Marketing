@@ -14,7 +14,7 @@ const nextConfig = {
       '/portal/account', '/portal/login', '/dashboard', '/customers', '/contacts',
       '/leads', '/companies', '/deals', '/quotations', '/bookings', '/visas',
       '/invoices', '/accounting', '/expenses', '/suppliers', '/settings',
-      '/reports', '/workspaces', '/integrations', '/social-accounts',
+      '/desk', '/agent', '/reports', '/workspaces', '/integrations', '/social-accounts',
       '/marketing', '/campaigns', '/calendar', '/ai-studio', '/ai-tools',
       '/seo', '/shorts', '/social-marketing', '/automations', '/analytics', '/tasks',
     ];

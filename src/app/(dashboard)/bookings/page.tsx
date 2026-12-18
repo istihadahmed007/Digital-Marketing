@@ -50,7 +50,9 @@ function TravelBookingsInner() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState<TravelBookingType | 'all'>('all');
+  const type=searchParams.get('type');
+  const selected=type==='flight'||type==='hotel'||type==='tour_package'||type==='umrah_package'?type:null;
+  const [typeFilter, setTypeFilter] = useState<TravelBookingType | 'all'>(selected??'all');
   const [statusFilter, setStatusFilter] = useState<TravelBookingStatus | 'all'>('all');
   const [sortBy, setSortBy] = useState<'travel_start_date' | 'created_at' | 'customer_price'>('travel_start_date');
 
@@ -58,7 +60,7 @@ function TravelBookingsInner() {
   const [contactId, setContactId] = useState(preContactId);
   const [quotationId] = useState(preQuotationId);
   const [supplierId, setSupplierId] = useState('');
-  const [bookingType, setBookingType] = useState<TravelBookingType>('flight');
+  const [bookingType, setBookingType] = useState<TravelBookingType>(selected??'flight');
   const [title, setTitle] = useState(preTitle);
   const [origin, setOrigin] = useState('Dhaka (DAC)');
   const [destination, setDestination] = useState('');
@@ -827,7 +829,9 @@ function TravelBookingsInner() {
 export default function TravelBookingsPage() {
   return (
     <Suspense fallback={<div className="p-10 text-center text-xs text-slate-500">Loading travel bookings...</div>}>
-      <TravelBookingsInner />
+      <RouteContent />
     </Suspense>
   );
 }
+
+function RouteContent(){return <TravelBookingsInner key={useSearchParams().toString()} />}

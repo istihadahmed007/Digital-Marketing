@@ -42,11 +42,11 @@ export default async function DashboardLayout({
     // Check internal staff memberships (strictly exclude 'customer' portal-only users)
     const { data: memberRows } = await supabase
       .from('workspace_members')
-      .select('workspace_id, role')
+      .select('*')
       .eq('user_id', user.id);
 
     const staffMemberships = (memberRows || []).filter((m: any) =>
-      isInternalStaffRole(m.role as WorkspaceRole)
+      m.is_active !== false && isInternalStaffRole(m.role as WorkspaceRole)
     );
 
     if (staffMemberships.length === 0) {

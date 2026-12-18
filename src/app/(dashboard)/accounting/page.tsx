@@ -929,7 +929,9 @@ function AccountingWorkspaceInner() {
 export default function AccountingPage() {
   return (
     <Suspense fallback={<div className="p-10 text-center text-xs text-slate-500">Loading accounting ledger...</div>}>
-      <AccountingWorkspaceInner />
+      <RouteContent />
     </Suspense>
   );
 }
+
+function RouteContent(){return <AccountingWorkspaceInner key={useSearchParams().toString()} />}
