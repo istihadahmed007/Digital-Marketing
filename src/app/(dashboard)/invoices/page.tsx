@@ -52,7 +52,7 @@ function InvoicesAndPaymentsInner() {
       : 'ws-default'
   );
 
-  const [tab, setTab] = useState<'invoices' | 'payments' | 'receipts' | 'refunds'>('invoices');
+  const [tab, setTab] = useState<'invoices' | 'payments' | 'receipts' | 'refunds'> (searchParams.get('tab')==='payments'?'payments':searchParams.get('tab')==='receipts'?'receipts':searchParams.get('tab')==='refunds'?'refunds':'invoices');
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [receipts, setReceipts] = useState<ReceiptRecord[]>([]);
@@ -833,7 +833,9 @@ function InvoicesAndPaymentsInner() {
 export default function InvoicesPage() {
   return (
     <Suspense fallback={<div className="p-10 text-center text-xs text-slate-500">Loading invoices...</div>}>
-      <InvoicesAndPaymentsInner />
+      <RouteContent />
     </Suspense>
   );
 }
+
+function RouteContent(){return <InvoicesAndPaymentsInner key={useSearchParams().toString()} />}

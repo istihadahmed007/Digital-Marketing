@@ -12,43 +12,148 @@ import {
   LayoutDashboard,
   Users,
   UserCheck,
-  FileSpreadsheet,
   Plane,
-  Stamp,
   Receipt,
   BookOpenCheck,
-  Wallet,
   Building2,
   Megaphone,
   Workflow,
   BarChart3,
   Settings,
-  CheckSquare,
   Menu,
   X,
   Bot,
-
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react';
 
 import type { ErpPermission } from '@/lib/security/auth-context';
 
-const required: Partial<Record<string, ErpPermission>> = {
-  '/customers': 'customers:read',
-  '/leads': 'crm:read',
-  '/quotations': 'quotations:read',
-  '/bookings': 'bookings:read',
-  '/visas': 'visas:read',
-  '/invoices': 'invoices:read',
-  '/accounting': 'accounting:read',
-  '/expenses': 'expenses:read',
-  '/suppliers': 'suppliers:read',
-  '/marketing': 'marketing:read',
-  '/automations': 'automations:read',
-  '/reports': 'reports:read',
-  '/settings/workspace': 'settings:read',
-};
+const sections: [string, typeof Users, [string, string, ErpPermission?][]][] = [
+  [
+    'Overview',
+    LayoutDashboard,
+    [
+      ['Executive dashboard', '/dashboard', 'overview:read'],
+      ['My dashboard', '/desk/mine', 'overview:read'],
+      ['Calendar', '/calendar', 'marketing:read'],
+      ['Notifications', '/desk/notifications', 'overview:read'],
+    ],
+  ],
+  [
+    'Sales & CRM',
+    Users,
+    [
+      ['Enquiries', '/leads?tab=enquiries', 'crm:read'],
+      ['Leads', '/leads', 'crm:read'],
+      ['Sales pipeline', '/deals', 'crm:read'],
+      ['Customers', '/customers', 'customers:read'],
+      ['Companies', '/companies', 'crm:read'],
+      ['Quotations', '/quotations', 'quotations:read'],
+      ['Follow-ups & tasks', '/tasks'],
+    ],
+  ],
+  [
+    'Travel Operations',
+    Plane,
+    [
+      ['All bookings', '/bookings', 'bookings:read'],
+      ['Air ticketing', '/bookings?type=flight', 'bookings:read'],
+      ['Visa processing', '/visas', 'visas:read'],
+      ['Hotel booking', '/bookings?type=hotel', 'bookings:read'],
+      ['Tour packages', '/bookings?type=tour_package', 'bookings:read'],
+      ['Umrah packages', '/bookings?type=umrah_package', 'bookings:read'],
+      ['Group departures', '/desk/groups', 'bookings:read'],
+      ['Travel insurance', '/desk/insurance', 'bookings:read'],
+      ['Ticket reissues', '/desk/reissues', 'bookings:read'],
+      ['Customer refunds', '/invoices?tab=refunds', 'payments:read'],
+    ],
+  ],
+  [
+    'Finance & Accounting',
+    BookOpenCheck,
+    [
+      ['Invoices', '/invoices', 'invoices:read'],
+      ['Payments', '/invoices?tab=payments', 'payments:read'],
+      ['Money receipts', '/invoices?tab=receipts', 'payments:read'],
+      ['Suppliers', '/suppliers', 'suppliers:read'],
+      ['Customer ledger', '/desk/customers', 'accounting:read'],
+      ['Supplier ledger', '/desk/suppliers', 'accounting:read'],
+      ['Receivables & payables', '/accounting?tab=arap', 'accounting:read'],
+      ['Cash & bank', '/accounting?tab=reconciliation', 'accounting:read'],
+      ['Expenses', '/expenses', 'expenses:read'],
+      ['Chart of accounts', '/accounting', 'accounting:read'],
+      ['Journal entries', '/accounting?tab=journal', 'accounting:read'],
+      ['Trial balance', '/desk/trial', 'accounting:read'],
+      ['Balance sheet', '/desk/balance', 'accounting:read'],
+    ],
+  ],
+  [
+    'Human Resources',
+    UserCheck,
+    [
+      'Employees',
+      'Attendance',
+      'Leave',
+      'Payroll',
+      'Commission',
+      'Performance',
+    ].map((name) => [name, '/desk/' + name.toLowerCase(), 'settings:manage']),
+  ],
+  [
+    'Marketing',
+    Megaphone,
+    [
+      ['Marketing tools', '/marketing', 'marketing:read'],
+      ['Email campaigns', '/campaigns', 'marketing:read'],
+      ['WhatsApp drafts', '/desk/whatsapp', 'marketing:write'],
+      ['Social accounts', '/social-accounts', 'marketing:read'],
+      ['Social marketing', '/social-marketing', 'marketing:read'],
+      ['Marketing analytics', '/seo/analytics', 'marketing:read'],
+      ['Content studio', '/ai-studio', 'marketing:read'],
+    ],
+  ],
+  [
+    'Business Intelligence',
+    BarChart3,
+    [
+      ['Sales reports', '/reports', 'reports:read'],
+      ['Profit & cash flow', '/accounting?tab=statements', 'accounting:read'],
+      ['Customer activity', '/desk/activity', 'accounting:read'],
+      ['Employee reports', '/desk/staff', 'settings:manage'],
+      ['AI insights', '/ai-tools', 'ai:query'],
+    ],
+  ],
+  [
+    'Customer Portal',
+    Receipt,
+    [
+      ['Customer portal', '/portal'],
+      ['New enquiry', '/portal/enquiry'],
+    ],
+  ],
+  [
+    'Agent / B2B Portal',
+    Building2,
+    [
+      ['Agent accounts', '/desk/agents', 'settings:manage'],
+      ['Agent requests', '/desk/requests', 'settings:manage'],
+      ['Agent portal', '/agent', 'settings:manage'],
+    ],
+  ],
+  ['Automation', Workflow, [['Workflows', '/automations', 'automations:read']]],
+  [
+    'Administration',
+    Settings,
+    [
+      ['Company & users', '/settings/workspace', 'settings:read'],
+      ['Branches', '/desk/branches', 'settings:manage'],
+      ['Audit logs', '/desk/audit', 'settings:manage'],
+      ['Register export', '/desk/export', 'settings:manage'],
+      ['Integrations', '/integrations', 'settings:read'],
+    ],
+  ],
+];
 
 interface SidebarProps {
   workspaces: Workspace[];
@@ -75,143 +180,21 @@ export function Sidebar({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileMenuOpen]);
 
-  const navGroups = [
-    {
-      label: 'Workspace',
-      items: [
-        {
-          label: 'Dashboard',
-          href: '/dashboard',
-          icon: LayoutDashboard,
-          active: pathname === '/dashboard',
-        },
-      ],
-    },
-    {
-      label: 'CRM & sales',
-      items: [
-        {
-          label: 'Customers',
-          href: '/customers',
-          icon: Users,
-          active: pathname.startsWith('/customers') || pathname.startsWith('/contacts'),
-        },
-        {
-          label: 'Leads',
-          href: '/leads',
-          icon: UserCheck,
-          active:
-            pathname.startsWith('/leads') ||
-            pathname.startsWith('/deals') ||
-            pathname.startsWith('/companies') ||
-            pathname.startsWith('/forms'),
-        },
-        {
-          label: 'Quotations',
-          href: '/quotations',
-          icon: FileSpreadsheet,
-          active: pathname.startsWith('/quotations'),
-        },
-      ],
-    },
-    {
-      label: 'Operations',
-      items: [
-        {
-          label: 'Bookings',
-          href: '/bookings',
-          icon: Plane,
-          active: pathname.startsWith('/bookings'),
-        },
-        {
-          label: 'Visas',
-          href: '/visas',
-          icon: Stamp,
-          active: pathname.startsWith('/visas'),
-        },
-        {
-          label: 'Tasks',
-          href: '/tasks',
-          icon: CheckSquare,
-          active: pathname.startsWith('/tasks'),
-        },
-      ],
-    },
-    {
-      label: 'Finance',
-      items: [
-        {
-          label: 'Invoices & payments',
-          href: '/invoices',
-          icon: Receipt,
-          active: pathname.startsWith('/invoices'),
-        },
-        {
-          label: 'Accounting',
-          href: '/accounting',
-          icon: BookOpenCheck,
-          active: pathname.startsWith('/accounting'),
-        },
-        {
-          label: 'Expenses',
-          href: '/expenses',
-          icon: Wallet,
-          active: pathname.startsWith('/expenses'),
-        },
-        {
-          label: 'Suppliers',
-          href: '/suppliers',
-          icon: Building2,
-          active: pathname.startsWith('/suppliers'),
-        },
-      ],
-    },
-    {
-      label: 'Tools & settings',
-      items: [
-        {
-          label: 'Marketing',
-          href: '/marketing',
-          icon: Megaphone,
-          active:
-            pathname.startsWith('/marketing') ||
-            pathname.startsWith('/campaigns') ||
-            pathname.startsWith('/calendar') ||
-            pathname.startsWith('/seo') ||
-            pathname.startsWith('/ai-studio') ||
-            pathname.startsWith('/ai-tools') ||
-            pathname.startsWith('/shorts') ||
-            pathname.startsWith('/social-accounts') ||
-            pathname.startsWith('/social-marketing'),
-        },
-        {
-          label: 'Automation',
-          href: '/automations',
-          icon: Workflow,
-          active: pathname.startsWith('/automations'),
-        },
-        {
-          label: 'Reports',
-          href: '/reports',
-          icon: BarChart3,
-          active: pathname.startsWith('/reports') || pathname.startsWith('/analytics'),
-        },
-        {
-          label: 'Settings',
-          href: '/settings/workspace',
-          icon: Settings,
-          active: pathname.startsWith('/settings') || pathname.startsWith('/integrations'),
-        },
-      ],
-    },
-  ].map(group => ({
-    ...group,
-    items: group.items.filter(item => {
-      const permission = required[item.href];
-      return !permission || permissions.includes(permission);
-    }),
-  })).filter(group => group.items.length > 0);
-
+  const [opened, setOpened] = useState<string | null>(null);
+  const navGroups = sections
+    .map(([label, icon, links]) => ({
+      label,
+      icon,
+      items: links
+        .filter(
+          ([, , permission]) => !permission || permissions.includes(permission),
+        )
+        .map(([label, href]) => ({ label, href })),
+    }))
+    .filter((g) => g.items.length);
+  const active = navGroups.find((g) =>
+    g.items.some((i) => i.href.split('?')[0] === pathname),
+  )?.label;
   const renderNavContent = (isCollapsed: boolean) => (
     <div className="flex flex-col h-full justify-between p-3">
       <div className="flex flex-col min-h-0 flex-1">
@@ -252,51 +235,46 @@ export function Sidebar({
           aria-label="ERP Main Navigation"
           className="overflow-y-auto flex-1 pr-0.5 space-y-4"
         >
-          {navGroups.map((group) => (
-            <div key={group.label}>
-              {!isCollapsed && (
-                <p className="px-2.5 mb-1.5 text-xs font-semibold tracking-wide text-[#a9c2b5]">
-                  {group.label}
-                </p>
-              )}
-              <div className="space-y-0.5">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = item.active;
-
-                  return (
+          {navGroups.map(({ label, icon: Icon, items }) => {
+            const expanded =
+              !isCollapsed &&
+              (opened ?? active ?? navGroups[0]?.label) === label;
+            return (
+              <div key={label}>
+                <button
+                  type="button"
+                  title={label}
+                  aria-label={label}
+                  aria-expanded={expanded}
+                  className={`flex items-center w-full justify-center rounded-xl gap-2 py-2 px-1 text-sm ${isCollapsed ? 'text-slate-900' : 'text-white'} ${active === label ? 'bg-white/30' : ''}`}
+                  onClick={() => {
+                    if (isCollapsed) setCompact(false);
+                    setOpened(expanded ? '' : label);
+                  }}
+                >
+                  <Icon size={18} strokeWidth={1.6} className="shrink-0" />
+                  {!isCollapsed && (
+                    <>
+                      <span className="flex-1 text-left">{label}</span>
+                      <span aria-hidden>{expanded ? '−' : '+'}</span>
+                    </>
+                  )}
+                </button>
+                {expanded &&
+                  items.map((item) => (
                     <Link
-                      key={item.label}
+                      prefetch={false}
+                      key={item.href}
                       href={item.href}
-                      aria-current={isActive ? 'page' : undefined}
-                      aria-label={item.label}
                       onClick={() => setMobileMenuOpen(false)}
-                      title={isCollapsed ? item.label : undefined}
-                      className={`group flex items-center ${
-                        isCollapsed ? 'justify-center px-2' : 'gap-2.5 px-2.5'
-                      } h-10 rounded-lg text-sm transition-colors duration-150 cursor-pointer ${
-                        isActive
-                          ? 'bg-[#9AE635] text-[#0E2218] font-medium'
-                          : 'text-[#D3E0D9] hover:text-white hover:bg-white/[0.07] font-normal'
-                      }`}
+                      className="block rounded-lg py-2 pl-7 text-sm text-white hover:bg-white/15"
                     >
-                      <span className="w-5 flex items-center justify-center shrink-0">
-                        <Icon
-                          strokeWidth={1.5}
-                          className={`w-4 h-4 transition-colors ${
-                            isActive
-                              ? 'text-[#0E2218]'
-                              : 'text-[#9BB2A5] group-hover:text-white'
-                          }`}
-                        />
-                      </span>
-                      {!isCollapsed && <span className="truncate">{item.label}</span>}
+                      {item.label}
                     </Link>
-                  );
-                })}
+                  ))}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </nav>
       </div>
 
@@ -304,7 +282,9 @@ export function Sidebar({
       <div className="pt-3 mt-2 border-t border-white/10 space-y-1.5 shrink-0">
         <div>
           <button
-            id="sidebar-ai-assistant-btn" title="Assistant" aria-label="Assistant"
+            id="sidebar-ai-assistant-btn"
+            title="Assistant"
+            aria-label="Assistant"
             type="button"
             onClick={() => {
               setShowAiModal(true);
@@ -326,15 +306,20 @@ export function Sidebar({
           title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {isCollapsed ? (
-            <PanelLeftOpen className="w-4 h-4 text-[#9BB2A5]" strokeWidth={1.5} />
+            <PanelLeftOpen
+              className="w-4 h-4 text-[#9BB2A5]"
+              strokeWidth={1.5}
+            />
           ) : (
             <>
-              <PanelLeftClose className="w-4 h-4 text-[#9BB2A5]" strokeWidth={1.5} />
+              <PanelLeftClose
+                className="w-4 h-4 text-[#9BB2A5]"
+                strokeWidth={1.5}
+              />
               <span>Collapse</span>
             </>
           )}
         </button>
-
       </div>
     </div>
   );
@@ -368,7 +353,8 @@ export function Sidebar({
       </div>
 
       {/* Desktop sidebar */}
-      <aside data-compact={collapsed}
+      <aside
+        data-compact={collapsed}
         className={`hidden md:flex ${
           collapsed ? 'md:w-[76px]' : 'md:w-64'
         } flex-col h-full shrink-0 select-none relative z-30 p-2.5 pr-2 transition-[width] duration-200`}
@@ -380,7 +366,12 @@ export function Sidebar({
 
       {/* Mobile Slide-Over Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        <div
+          className="fixed inset-0 z-50 md:hidden flex"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+        >
           <div
             className="fixed inset-0 bg-[#0A1811]/60 transition-opacity"
             onClick={() => setMobileMenuOpen(false)}

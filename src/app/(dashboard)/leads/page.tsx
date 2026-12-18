@@ -24,14 +24,17 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 
-export default function LeadsAndCrmPage() {
+import {useSearchParams} from 'next/navigation';
+export default function LeadsPage(){return <React.Suspense><RouteContent/></React.Suspense>}
+function LeadsAndCrmPage() {
+ const searchParams=useSearchParams();
   const [workspaceId] = useState<string>(() =>
     typeof window !== 'undefined'
       ? localStorage.getItem('nexusmark_active_workspace') || 'ws-default'
       : 'ws-default'
   );
 
-  const [tab, setTab] = useState<'enquiries' | 'leads'>('enquiries');
+  const [tab, setTab] = useState<'enquiries' | 'leads'> (searchParams.get('tab')==='enquiries'?'enquiries':'leads');
   const [enquiries, setEnquiries] = useState<CustomerEnquiry[]>([]);
   const [leads, setLeads] = useState<Contact[]>([]);
   const [members, setMembers] = useState<WorkspaceMember[]>([]);
@@ -312,3 +315,5 @@ export default function LeadsAndCrmPage() {
     </div>
   );
 }
+
+function RouteContent(){return <LeadsAndCrmPage key={useSearchParams().toString()} />}

@@ -32,6 +32,7 @@ const PROTECTED_INTERNAL_PREFIXES = [
   '/integrations',
   '/settings',
   '/workspaces',
+  '/desk', '/agent',
 ];
 
 export async function proxy(request: NextRequest) {
