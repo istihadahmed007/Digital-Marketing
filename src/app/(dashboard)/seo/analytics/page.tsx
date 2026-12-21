@@ -1,4 +1,5 @@
 'use client';
+import { weightedAverage } from '@/lib/seo/reporting';
 
 import { useActiveWorkspaceId } from '@/components/dashboard/ActiveWorkspace';
 
@@ -104,7 +105,7 @@ export default function SeoAnalyticsPage() {
     const clicks = gscData.reduce((acc, row) => acc + (row.clicks || 0), 0);
     const impressions = gscData.reduce((acc, row) => acc + (row.impressions || 0), 0);
     const avgCtr = impressions > 0 ? (clicks / impressions) * 100 : 0;
-    const avgPosition = gscData.reduce((acc, row) => acc + (row.average_position || 0), 0) / gscData.length;
+    const avgPosition = weightedAverage(gscData, row => row.average_position, row => row.impressions);
     return {
       totalClicks: clicks,
       totalImpressions: impressions,
@@ -119,7 +120,7 @@ export default function SeoAnalyticsPage() {
     const sessions = ga4Data.reduce((acc, row) => acc + (row.sessions || 0), 0);
     const organic = ga4Data.reduce((acc, row) => acc + (row.organic_sessions || 0), 0);
     const conversions = ga4Data.reduce((acc, row) => acc + (row.conversions || 0), 0);
-    const avgBounce = ga4Data.reduce((acc, row) => acc + (Number(row.bounce_rate) || 0), 0) / ga4Data.length;
+    const avgBounce = weightedAverage(ga4Data, row => row.bounce_rate, row => row.sessions);
     return {
       totalSessions: sessions,
       totalOrganic: organic,

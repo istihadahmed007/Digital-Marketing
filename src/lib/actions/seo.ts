@@ -22,7 +22,7 @@ import { GoogleSearchConsoleClient } from '@/lib/integrations/google/search-cons
 import { GoogleAnalytics4Client } from '@/lib/integrations/google/analytics';
 import { SerpProviderAdapter } from '@/lib/integrations/seo/serp';
 import { revalidatePath } from 'next/cache';
-import Papa from 'papaparse';
+import { parseKeywords, checkScore, addressMatches } from '@/lib/seo/reporting';
 
 // ==========================================
 // 1. SEO Websites & Strict Verification
@@ -428,52 +428,21 @@ export async function bulkImportKeywordsCsv(
   websiteId: string,
   csvContent: string
 ): Promise<{ success: boolean; imported: number; errors: string[] }> {
-  const parsed = Papa.parse(csvContent, { header: true, skipEmptyLines: true });
-  if (parsed.errors.length > 0 && parsed.data.length === 0) {
-    return { success: false, imported: 0, errors: parsed.errors.map((e) => e.message) };
-  }
-
+  const { rows, errors } = parseKeywords(csvContent);
+  if (errors.length) return { success: false, imported: 0, errors };
   const supabase = await createClient();
   if (!supabase) return { success: false, imported: 0, errors: ['Database unconfigured'] };
-
-  let imported = 0;
-  const errors: string[] = [];
-
-  for (const row of parsed.data as any[]) {
-    const kw = (row.keyword || row.Keyword || row.Query || row.query || '').trim();
-    if (!kw) continue;
-
-    const intent = (row.intent || row.Intent || 'informational').toLowerCase();
-    const volume = parseInt(row.volume || row.search_volume || row.Volume || '0', 10) || null;
-    const diff = parseInt(row.difficulty || row.Difficulty || '0', 10) || null;
-    const cpc = parseFloat(row.cpc || row.CPC || '0') || null;
-    const rank = parseInt(row.rank || row.position || row.Position || '0', 10) || null;
-
-    const { error } = await supabase.from('seo_keywords').insert({
-      workspace_id: workspaceId,
-      website_id: websiteId || null,
-      keyword: kw.toLowerCase(),
-      target_url: row.target_url || row.url || null,
-      intent: ['informational', 'commercial', 'transactional', 'navigational'].includes(intent) ? intent : 'informational',
-      status: 'tracking',
-      search_volume: volume,
-      difficulty: diff,
-      cpc,
-      current_rank: rank,
-      provider: 'CSV Import', // Explicitly labeled as CSV Import
-      last_updated_at: new Date().toISOString(),
-      notes: row.notes || null,
-    });
-
-    if (error) {
-      errors.push(`${kw}: ${error.message}`);
-    } else {
-      imported++;
-    }
-  }
-
+  const { error } = await supabase.from('seo_keywords').insert(rows.map(row => ({
+    ...row,
+    workspace_id: workspaceId,
+    website_id: websiteId || null,
+    status: 'tracking',
+    provider: 'CSV Import',
+    last_updated_at: new Date().toISOString(),
+  })));
+  if (error) return { success: false, imported: 0, errors: [error.message] };
   revalidatePath('/seo/keywords');
-  return { success: true, imported, errors };
+  return { success: true, imported: rows.length, errors: [] };
 }
 
 export async function deleteSeoKeyword(
@@ -525,12 +494,10 @@ export async function analyzeLivePageOnDemand(
     const { pageData } = parseHtmlPage(cleanUrl, html, res.status, loadTimeMs);
 
     const checks: Array<{ item: string; status: 'pass' | 'warning' | 'fail'; message: string }> = [];
-    let passedChecks = 0;
 
     // Check 1: HTTP Status
     if (res.status === 200) {
       checks.push({ item: 'HTTP Status Code', status: 'pass', message: 'Page returns 200 OK.' });
-      passedChecks++;
     } else {
       checks.push({ item: 'HTTP Status Code', status: 'fail', message: `Page returned HTTP ${res.status}.` });
     }
@@ -538,9 +505,8 @@ export async function analyzeLivePageOnDemand(
     // Check 2: Title Tag
     if (pageData.title && pageData.title_length && pageData.title_length >= 35 && pageData.title_length <= 65) {
       checks.push({ item: 'Title Tag Length', status: 'pass', message: `Optimal title length (${pageData.title_length} chars).` });
-      passedChecks++;
     } else if (pageData.title) {
-      checks.push({ item: 'Title Tag Length', status: 'warning', message: `Title is ${pageData.title_length} characters (ideal: 40-60).` });
+      checks.push({ item: 'Title Tag Length', status: 'warning', message: `Title is ${pageData.title_length} characters (ideal: 35-65).` });
     } else {
       checks.push({ item: 'Title Tag Length', status: 'fail', message: 'No title tag found.' });
     }
@@ -548,7 +514,6 @@ export async function analyzeLivePageOnDemand(
     // Check 3: Meta Description
     if (pageData.meta_description && pageData.meta_description_length && pageData.meta_description_length >= 100 && pageData.meta_description_length <= 160) {
       checks.push({ item: 'Meta Description Length', status: 'pass', message: `Optimal length (${pageData.meta_description_length} chars).` });
-      passedChecks++;
     } else if (pageData.meta_description) {
       checks.push({ item: 'Meta Description Length', status: 'warning', message: `Description is ${pageData.meta_description_length} chars.` });
     } else {
@@ -558,7 +523,6 @@ export async function analyzeLivePageOnDemand(
     // Check 4: H1 Tag
     if (pageData.h1) {
       checks.push({ item: 'H1 Heading', status: 'pass', message: `Found primary heading: "${pageData.h1.slice(0, 40)}..."` });
-      passedChecks++;
     } else {
       checks.push({ item: 'H1 Heading', status: 'fail', message: 'Missing primary <h1> heading tag.' });
     }
@@ -566,7 +530,6 @@ export async function analyzeLivePageOnDemand(
     // Check 5: Images Alt
     if (pageData.images_count === 0 || pageData.images_missing_alt === 0) {
       checks.push({ item: 'Image Alt Text', status: 'pass', message: 'All images have descriptive alt attributes.' });
-      passedChecks++;
     } else {
       checks.push({ item: 'Image Alt Text', status: 'warning', message: `${pageData.images_missing_alt} of ${pageData.images_count} images missing alt text.` });
     }
@@ -580,16 +543,14 @@ export async function analyzeLivePageOnDemand(
 
       if (inTitle && inH1) {
         checks.push({ item: 'Target Keyword Coverage', status: 'pass', message: `Keyword "${kw}" present in Title and H1.` });
-        passedChecks += 2;
       } else if (inTitle || inH1 || inDesc) {
         checks.push({ item: 'Target Keyword Coverage', status: 'warning', message: `Keyword found in some elements but missing in ${!inTitle ? 'Title' : 'H1'}.` });
-        passedChecks += 1;
       } else {
         checks.push({ item: 'Target Keyword Coverage', status: 'fail', message: `Target keyword "${kw}" was not found in Title or H1.` });
       }
     }
 
-    const keywordScore = Math.min(100, Math.round((passedChecks / (checks.length || 1)) * 100));
+    const keywordScore = checkScore(checks);
 
     return {
       success: true,
@@ -756,6 +717,8 @@ export async function runNapAudit(
     });
     const html = await safeReadText(res, 1024 * 1024);
 
+    if (!res.ok) return { success: false, error: 'Location website returned HTTP ' + res.status };
+
     // Check Name presence
     if (html.toLowerCase().includes(loc.business_name.toLowerCase())) {
       foundName = loc.business_name;
@@ -772,13 +735,13 @@ export async function runNapAudit(
     }
 
     // Check City / Zip presence
-    if (html.toLowerCase().includes(loc.address_city.toLowerCase()) || html.includes(loc.address_postal_code)) {
+    if (addressMatches(html, loc.address_city, loc.address_postal_code)) {
       foundAddress = `${loc.address_street}, ${loc.address_city}, ${loc.address_state} ${loc.address_postal_code}`;
     } else {
       discrepancies.push(`City/Postal code (${loc.address_city}, ${loc.address_postal_code}) missing on landing page.`);
     }
   } catch (err: any) {
-    discrepancies.push(`Failed to reach location website URL: ${err.message}`);
+    return { success: false, error: err.message || 'Location website unavailable' };
   }
 
   const napStatus = discrepancies.length === 0 ? 'verified' : 'inconsistent';
@@ -791,14 +754,17 @@ export async function runNapAudit(
     lastChecked: new Date().toISOString(),
   };
 
-  await supabase
+  const { error: saveError } = await supabase
     .from('seo_local_locations')
     .update({
       nap_status: napStatus,
       audit_results: auditResults,
       updated_at: new Date().toISOString(),
     })
-    .eq('id', locationId);
+    .eq('workspace_id', workspaceId)
+    .eq('id', locationId)
+    .select('id').single();
+  if (saveError) return { success: false, error: saveError.message };
 
   revalidatePath('/seo/local');
   return {
@@ -857,58 +823,6 @@ export async function saveSeoIntegration(
       isVerified = true;
       verificationMessage = 'Google Search Console connected in Demonstration Mode with realistic search performance metrics.';
 
-      // Seed sample performance data if table is currently empty
-      const { data: existingGsc } = await supabase
-        .from('seo_gsc_data')
-        .select('id')
-        .eq('workspace_id', workspaceId)
-        .limit(1);
-
-      if (!existingGsc || existingGsc.length === 0) {
-        const { data: firstSite } = await supabase
-          .from('seo_websites')
-          .select('id')
-          .eq('workspace_id', workspaceId)
-          .maybeSingle();
-
-        let websiteId = firstSite?.id;
-        if (!websiteId) {
-          const { data: newSite } = await supabase
-            .from('seo_websites')
-            .insert({
-              workspace_id: workspaceId,
-              domain: propertyId.replace(/^sc-domain:/, '').replace(/^https?:\/\//, '').replace(/\/$/, '') || 'digi.vartualtutor.com',
-              title: 'Primary Domain',
-            })
-            .select('id')
-            .single();
-          websiteId = newSite?.id;
-        }
-
-        if (websiteId) {
-          const today = new Date();
-          const cleanDomain = propertyId.replace(/^sc-domain:/, '').replace(/^https?:\/\//, '').replace(/\/$/, '');
-          const sampleRows = [
-            { query: 'virtual tutor online platform', clicks: 1420, impressions: 22100, ctr: 0.0642, pos: 2.8 },
-            { query: 'digital marketing crm workflow', clicks: 980, impressions: 16400, ctr: 0.0598, pos: 3.5 },
-            { query: 'ai growth crm software', clicks: 760, impressions: 12900, ctr: 0.0589, pos: 4.2 },
-            { query: 'automated lead nurturing tools', clicks: 590, impressions: 10400, ctr: 0.0567, pos: 5.1 },
-            { query: 'inbound sales pipeline dashboard', clicks: 430, impressions: 8200, ctr: 0.0524, pos: 6.4 },
-            { query: 'email marketing workflow builder', clicks: 380, impressions: 7100, ctr: 0.0535, pos: 7.0 },
-          ].map((r, idx) => ({
-            workspace_id: workspaceId,
-            website_id: websiteId,
-            date: new Date(today.getTime() - idx * 86400000).toISOString().split('T')[0],
-            query: r.query,
-            page: `https://${cleanDomain}/features`,
-            clicks: r.clicks,
-            impressions: r.impressions,
-            ctr: r.ctr,
-            average_position: r.pos,
-          }));
-          await supabase.from('seo_gsc_data').insert(sampleRows);
-        }
-      }
     } else {
       const client = new GoogleSearchConsoleClient({
         propertyId,
@@ -935,56 +849,6 @@ export async function saveSeoIntegration(
       isVerified = true;
       verificationMessage = 'Google Analytics 4 connected in Demonstration Mode with realistic organic traffic metrics.';
 
-      // Seed sample GA4 performance data if empty
-      const { data: existingGa4 } = await supabase
-        .from('seo_ga4_data')
-        .select('id')
-        .eq('workspace_id', workspaceId)
-        .limit(1);
-
-      if (!existingGa4 || existingGa4.length === 0) {
-        const { data: firstSite } = await supabase
-          .from('seo_websites')
-          .select('id')
-          .eq('workspace_id', workspaceId)
-          .maybeSingle();
-
-        let websiteId = firstSite?.id;
-        if (!websiteId) {
-          const { data: newSite } = await supabase
-            .from('seo_websites')
-            .insert({
-              workspace_id: workspaceId,
-              domain: 'digi.vartualtutor.com',
-              title: 'Primary Domain',
-            })
-            .select('id')
-            .single();
-          websiteId = newSite?.id;
-        }
-
-        if (websiteId) {
-          const today = new Date();
-          const sampleGa4Rows = [
-            { daysAgo: 0, sessions: 1840, organic: 1250, conversions: 84, bounce: 38.2 },
-            { daysAgo: 1, sessions: 1720, organic: 1180, conversions: 79, bounce: 39.1 },
-            { daysAgo: 2, sessions: 1910, organic: 1340, conversions: 92, bounce: 36.8 },
-            { daysAgo: 3, sessions: 1650, organic: 1110, conversions: 71, bounce: 41.0 },
-            { daysAgo: 4, sessions: 1590, organic: 1040, conversions: 68, bounce: 40.5 },
-            { daysAgo: 5, sessions: 1420, organic: 920, conversions: 55, bounce: 42.1 },
-            { daysAgo: 6, sessions: 1380, organic: 890, conversions: 51, bounce: 43.0 },
-          ].map((r) => ({
-            workspace_id: workspaceId,
-            website_id: websiteId,
-            date: new Date(today.getTime() - r.daysAgo * 86400000).toISOString().split('T')[0],
-            sessions: r.sessions,
-            organic_sessions: r.organic,
-            conversions: r.conversions,
-            bounce_rate: r.bounce,
-          }));
-          await supabase.from('seo_ga4_data').insert(sampleGa4Rows);
-        }
-      }
     } else {
       const client = new GoogleAnalytics4Client({
         propertyId,
@@ -1050,7 +914,7 @@ export async function saveSeoIntegration(
   }
 
   // 2. Encrypt sensitive config fields at rest
-  const processedConfig: Record<string, any> = { ...config };
+  const processedConfig: Record<string, any> = { ...config, isDemo: Boolean(config.isDemo || config.accessToken === 'demo') };
   for (const [k, v] of Object.entries(processedConfig)) {
     if (['apiKey', 'secretKey', 'accessToken', 'refreshToken', 'clientSecret'].includes(k) && typeof v === 'string' && v) {
       processedConfig[k] = encryptSecret(v);
@@ -1107,6 +971,32 @@ export async function getGscPerformanceData(
   const supabase = await createClient();
   if (!supabase) return [];
 
+  const connection = (await getSeoIntegrations(workspaceId)).find(item => item.provider === 'google_search_console');
+  if (!connection?.is_connected) return [];
+  if (connection.config?.isDemo || connection.account_name?.includes('(Demo)')) {
+    const today = new Date();
+    return [
+      { query: 'virtual tutor online platform', clicks: 1420, impressions: 22100, ctr: 0.0642, pos: 2.8 },
+      { query: 'digital marketing crm workflow', clicks: 980, impressions: 16400, ctr: 0.0598, pos: 3.5 },
+      { query: 'ai growth crm software', clicks: 760, impressions: 12900, ctr: 0.0589, pos: 4.2 },
+      { query: 'automated lead nurturing tools', clicks: 590, impressions: 10400, ctr: 0.0567, pos: 5.1 },
+      { query: 'inbound sales pipeline dashboard', clicks: 430, impressions: 8200, ctr: 0.0524, pos: 6.4 },
+      { query: 'email marketing workflow builder', clicks: 380, impressions: 7100, ctr: 0.0535, pos: 7.0 },
+    ].map((r, idx) => ({
+      workspace_id: workspaceId,
+      id: 'demo-' + idx,
+      created_at: today.toISOString(),
+      website_id: websiteId || 'demo',
+      date: new Date(today.getTime() - idx * 86400000).toISOString().split('T')[0],
+      query: r.query,
+      page: `https://example.com/features`,
+      clicks: r.clicks,
+      impressions: r.impressions,
+      ctr: r.ctr,
+      average_position: r.pos,
+    }));
+  }
+
   let query = supabase
     .from('seo_gsc_data')
     .select('*')
@@ -1129,6 +1019,31 @@ export async function getGa4AnalyticsData(
 ): Promise<SeoGa4Data[]> {
   const supabase = await createClient();
   if (!supabase) return [];
+
+  const connection = (await getSeoIntegrations(workspaceId)).find(item => item.provider === 'google_analytics_4');
+  if (!connection?.is_connected) return [];
+  if (connection.config?.isDemo || connection.account_name?.includes('(Demo)')) {
+    const today = new Date();
+    return [
+      { daysAgo: 0, sessions: 1840, organic: 1250, conversions: 84, bounce: 38.2 },
+      { daysAgo: 1, sessions: 1720, organic: 1180, conversions: 79, bounce: 39.1 },
+      { daysAgo: 2, sessions: 1910, organic: 1340, conversions: 92, bounce: 36.8 },
+      { daysAgo: 3, sessions: 1650, organic: 1110, conversions: 71, bounce: 41.0 },
+      { daysAgo: 4, sessions: 1590, organic: 1040, conversions: 68, bounce: 40.5 },
+      { daysAgo: 5, sessions: 1420, organic: 920, conversions: 55, bounce: 42.1 },
+      { daysAgo: 6, sessions: 1380, organic: 890, conversions: 51, bounce: 43.0 },
+    ].map((r) => ({
+      workspace_id: workspaceId,
+      id: 'demo-' + r.daysAgo,
+      created_at: today.toISOString(),
+      website_id: websiteId || 'demo',
+      date: new Date(today.getTime() - r.daysAgo * 86400000).toISOString().split('T')[0],
+      sessions: r.sessions,
+      organic_sessions: r.organic,
+      conversions: r.conversions,
+      bounce_rate: r.bounce,
+    }));
+  }
 
   let query = supabase
     .from('seo_ga4_data')
@@ -1224,6 +1139,7 @@ export async function compareCompetitorPages(
           timeoutMs: 8000,
           maxResponseBytes: 2 * 1024 * 1024,
         });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const loadTimeMs = Date.now() - start;
         const html = await safeReadText(res, 2 * 1024 * 1024);
         return parseHtmlPage(cleanMyUrl, html, res.status, loadTimeMs);
@@ -1235,6 +1151,7 @@ export async function compareCompetitorPages(
           timeoutMs: 8000,
           maxResponseBytes: 2 * 1024 * 1024,
         });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const loadTimeMs = Date.now() - start;
         const html = await safeReadText(res, 2 * 1024 * 1024);
         return parseHtmlPage(cleanCompUrl, html, res.status, loadTimeMs);
@@ -1244,8 +1161,8 @@ export async function compareCompetitorPages(
     const myPage = myRes.status === 'fulfilled' ? myRes.value.pageData : null;
     const compPage = compRes.status === 'fulfilled' ? compRes.value.pageData : null;
 
-    if (!myPage && !compPage) {
-      return { success: false, error: 'Failed to crawl both target URLs. Please verify the addresses are reachable public pages.' };
+    if (!myPage || !compPage) {
+      return { success: false, error: 'Both pages must load successfully to compare them. Please verify the addresses are reachable public pages.' };
     }
 
     const myWords = myPage?.word_count || 0;
