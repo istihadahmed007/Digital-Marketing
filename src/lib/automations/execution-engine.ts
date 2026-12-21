@@ -379,6 +379,7 @@ async function runGraphFromQueue(params: {
         case 'deal_stage_changed':
         case 'tag_added':
         case 'schedule':
+        case 'chat_message':
         case 'webhook_incoming':
         case 'enquiry_received':
         case 'lead_inactive':

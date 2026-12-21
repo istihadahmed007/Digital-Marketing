@@ -142,7 +142,7 @@ const sections: [string, typeof Users, [string, string, ErpPermission?][]][] = [
       ['Agent portal', '/agent', 'settings:manage'],
     ],
   ],
-  ['Automation', Workflow, [['Workflows', '/automations', 'automations:read']]],
+  ['Automation', Workflow, [['Workflows', '/automations', 'automations:read'], ['Azraq Chat', '/automations/chat', 'automations:read']]],
   [
     'Administration',
     Settings,

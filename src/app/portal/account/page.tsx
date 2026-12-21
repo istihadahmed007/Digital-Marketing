@@ -1,4 +1,5 @@
 'use client';
+import { PortalChat } from '@/components/automations/PortalChat';
 
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import Link from 'next/link';
@@ -80,6 +81,7 @@ function PortalAccountInner() {
   const [uploadingDoc, setUploadingDoc] = useState(false);
 
   // Support Message State
+  const [chatVersion,bumpChat] = useState(0);
   const [msgSubject, setMsgSubject] = useState('');
   const [msgBody, setMsgBody] = useState('');
   const [sendingMsg, setSendingMsg] = useState(false);
@@ -153,7 +155,7 @@ function PortalAccountInner() {
       setActionError(res.error || 'Failed to send message.');
     } else {
       setMsgSubject('');
-      setMsgBody('');
+      setMsgBody(''); bumpChat(v=>v+1);
       setFeedback('Your message has been sent to Azraq Trips customer care.');
     }
   };
@@ -923,7 +925,7 @@ function PortalAccountInner() {
         <div className="max-w-xl glass-panel-opaque p-6 space-y-4">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
-              Contact Azraq Trips Customer Care
+              Azraq Chat
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Send a message directly linked to your customer profile.
@@ -931,6 +933,7 @@ function PortalAccountInner() {
               {data.businessEmail ? ` • Email: ${data.businessEmail}` : ''}
             </p>
           </div>
+          <PortalChat version={chatVersion} />
           <form onSubmit={handleSendMessage} className="space-y-3.5 text-xs">
             <div>
               <label className="block font-semibold mb-1">Subject *</label>

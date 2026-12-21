@@ -1,4 +1,5 @@
 'use client';
+import { useActiveWorkspaceId } from '@/components/dashboard/ActiveWorkspace';
 
 import React, { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
@@ -42,12 +43,7 @@ export default function WorkflowBuilderPage({
   const resolvedParams = use(params);
   const workflowId = resolvedParams.id;
 
-  const [workspaceId] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('nexusmark_active_workspace') || 'ws-default';
-    }
-    return 'ws-default';
-  });
+  const workspaceId = useActiveWorkspaceId();
 
   const [workflow, setWorkflow] = useState<AutomationWorkflow | null>(null);
   const [nodes, setNodes] = useState<WorkflowNode[]>([]);
