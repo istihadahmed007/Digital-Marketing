@@ -120,10 +120,12 @@ function Bars({ metrics }: { metrics: Metric[] }) {
 
 export function DashboardOverview({
   initialSnapshot: data,
+  audit,
   role,
 }: {
   initialSnapshot: ErpOverviewSnapshot;
   role: WorkspaceRole;
+  audit?: { domain: string; score: number; pages: number; issues: number; date: string | null } | null;
 }) {
   const can = (permission: Parameters<typeof roleHasPermission>[1]) =>
     roleHasPermission(role, permission);
@@ -236,6 +238,26 @@ export function DashboardOverview({
             )}
           </div>
         </div>
+      </section>
+      <section className="az-card flex flex-wrap items-center gap-5 p-5">
+        <div className="min-w-0 flex-1">
+          <h2>SEO health</h2>
+          <p className="break-words text-sm">
+            {audit ? 'Latest completed audit · ' + audit.domain + (audit.date ? ' · ' + day(audit.date) : '')
+              : audit === null ? 'Run a site audit to get your first score.' : 'Audit data unavailable.'}
+          </p>
+        </div>
+        {audit && (
+          <div className="flex flex-wrap items-center gap-6 tabular-nums">
+            <div>
+              <strong className="text-2xl">{audit.score}/100</strong>
+              <progress aria-label="SEO health score" className="block h-2 w-28 accent-emerald-600" max={100} value={audit.score} />
+            </div>
+            <div><strong>{audit.pages}</strong><br />Pages crawled</div>
+            <div><strong>{audit.issues}</strong><br />Issues</div>
+          </div>
+        )}
+        <Link className="az-button" href="/seo/audits">Site audits →</Link>
       </section>
       <div className="az-charts">
         <Bars metrics={metrics} />

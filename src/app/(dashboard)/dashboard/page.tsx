@@ -1,3 +1,4 @@
+import { createClient } from '@/lib/supabase/server';
 import React from 'react';
 import { cookies } from 'next/headers';
 import { getUserWorkspaces } from '@/lib/actions/workspaces';
@@ -26,12 +27,43 @@ export default async function DashboardPage() {
   }
 
   const activeWsId = activeWorkspace.id;
-  const snapshot = await getErpOverviewSnapshot(activeWsId, '30d');
+  const [snapshot, audit] = await Promise.all([
+    getErpOverviewSnapshot(activeWsId, '30d'),
+    latestAudit(activeWsId),
+  ]);
 
   return (
     <DashboardOverview
       initialSnapshot={snapshot}
+      audit={audit}
       role={activeWorkspace.membershipRole}
     />
   );
+}
+
+async function latestAudit(workspaceId: string) {
+  try {
+    const db = await createClient();
+    if (!db) return undefined;
+    const { data, error } = await db.from('seo_audits')
+      .select('health_score,pages_crawled,issues_count,completed_at,website:seo_websites(domain)')
+      .eq('workspace_id', workspaceId)
+      .eq('crawl_status', 'completed')
+      .gt('pages_crawled', 0)
+      .not('health_score', 'is', null)
+      .order('completed_at', { ascending: false, nullsFirst: false })
+      .limit(1).maybeSingle();
+    if (error) return undefined;
+    if (!data) return null;
+    const site = Array.isArray(data.website) ? data.website[0] : data.website;
+    return {
+      domain: site?.domain || 'Website',
+      score: data.health_score,
+      pages: data.pages_crawled,
+      issues: data.issues_count,
+      date: data.completed_at,
+    };
+  } catch {
+    return undefined;
+  }
 }

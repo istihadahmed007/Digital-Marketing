@@ -1,3 +1,4 @@
+import { ActiveWorkspace } from '@/components/dashboard/ActiveWorkspace';
 import '@/components/dashboard/operations.css';
 import React from 'react';
 import { cookies } from 'next/headers';
@@ -114,7 +115,7 @@ export default async function DashboardLayout({
         <SupabaseConfigBanner isConfigured={isConfigured} />
 
         <main className="flex-1 overflow-y-auto px-4 sm:px-6 pb-8">
-          <div className="ui-page max-w-[1440px] mx-auto pt-6 sm:pt-8">{children}</div>
+          <div className="ui-page max-w-[1440px] mx-auto pt-6 sm:pt-8"><ActiveWorkspace id={currentWorkspace.id}>{children}</ActiveWorkspace></div>
         </main>
       </div>
     </div>

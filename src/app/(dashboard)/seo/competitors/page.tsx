@@ -1,5 +1,7 @@
 'use client';
 
+import { useActiveWorkspaceId } from '@/components/dashboard/ActiveWorkspace';
+
 import React, { useState, useEffect } from 'react';
 import {
   getSeoWebsites,
@@ -24,12 +26,7 @@ import {
 } from 'lucide-react';
 
 export default function CompetitorsAndBacklinksPage() {
-  const [workspaceId] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('nexusmark_active_workspace') || 'ws-default';
-    }
-    return 'ws-default';
-  });
+  const workspaceId = useActiveWorkspaceId();
 
   const [websites, setWebsites] = useState<SeoWebsite[]>([]);
   const [backlinkStatus, setBacklinkStatus] = useState<{

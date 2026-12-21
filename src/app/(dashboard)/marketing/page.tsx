@@ -1,5 +1,7 @@
 'use client';
 
+import { useActiveWorkspaceId } from '@/components/dashboard/ActiveWorkspace';
+
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { getCampaigns } from '@/lib/actions/campaigns';
@@ -42,15 +44,12 @@ const TRAVEL_EMAIL_TEMPLATES = [
 ];
 
 export default function MarketingHubPage() {
-  const [workspaceId] = useState<string>(() =>
-    typeof window !== 'undefined'
-      ? localStorage.getItem('nexusmark_active_workspace') || 'ws-default'
-      : 'ws-default'
-  );
+  const workspaceId = useActiveWorkspaceId();
 
   const [campaigns, setCampaigns] = useState<EmailCampaign[]>([]);
   const [customers, setCustomers] = useState<Contact[]>([]);
   const [metrics, setMetrics] = useState<MarketingDashboardData | null>(null);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -64,6 +63,10 @@ export default function MarketingHubPage() {
       setCampaigns(campList);
       setCustomers(custRes.customers);
       setMetrics(dashData);
+      setLoading(false);
+    }).catch(() => {
+      if (!active) return;
+      setFailed(true);
       setLoading(false);
     });
     return () => {
@@ -101,7 +104,9 @@ export default function MarketingHubPage() {
         </div>
       </div>
 
-      {loading ? (
+      {failed ? (
+        <p role="alert">Could not load marketing data. <button onClick={() => window.location.reload()}>Retry</button></p>
+      ) : loading ? (
         <div className="glass-panel-opaque p-12 flex flex-col items-center justify-center gap-2">
           <Loader2 className="w-6 h-6 text-[#2E5A14] animate-spin" />
           <p className="text-xs text-slate-500">Loading verified marketing telemetry...</p>
