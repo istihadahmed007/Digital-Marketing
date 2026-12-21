@@ -1,5 +1,7 @@
 'use client';
 
+import { useActiveWorkspaceId } from '@/components/dashboard/ActiveWorkspace';
+
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -25,12 +27,7 @@ import { getMarketingDashboardMetrics } from '@/lib/actions/dashboard';
 import { MarketingDashboardData } from '@/lib/types/dashboard';
 
 export default function ReportsPage() {
-  const [workspaceId] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('nexusmark_active_workspace') || 'ws-default';
-    }
-    return 'ws-default';
-  });
+  const workspaceId = useActiveWorkspaceId();
 
   const [dateRange, setDateRange] = useState<OverviewDateRange>('30d');
   const [erpReport, setErpReport] = useState<ErpAnalyticsReport | null>(null);
@@ -43,11 +40,13 @@ export default function ReportsPage() {
       const mktRange = range === '7d' ? '7d' : range === '90d' ? '90d' : '30d';
       const [erp, mkt] = await Promise.all([
         getErpReportsData(workspaceId, range),
-        getMarketingDashboardMetrics(workspaceId, mktRange, 'all'),
+        getMarketingDashboardMetrics(workspaceId, mktRange, 'all').catch(() => null),
       ]);
       setErpReport(erp);
       setMktReport(mkt);
     } catch (err) {
+      setErpReport(null);
+      setMktReport(null);
       console.error('Failed to load reports:', err);
     } finally {
       setLoading(false);
@@ -156,7 +155,9 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      {loading || !erpReport ? (
+      {!loading && !erpReport ? (
+        <p role="alert">Could not load reports. <button onClick={() => loadData(dateRange)}>Retry</button></p>
+      ) : loading || !erpReport ? (
         <div className="flex flex-col items-center justify-center p-20 glass-panel rounded-2xl">
           <Loader2 className="w-8 h-8 text-[#2E5A14] animate-spin mb-3" />
           <p className="text-xs text-[#526058]">Compiling verified business analytics...</p>
@@ -330,6 +331,7 @@ export default function ReportsPage() {
           </div>
 
           {/* Real Marketing Telemetry Section (GA4 & Search Console) */}
+          {!mktReport && <p role="alert">Marketing data unavailable.</p>}
           {mktReport && (
             <div className="glass-panel-opaque rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">

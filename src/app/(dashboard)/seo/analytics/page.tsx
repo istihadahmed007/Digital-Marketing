@@ -1,5 +1,7 @@
 'use client';
 
+import { useActiveWorkspaceId } from '@/components/dashboard/ActiveWorkspace';
+
 import React, { useState, useEffect, useMemo } from 'react';
 import { SeoWebsite, SeoGscData, SeoGa4Data, SeoIntegration } from '@/lib/types/seo';
 import {
@@ -41,12 +43,7 @@ export default function SeoAnalyticsPage() {
   const [gscData, setGscData] = useState<SeoGscData[]>([]);
   const [ga4Data, setGa4Data] = useState<SeoGa4Data[]>([]);
 
-  const [workspaceId] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('nexusmark_active_workspace') || 'ws-default';
-    }
-    return 'ws-default';
-  });
+  const workspaceId = useActiveWorkspaceId();
 
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'gsc' | 'ga4' | 'connect'>('gsc');

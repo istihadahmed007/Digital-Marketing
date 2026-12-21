@@ -302,13 +302,15 @@ export async function triggerWebsiteAudit(
       allowedOrigin: crawlOrigin,
     });
 
+    if (!crawlResult.pages.length) throw new Error('No pages crawled. Check the site URL and crawl permissions.');
+
     // 4. Persist audit pages
     if (crawlResult.pages.length > 0) {
       const pageRows = crawlResult.pages.map((p) => ({
         ...p,
         audit_id: audit.id,
       }));
-      await supabase.from('seo_audit_pages').insert(pageRows);
+      await supabase.from('seo_audit_pages').insert(pageRows).throwOnError();
     }
 
     // 5. Persist audit issues
@@ -317,7 +319,7 @@ export async function triggerWebsiteAudit(
         ...i,
         audit_id: audit.id,
       }));
-      await supabase.from('seo_audit_issues').insert(issueRows);
+      await supabase.from('seo_audit_issues').insert(issueRows).throwOnError();
     }
 
     // 6. Complete audit
@@ -330,8 +332,10 @@ export async function triggerWebsiteAudit(
         health_score: crawlResult.healthScore,
         completed_at: new Date().toISOString(),
       })
-      .eq('id', audit.id);
+      .eq('id', audit.id)
+      .select('id').single().throwOnError();
 
+    revalidatePath('/dashboard');
     revalidatePath('/seo/audits');
     return {
       success: true,

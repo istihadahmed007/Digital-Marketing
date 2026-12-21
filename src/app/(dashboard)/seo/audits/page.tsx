@@ -1,5 +1,7 @@
 'use client';
 
+import { useActiveWorkspaceId } from '@/components/dashboard/ActiveWorkspace';
+
 import React, { useState, useEffect } from 'react';
 import { SeoWebsite, SeoAudit, SeoAuditPage, SeoAuditIssue } from '@/lib/types/seo';
 import {
@@ -43,12 +45,7 @@ export default function SeoAuditsPage() {
     issues: SeoAuditIssue[];
   }>({ audit: null, pages: [], issues: [] });
 
-  const [workspaceId] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('nexusmark_active_workspace') || 'ws-default';
-    }
-    return 'ws-default';
-  });
+  const workspaceId = useActiveWorkspaceId();
 
   const [loading, setLoading] = useState(true);
   const [auditing, setAuditing] = useState(false);
@@ -85,7 +82,7 @@ export default function SeoAuditsPage() {
       const auditList = await getSeoAudits(wsId, siteId);
       setAudits(auditList);
       if (auditList.length > 0) {
-        const latestId = auditList[0].id;
+        const latestId = (auditList.find(a => a.crawl_status === 'completed' && a.pages_crawled > 0) ?? auditList[0]).id;
         setSelectedAuditId(latestId);
         const details = await getSeoAuditDetails(wsId, latestId);
         setAuditDetails(details);
@@ -331,7 +328,7 @@ export default function SeoAuditsPage() {
                       : 'text-red-600 dark:text-red-400'
                   }`}
                 >
-                  {activeAudit.health_score}%
+                  {activeAudit.crawl_status === 'completed' && activeAudit.pages_crawled > 0 ? activeAudit.health_score + '/100' : activeAudit.crawl_status}
                 </span>
                 <span className="text-xs text-[#526058]">out of 100</span>
               </div>
@@ -368,7 +365,7 @@ export default function SeoAuditsPage() {
               >
                 {audits.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {new Date(a.started_at).toLocaleDateString()} ({a.health_score}%)
+                    {new Date(a.started_at).toLocaleDateString()} ({a.crawl_status === 'completed' && a.pages_crawled > 0 ? a.health_score + '/100' : a.crawl_status})
                   </option>
                 ))}
               </select>

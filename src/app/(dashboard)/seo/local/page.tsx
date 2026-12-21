@@ -1,5 +1,7 @@
 'use client';
 
+import { useActiveWorkspaceId } from '@/components/dashboard/ActiveWorkspace';
+
 import React, { useState, useEffect } from 'react';
 import { SeoLocalLocation, SeoWebsite } from '@/lib/types/seo';
 import {
@@ -26,12 +28,7 @@ import {
 export default function SeoLocalPage() {
   const [locations, setLocations] = useState<SeoLocalLocation[]>([]);
   const [websites, setWebsites] = useState<SeoWebsite[]>([]);
-  const [workspaceId] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('nexusmark_active_workspace') || 'ws-default';
-    }
-    return 'ws-default';
-  });
+  const workspaceId = useActiveWorkspaceId();
 
   const [loading, setLoading] = useState(true);
   const [auditingId, setAuditingId] = useState<string | null>(null);
