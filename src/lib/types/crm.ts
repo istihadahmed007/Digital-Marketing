@@ -331,6 +331,7 @@ export type AutomationTriggerType =
   | 'tag_added'
   | 'manual'
   | 'schedule'
+  | 'chat_message'
   | 'webhook_incoming'
   | 'enquiry_received'
   | 'quotation_created'

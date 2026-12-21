@@ -12,6 +12,7 @@ export type TriggerNodeType =
   | 'deal_stage_changed'
   | 'tag_added'
   | 'schedule'
+  | 'chat_message'
   | 'webhook_incoming'
   | 'enquiry_received'
   | 'quotation_created'

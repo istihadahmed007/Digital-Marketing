@@ -16,6 +16,7 @@ import {
 } from '@/lib/types/erp';
 import { revalidatePath } from 'next/cache';
 import crypto from 'crypto';
+import { receive } from '@/lib/chat/service';
 
 export interface SanitizedPortalQuotation {
   id: string;
@@ -977,6 +978,9 @@ export async function sendCustomerPortalMessage(payload: {
     } else {
       const db = createAdminClient() || (await createClient());
       if (!db) return { success: false, error: 'Database unavailable' };
+      if (payload.subject.trim().length > 150 || payload.message.trim().length > 4000) return {success:false,error:'Message too long'};
+      await receive(workspaceId,{channel:'Portal',peer:contactId,name:customerName,
+        text:payload.subject.trim()+' · '+payload.message.trim(),key:crypto.randomUUID()});
       await db.from('activities').insert({
         workspace_id: workspaceId,
         contact_id: contactId,
@@ -993,7 +997,7 @@ export async function sendCustomerPortalMessage(payload: {
       category: 'enquiry',
       title: `Message from ${customerName}: ${payload.subject.trim()}`,
       message: payload.message.trim().slice(0, 180),
-      actionUrl: `/customers/${contactId}`,
+      actionUrl: '/automations/chat',
     });
 
     return { success: true };

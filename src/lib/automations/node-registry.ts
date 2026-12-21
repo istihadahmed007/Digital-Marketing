@@ -233,6 +233,13 @@ export const NODE_DEFINITIONS: Record<WorkflowNodeType, NodeTypeDefinition> = {
     },
   },
 
+  chat_message: {
+    type: 'chat_message', category: 'trigger', label: 'Azraq Chat message',
+    description: 'Run on new customer messages. Use {{trigger.name}}, {{trigger.channel}} or {{trigger.message}}.',
+    icon: 'MessageSquare', color: '#047857', inputs: [],
+    outputs: [{id:'output',label:'Message received'}], fields: [], defaultData: {},
+  },
+
   webhook_incoming: {
     type: 'webhook_incoming',
     category: 'trigger',

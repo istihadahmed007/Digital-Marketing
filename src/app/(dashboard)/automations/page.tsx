@@ -1,4 +1,5 @@
 'use client';
+import { useActiveWorkspaceId } from '@/components/dashboard/ActiveWorkspace';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -52,12 +53,7 @@ export default function AutomationsPage() {
   const router = useRouter();
   const [workflows, setWorkflows] = useState<AutomationWorkflow[]>([]);
   const [executions, setExecutions] = useState<WorkflowExecution[]>([]);
-  const [workspaceId] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('nexusmark_active_workspace') || 'ws-default';
-    }
-    return 'ws-default';
-  });
+  const workspaceId = useActiveWorkspaceId();
 
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'workflows' | 'executions' | 'failures'>('workflows');
@@ -259,6 +255,11 @@ export default function AutomationsPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
+      <Link href="/automations/chat" className="flex items-center justify-between gap-4 rounded-2xl bg-[#123f36] p-5 text-white">
+        <div><strong className="text-lg text-white">Azraq Chat</strong>
+          <p className="text-sm text-emerald-100">Customer inbox, team handoff and automated replies</p></div>
+        <span className="rounded-xl bg-[#d1f4af] px-4 py-2 text-sm font-semibold text-[#123f36]">Open inbox →</span>
+      </Link>
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>

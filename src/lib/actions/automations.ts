@@ -756,6 +756,7 @@ export async function testRunWorkflowGraph(
   }
 
   const triggerData = customTriggerData || {
+    ...(wf.trigger_type === 'chat_message' ? { name:'Nadia',channel:'Portal',message:'ভিসার জন্য কী লাগবে?' } : {}),
     type: wf.trigger_type || 'manual',
     contact: sampleContact,
     contact_id: sampleContact.id,
