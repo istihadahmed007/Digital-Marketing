@@ -822,6 +822,7 @@ export async function saveSeoIntegration(
   const demo = Boolean(config.isDemo || config.accessToken === 'demo');
   if (google && !demo) {
     const fail = (error: string) => ({ success: false, isConnected: false, error });
+    if (config.accessToken && config.refreshToken) return fail('Choose either temporary access or persistent OAuth.');
     if (!config.accessToken && !(config.clientId && config.clientSecret && config.refreshToken)) {
       return fail('Provide an OAuth token or complete OAuth app credentials.');
     }

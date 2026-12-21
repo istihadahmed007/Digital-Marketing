@@ -6,7 +6,7 @@ vi.mock('@/lib/security/ssrf', () => ({ safeFetch: fetchGoogle }));
 vi.mock('@/lib/security/crypto', () => ({ decryptSecret: () => 'fixture' }));
 vi.mock('@/lib/security/auth-context', () => ({ getAuthorizedWorkspace: async () => ({ workspaceId: 'w' }) }));
 const connection = { property_id: 'properties/1234', config: { accessToken: 'fixture', websiteId: 'site' } };
-beforeEach(() => fetchGoogle.mockReset());
+beforeEach(() => { fetchGoogle.mockReset(); });
 
 it('separates organic and total sessions and converts GA4 bounce ratios to percent', async () => {
   fetchGoogle.mockImplementation(async (_url, options) => {

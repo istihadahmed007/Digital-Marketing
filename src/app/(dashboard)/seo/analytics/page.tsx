@@ -151,7 +151,7 @@ export default function SeoAnalyticsPage() {
         workspaceId,
         'google_search_console',
         'Google Search Console (Demo)',
-        gscPropertyId || 'sc-domain:digi.vartualtutor.com',
+        gscPropertyId || 'sc-domain:example.com',
         { isDemo: true, accessToken: 'demo' }
       );
       if (res.success && res.isConnected) {
@@ -420,7 +420,7 @@ export default function SeoAnalyticsPage() {
                   className="w-full sm:w-auto px-5 py-2.5 bg-[#142E22] hover:bg-[#1C3D2D] text-white text-xs font-medium rounded-lg inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   {savingGsc ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                  <span>⚡ Connect Instant Demo Mode (digi.vartualtutor.com)</span>
+                  <span>⚡ Connect Instant Demo Mode (example.com)</span>
                 </button>
 
                 <button
@@ -433,7 +433,7 @@ export default function SeoAnalyticsPage() {
               </div>
 
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
-                Tip: Instant Demo Mode seeds realistic search analytics data so you can test tables, filters, and reports right away.
+                Tip: Instant Demo Mode displays sample search analytics data so you can test tables, filters, and reports right away.
               </div>
             </div>
           ) : (
@@ -450,7 +450,7 @@ export default function SeoAnalyticsPage() {
                         {gscIntegration.property_id || 'Primary Domain'}
                       </span>
                       <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                        {gscIntegration.config?.isDemo || gscIntegration.account_name?.includes('Demo') ? 'Demo Mode' : 'Live Verified'}
+                        {gscIntegration.config?.isDemo || gscIntegration.account_name?.includes('Demo') ? 'Demo Mode' : 'Google account linked'}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -660,7 +660,7 @@ export default function SeoAnalyticsPage() {
                         GA4 Property: {ga4Integration.property_id}
                       </span>
                       <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                        {ga4Integration.config?.isDemo || ga4Integration.account_name?.includes('Demo') ? 'Demo Mode' : 'Live Verified'}
+                        {ga4Integration.config?.isDemo || ga4Integration.account_name?.includes('Demo') ? 'Demo Mode' : 'Google account linked'}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -858,7 +858,7 @@ export default function SeoAnalyticsPage() {
                   required
                   value={gscPropertyId}
                   onChange={(e) => setGscPropertyId(e.target.value)}
-                  placeholder="sc-domain:digi.vartualtutor.com or https://digi.vartualtutor.com/"
+                  placeholder="sc-domain:example.com or https://example.com/"
                   className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#142E22]/20 font-mono"
                 />
                 <p className="text-[10px] text-slate-400 mt-1">
