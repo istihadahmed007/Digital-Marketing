@@ -1,4 +1,5 @@
 'use server';
+import { readAnalytics, readSearch } from '@/lib/integrations/google/reports';
 import { weightedAverage } from '@/lib/seo/reporting';
 
 import { createClient } from '@/lib/supabase/server';
@@ -69,7 +70,9 @@ export async function getMarketingDashboardMetrics(
       if (ga4Integration?.config?.isDemo || ga4Integration?.account_name?.includes('(Demo)')) {
         ga4Message = 'Demo mode. Connect a live property for marketing reports.';
       } else if (isGa4Configured) {
-        const { data: ga4Rows, error: ga4Error } = await supabase
+        const { data: ga4Rows, error: ga4Error } = ga4Integration?.config?.liveReports && ga4Integration.is_connected
+          ? { data: await readAnalytics(workspaceId, ga4Integration, days), error: null }
+          : await supabase
           .from('seo_ga4_data')
           .select('*')
           .eq('workspace_id', workspaceId)
@@ -133,7 +136,9 @@ export async function getMarketingDashboardMetrics(
       if (gscIntegration?.config?.isDemo || gscIntegration?.account_name?.includes('(Demo)')) {
         gscMessage = 'Demo mode. Connect a live property for marketing reports.';
       } else if (isGscConfigured) {
-        const { data: gscRows, error: gscError } = await supabase
+        const { data: gscRows, error: gscError } = gscIntegration?.config?.liveReports && gscIntegration.is_connected
+          ? { data: await readSearch(workspaceId, gscIntegration, days), error: null }
+          : await supabase
           .from('seo_gsc_data')
           .select('*')
           .eq('workspace_id', workspaceId)
