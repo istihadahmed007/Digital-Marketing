@@ -1,5 +1,9 @@
 'use client';
 
+import { useActiveWorkspaceId } from '@/components/dashboard/ActiveWorkspace';
+import { LazyChatSetup } from '@/components/automations/LazyChatSetup';
+import { isLazyChat } from '@/lib/automations/lazychat';
+
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -52,12 +56,7 @@ export default function AutomationsPage() {
   const router = useRouter();
   const [workflows, setWorkflows] = useState<AutomationWorkflow[]>([]);
   const [executions, setExecutions] = useState<WorkflowExecution[]>([]);
-  const [workspaceId] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('nexusmark_active_workspace') || 'ws-default';
-    }
-    return 'ws-default';
-  });
+  const workspaceId = useActiveWorkspaceId();
 
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'workflows' | 'executions' | 'failures'>('workflows');
@@ -415,6 +414,7 @@ export default function AutomationsPage() {
       {/* Tab 1: Workflows Listing */}
       {activeTab === 'workflows' && (
         <>
+          {!loading && <LazyChatSetup workspaceId={workspaceId} workflow={workflows.find(w => isLazyChat(w.nodes))} />}
           {loading ? (
             <div className="flex flex-col items-center justify-center p-12 glass-panel rounded-2xl">
               <Loader2 className="w-8 h-8 text-[#2E5A14] animate-spin mb-3" />

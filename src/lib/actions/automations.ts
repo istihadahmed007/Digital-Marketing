@@ -23,6 +23,7 @@ import {
   resumeWorkflowExecution,
   ExecutionResult,
 } from '@/lib/automations/execution-engine';
+import { isLazyChat, sampleChat } from '@/lib/automations/lazychat';
 import { NODE_DEFINITIONS } from '@/lib/automations/node-registry';
 import { ResendEmailProvider } from '@/lib/integrations/email/resend';
 import { decryptSecret } from '@/lib/security/crypto';
@@ -33,6 +34,7 @@ import {
 import crypto from 'crypto';
 
 const LEGACY_ALLOWED_TRIGGERS = new Set<string>([
+  'webhook_incoming',
   'form_submission',
   'contact_created',
   'deal_stage_changed',
@@ -103,6 +105,7 @@ function normalizeWorkflowRow(item: any): AutomationWorkflow {
 
   return {
     ...item,
+    webhook_token: undefined,
     trigger_type: resolvedTriggerType,
     nodes: nodes || [],
     edges: edges || [],
@@ -201,6 +204,17 @@ export async function deployAzraqErpWorkflows(
     revalidatePath('/automations');
   } catch {}
   return res;
+}
+
+export async function getLazyChatToken(workspaceId: string, id: string) {
+  const session = await getAuthorizedWorkspace({
+    requestedWorkspaceId: workspaceId, requiredPermission: 'automations:publish',
+  });
+  const db = await createClient();
+  if (!db) return null;
+  const { data } = await db.from('automation_workflows').select('nodes,webhook_token')
+    .eq('workspace_id', session.workspaceId).eq('id', id).single();
+  return data && isLazyChat(data.nodes) ? data.webhook_token as string : null;
 }
 
 export async function getWorkflow(
@@ -718,6 +732,7 @@ export async function testRunWorkflowGraph(
   const wf = await getWorkflow(session.workspaceId, workflowId);
   if (!wf) return { success: false, error: 'Workflow not found' };
 
+  const chat = isLazyChat(wf.nodes);
   let sampleContact = {
     id: 'mock-test-contact-123',
     first_name: 'Tariq',
@@ -731,7 +746,7 @@ export async function testRunWorkflowGraph(
   };
 
   const supabase = await createClient();
-  if (supabase) {
+  if (!chat && supabase) {
     const { data: realContact } = await supabase
       .from('contacts')
       .select('*')
@@ -755,13 +770,13 @@ export async function testRunWorkflowGraph(
     }
   }
 
-  const triggerData = customTriggerData || {
+  const triggerData = customTriggerData || (chat ? { body: sampleChat, provider: 'lazychat', receivedAt: new Date().toISOString() } : {
     type: wf.trigger_type || 'manual',
     contact: sampleContact,
     contact_id: sampleContact.id,
     email: sampleContact.email,
     timestamp: new Date().toISOString(),
-  };
+  });
 
   const graph: WorkflowGraph = {
     nodes: wf.nodes || [],

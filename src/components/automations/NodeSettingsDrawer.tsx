@@ -77,6 +77,7 @@ export function NodeSettingsDrawer({
 
   const def = NODE_DEFINITIONS[node.type] || NODE_DEFINITIONS.manual;
   const data = node.data || {};
+  const isChat = node.type === 'webhook_incoming' && data.provider === 'lazychat';
 
   const handleFieldChange = (fieldName: string, value: any) => {
     const updated = {
@@ -144,7 +145,10 @@ export function NodeSettingsDrawer({
 
       {/* Form Fields */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {def.fields.map((field) => {
+        {isChat && (
+          <p className="text-sm text-slate-200">Use LazyChat setup above the canvas to copy the endpoint and token. Map message text with <code>{'{{trigger.body.message}}'}</code>.</p>
+        )}
+        {!isChat && def.fields.map((field) => {
           const value = data[field.name] ?? field.defaultValue ?? '';
           const isInvalid = field.required && (value === undefined || value === null || String(value).trim() === '');
 

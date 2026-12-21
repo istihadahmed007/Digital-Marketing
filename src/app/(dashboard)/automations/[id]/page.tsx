@@ -1,5 +1,9 @@
 'use client';
 
+import { useActiveWorkspaceId } from '@/components/dashboard/ActiveWorkspace';
+import { LazyChatSetup } from '@/components/automations/LazyChatSetup';
+import { isLazyChat } from '@/lib/automations/lazychat';
+
 import React, { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -42,12 +46,7 @@ export default function WorkflowBuilderPage({
   const resolvedParams = use(params);
   const workflowId = resolvedParams.id;
 
-  const [workspaceId] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('nexusmark_active_workspace') || 'ws-default';
-    }
-    return 'ws-default';
-  });
+  const workspaceId = useActiveWorkspaceId();
 
   const [workflow, setWorkflow] = useState<AutomationWorkflow | null>(null);
   const [nodes, setNodes] = useState<WorkflowNode[]>([]);
@@ -118,11 +117,12 @@ export default function WorkflowBuilderPage({
     setFeedback(null);
     try {
       // Save latest state first
-      await saveWorkflowGraph(workspaceId, workflowId, {
+      const saved = await saveWorkflowGraph(workspaceId, workflowId, {
         name,
         graph: { nodes, edges },
       });
 
+      if (!saved.success) throw new Error(saved.error || 'Could not save draft');
       const res = await publishWorkflow(workspaceId, workflowId);
       if (res.success && res.workflow) {
         setStatus('active');
@@ -302,6 +302,10 @@ export default function WorkflowBuilderPage({
           )}
         </div>
       </header>
+
+      {workflow && isLazyChat(nodes) && (
+        <LazyChatSetup workspaceId={workspaceId} workflow={workflow} builder />
+      )}
 
       {/* Main Interactive Workspace Canvas */}
       <main className="flex-1 relative overflow-hidden">

@@ -1,3 +1,4 @@
+import { isLazyChat, parseChat } from '@/lib/automations/lazychat';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { executeWorkflowGraph } from '@/lib/automations/execution-engine';
@@ -40,6 +41,10 @@ export async function POST(
     );
   }
 
+  const chat = isLazyChat(workflow.nodes);
+  if (chat && (workflow.status !== 'active' || !workflow.is_active)) {
+    return NextResponse.json({ success: false, error: 'Publish the flow first' }, { status: 403 });
+  }
   // 2. Strict header-only constant-time token verification (never accept ?token= query param)
   const expectedToken = workflow.webhook_token;
   if (!expectedToken) {
@@ -49,7 +54,7 @@ export async function POST(
     );
   }
 
-  const customHeaderName = workflow.trigger_config?.auth_header || 'x-nexus-token';
+  const customHeaderName = chat ? 'x-nexus-token' : workflow.trigger_config?.auth_header || 'x-nexus-token';
   const headerToken =
     request.headers.get(customHeaderName) ||
     request.headers.get('x-nexus-token') ||
@@ -76,7 +81,11 @@ export async function POST(
     edges: workflow.edges || [],
   };
 
-  const callerKey = request.headers.get('x-idempotency-key')?.trim();
+  const event = chat ? parseChat(payload) : null;
+  if (chat && !event) {
+    return NextResponse.json({ success: false, error: 'Expected event_id, conversation_id and message' }, { status: 422 });
+  }
+  const callerKey = event?.event_id ?? request.headers.get('x-idempotency-key')?.trim();
   const idempotencyKey = callerKey
     ? `wh_${workflow.id}_${callerKey}`
     : `wh_${workflow.id}_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
@@ -97,7 +106,7 @@ export async function POST(
     workflowVersion: workflow.version || 1,
     graph,
     triggerType: 'webhook_incoming',
-    triggerData: {
+    triggerData: event ? { body: event, provider: 'lazychat', receivedAt: new Date().toISOString() } : {
       headers: sanitizedHeaders,
       body: payload,
       receivedAt: new Date().toISOString(),
@@ -112,5 +121,5 @@ export async function POST(
     executionId: result.executionId,
     status: result.status,
     durationMs: result.durationMs,
-  });
+  }, { status: chat && (!result.success || result.status === 'failed') ? 502 : 200 });
 }
