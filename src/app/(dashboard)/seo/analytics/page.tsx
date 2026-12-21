@@ -51,13 +51,16 @@ export default function SeoAnalyticsPage() {
   const [querySearch, setQuerySearch] = useState('');
 
   // GSC Connect Form State
-  const [gscAuthType, setGscAuthType] = useState<'access_token' | 'refresh_token' | 'service_account'>('access_token');
-  const [gscPropertyId, setGscPropertyId] = useState('sc-domain:digi.vartualtutor.com');
+  const [gscAuthType, setGscAuthType] = useState<'access_token' | 'refresh_token'>('access_token');
+  const [gscPropertyId, setGscPropertyId] = useState('');
   const [gscAccessToken, setGscAccessToken] = useState('');
   const [gscRefreshToken, setGscRefreshToken] = useState('');
   const [gscClientId, setGscClientId] = useState('');
   const [gscClientSecret, setGscClientSecret] = useState('');
-  const [gscClientEmail, setGscClientEmail] = useState('');
+  const [reportError, setReportError] = useState('');
+  const [gaClient, setGaClient] = useState('');
+  const [gaSecret, setGaSecret] = useState('');
+  const [gaRefresh, setGaRefresh] = useState('');
   const [savingGsc, setSavingGsc] = useState(false);
 
   // GA4 Connect Form State
@@ -79,12 +82,14 @@ export default function SeoAnalyticsPage() {
       setIntegrations(integList);
 
       const targetSiteId = siteId !== undefined ? siteId : (selectedWebsiteId || 'all');
-      const [gsc, ga4] = await Promise.all([
+      const [gsc, ga4] = await Promise.allSettled([
         getGscPerformanceData(wsId, targetSiteId === 'all' ? undefined : targetSiteId),
         getGa4AnalyticsData(wsId, targetSiteId === 'all' ? undefined : targetSiteId),
       ]);
-      setGscData(gsc);
-      setGa4Data(ga4);
+      setGscData(gsc.status === 'fulfilled' ? gsc.value : []);
+      setGa4Data(ga4.status === 'fulfilled' ? ga4.value : []);
+      const failed = [gsc.status === 'rejected' && 'Search Console', ga4.status === 'rejected' && 'GA4'].filter(Boolean);
+      setReportError(failed.length ? failed.join(' and ') + ' unavailable. Check Google permissions and reconnect if the token expired.' : '');
     } catch (err) {
       console.error('Failed to load SEO analytics data:', err);
     } finally {
@@ -146,7 +151,7 @@ export default function SeoAnalyticsPage() {
         workspaceId,
         'google_search_console',
         'Google Search Console (Demo)',
-        gscPropertyId || 'sc-domain:digi.vartualtutor.com',
+        gscPropertyId || 'sc-domain:example.com',
         { isDemo: true, accessToken: 'demo' }
       );
       if (res.success && res.isConnected) {
@@ -168,7 +173,7 @@ export default function SeoAnalyticsPage() {
     e.preventDefault();
     setSavingGsc(true);
     try {
-      const configPayload: Record<string, any> = {};
+      const configPayload: Record<string, any> = { websiteId: selectedWebsiteId === 'all' ? undefined : selectedWebsiteId };
 
       if (gscAuthType === 'access_token') {
         if (!gscAccessToken.trim()) {
@@ -181,14 +186,13 @@ export default function SeoAnalyticsPage() {
         configPayload.clientId = gscClientId.trim();
         configPayload.clientSecret = gscClientSecret.trim();
         configPayload.refreshToken = gscRefreshToken.trim();
-      } else if (gscAuthType === 'service_account') {
-        configPayload.clientEmail = gscClientEmail.trim();
+
       }
 
       const res = await saveSeoIntegration(
         workspaceId,
         'google_search_console',
-        gscClientEmail || 'Google Search Console Account',
+        'Google Search Console Account',
         gscPropertyId.trim(),
         configPayload
       );
@@ -242,7 +246,9 @@ export default function SeoAnalyticsPage() {
         'google_analytics_4',
         'Google Analytics 4 Property',
         ga4PropertyId.trim(),
-        { accessToken: ga4AccessToken.trim() || undefined }
+        { websiteId: selectedWebsiteId === 'all' ? undefined : selectedWebsiteId,
+          accessToken: ga4AccessToken.trim() || undefined,
+          clientId: gaClient.trim(), clientSecret: gaSecret.trim(), refreshToken: gaRefresh.trim() }
       );
       if (res.success && res.isConnected) {
         alert(res.message || 'Google Analytics 4 verified and connected successfully!');
@@ -280,6 +286,8 @@ export default function SeoAnalyticsPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
+      {reportError && <p role="alert">{reportError}</p>}
+      <p className="text-sm">Select the verified website before connecting. Live data refreshes on demand for the last 30 days. Search Console shows up to 1,000 daily query and page rows.</p>
       {/* Top Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#EBF7D8] dark:border-slate-800">
         <div>
@@ -412,7 +420,7 @@ export default function SeoAnalyticsPage() {
                   className="w-full sm:w-auto px-5 py-2.5 bg-[#142E22] hover:bg-[#1C3D2D] text-white text-xs font-medium rounded-lg inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   {savingGsc ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                  <span>⚡ Connect Instant Demo Mode (digi.vartualtutor.com)</span>
+                  <span>⚡ Connect Instant Demo Mode (example.com)</span>
                 </button>
 
                 <button
@@ -425,7 +433,7 @@ export default function SeoAnalyticsPage() {
               </div>
 
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
-                Tip: Instant Demo Mode seeds realistic search analytics data so you can test tables, filters, and reports right away.
+                Tip: Instant Demo Mode displays sample search analytics data so you can test tables, filters, and reports right away.
               </div>
             </div>
           ) : (
@@ -442,7 +450,7 @@ export default function SeoAnalyticsPage() {
                         {gscIntegration.property_id || 'Primary Domain'}
                       </span>
                       <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                        {gscIntegration.account_name?.includes('Demo') ? 'Demo Mode' : 'Live Verified'}
+                        {gscIntegration.config?.isDemo || gscIntegration.account_name?.includes('Demo') ? 'Demo Mode' : 'Google account linked'}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -652,7 +660,7 @@ export default function SeoAnalyticsPage() {
                         GA4 Property: {ga4Integration.property_id}
                       </span>
                       <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                        {ga4Integration.account_name?.includes('Demo') ? 'Demo Mode' : 'Live Verified'}
+                        {ga4Integration.config?.isDemo || ga4Integration.account_name?.includes('Demo') ? 'Demo Mode' : 'Google account linked'}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -850,7 +858,7 @@ export default function SeoAnalyticsPage() {
                   required
                   value={gscPropertyId}
                   onChange={(e) => setGscPropertyId(e.target.value)}
-                  placeholder="sc-domain:digi.vartualtutor.com or https://digi.vartualtutor.com/"
+                  placeholder="sc-domain:example.com or https://example.com/"
                   className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#142E22]/20 font-mono"
                 />
                 <p className="text-[10px] text-slate-400 mt-1">
@@ -886,17 +894,7 @@ export default function SeoAnalyticsPage() {
                   >
                     OAuth App
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setGscAuthType('service_account')}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border text-center transition ${
-                      gscAuthType === 'service_account'
-                        ? 'bg-[#142E22] text-white border-[#142E22]/30'
-                        : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    Service Account
-                  </button>
+                  
                 </div>
               </div>
 
@@ -983,26 +981,7 @@ export default function SeoAnalyticsPage() {
                 </div>
               )}
 
-              {/* Sub-form: Service Account */}
-              {gscAuthType === 'service_account' && (
-                <div className="space-y-3 p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Service Account Email
-                    </label>
-                    <input
-                      type="email"
-                      value={gscClientEmail}
-                      onChange={(e) => setGscClientEmail(e.target.value)}
-                      placeholder="nexusmark-seo@project.iam.gserviceaccount.com"
-                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-mono"
-                    />
-                  </div>
-                  <p className="text-[10px] text-slate-400">
-                    Add this Service Account email as a User with &quot;Restricted&quot; or &quot;Full&quot; permissions inside Google Search Console &gt; Settings &gt; Users &amp; Permissions.
-                  </p>
-                </div>
-              )}
+              
 
               <button
                 type="submit"
@@ -1088,7 +1067,7 @@ export default function SeoAnalyticsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  OAuth Access Token (Optional if set in environment)
+                  OAuth access token for temporary access
                 </label>
                 <input
                   type="password"
@@ -1099,6 +1078,12 @@ export default function SeoAnalyticsPage() {
                 />
               </div>
 
+              <fieldset className="space-y-2">
+                <legend>For ongoing access, leave the temporary token blank and use OAuth credentials with analytics.readonly.</legend>
+                <input className="block w-full border p-2" aria-label="GA4 client ID" placeholder="Client ID" value={gaClient} onChange={e => setGaClient(e.target.value)} />
+                <input className="block w-full border p-2" aria-label="GA4 client secret" type="password" placeholder="Client secret" value={gaSecret} onChange={e => setGaSecret(e.target.value)} />
+                <input className="block w-full border p-2" aria-label="GA4 refresh token" type="password" placeholder="Refresh token" value={gaRefresh} onChange={e => setGaRefresh(e.target.value)} />
+              </fieldset>
               <button
                 type="submit"
                 disabled={savingGa4}

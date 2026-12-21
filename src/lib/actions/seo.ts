@@ -1,4 +1,6 @@
 'use server';
+import { getAuthorizedWorkspace } from '@/lib/security/auth-context';
+import { readAnalytics, readSearch } from '@/lib/integrations/google/reports';
 
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -792,7 +794,7 @@ export async function getSeoIntegrations(workspaceId: string): Promise<SeoIntegr
   // Mask sensitive secrets before returning to client
   return data.map((item: any) => ({
     ...item,
-    config: sanitizeConfigForClient(item.config || {}),
+    config: sanitizeConfigForClient({ ...item.config, clientSecret: undefined }),
   })) as SeoIntegration[];
 }
 
@@ -814,6 +816,36 @@ export async function saveSeoIntegration(
     return { success: false, isConnected: false, error: 'Property ID or domain is required.' };
   }
 
+  await getAuthorizedWorkspace({ requestedWorkspaceId: workspaceId, requiredPermission: 'marketing:write' });
+  propertyId = propertyId.trim();
+  const google = provider === 'google_search_console' || provider === 'google_analytics_4';
+  const demo = Boolean(config.isDemo || config.accessToken === 'demo');
+  if (google && !demo) {
+    const fail = (error: string) => ({ success: false, isConnected: false, error });
+    if (config.accessToken && config.refreshToken) return fail('Choose either temporary access or persistent OAuth.');
+    if (!config.accessToken && !(config.clientId && config.clientSecret && config.refreshToken)) {
+      return fail('Provide an OAuth token or complete OAuth app credentials.');
+    }
+    const sites = (await getSeoWebsites(workspaceId)).filter(site => site.is_verified);
+    const site = sites.find(site => site.id === config.websiteId) ||
+      (!config.websiteId && sites.length === 1 ? sites[0] : undefined);
+    if (!site) return fail('Select a verified website before connecting Google.');
+    if (provider === 'google_analytics_4') {
+      propertyId = propertyId.replace(/^properties\//, '');
+      if (!/^\d+$/.test(propertyId)) return fail('Enter the numeric GA4 property ID.');
+    } else {
+      const domain = site.domain.toLowerCase();
+      const prefix = propertyId.startsWith('sc-domain:');
+      let host = '';
+      try {
+        host = prefix ? propertyId.slice(10).toLowerCase() : new URL(propertyId).hostname;
+      } catch { return fail('Enter a Search Console domain or URL prefix.'); }
+      if (!host || (host !== domain && !(prefix && domain.endsWith('.' + host)))) {
+        return fail('Search Console property does not match the selected website.');
+      }
+    }
+    config = { ...config, websiteId: site.id };
+  }
   let isVerified = false;
   let verificationMessage = '';
 
@@ -841,6 +873,9 @@ export async function saveSeoIntegration(
           error: `Google Search Console verification failed: ${verifyRes.error}`,
         };
       }
+      const today = new Date().toISOString().slice(0, 10);
+      const report = await client.fetchSearchAnalytics(today, today, 1);
+      if (!report.success) return { success: false, isConnected: false, error: report.error || 'Search Console query failed' };
       isVerified = true;
       verificationMessage = verifyRes.message || 'Google Search Console verified';
     }
@@ -869,31 +904,8 @@ export async function saveSeoIntegration(
       isVerified = true;
       verificationMessage = verifyRes.message || 'Google Analytics 4 verified';
 
-      try {
-        const report = await client.fetchOrganicReport('30daysAgo', 'today');
-        if (report.success && report.rows.length > 0) {
-          const { data: firstSite } = await supabase
-            .from('seo_websites')
-            .select('id')
-            .eq('workspace_id', workspaceId)
-            .maybeSingle();
-
-          if (firstSite?.id) {
-            const ga4Rows = report.rows.map((r) => ({
-              workspace_id: workspaceId,
-              website_id: firstSite.id,
-              date: r.date,
-              sessions: r.sessions,
-              organic_sessions: r.organicSessions,
-              conversions: r.conversions,
-              bounce_rate: r.bounceRate,
-            }));
-            await supabase.from('seo_ga4_data').insert(ga4Rows);
-          }
-        }
-      } catch (ga4FetchErr) {
-        console.error('Initial GA4 fetch warning:', ga4FetchErr);
-      }
+      const report = await client.fetchOrganicReport('6daysAgo', 'today');
+      if (!report.success) return { success: false, isConnected: false, error: report.error || 'GA4 query failed' };
     }
   } else if (provider === 'dataforseo' || provider === 'serpapi') {
     const serpAdapter = new SerpProviderAdapter(
@@ -914,7 +926,7 @@ export async function saveSeoIntegration(
   }
 
   // 2. Encrypt sensitive config fields at rest
-  const processedConfig: Record<string, any> = { ...config, isDemo: Boolean(config.isDemo || config.accessToken === 'demo') };
+  const processedConfig: Record<string, any> = { ...config, isDemo: demo, liveReports: google && !demo && isVerified };
   for (const [k, v] of Object.entries(processedConfig)) {
     if (['apiKey', 'secretKey', 'accessToken', 'refreshToken', 'clientSecret'].includes(k) && typeof v === 'string' && v) {
       processedConfig[k] = encryptSecret(v);
@@ -930,7 +942,7 @@ export async function saveSeoIntegration(
       property_id: propertyId,
       config: processedConfig,
       is_connected: isVerified,
-      last_synced_at: isVerified ? new Date().toISOString() : null,
+      last_synced_at: isVerified && !demo ? new Date().toISOString() : null,
       updated_at: new Date().toISOString(),
     },
     { onConflict: 'workspace_id,provider' }
@@ -997,6 +1009,14 @@ export async function getGscPerformanceData(
     }));
   }
 
+  if (connection.config?.liveReports) {
+    if (websiteId && websiteId !== 'all' && connection.config.websiteId !== websiteId) return [];
+    const { data: saved, error: readError } = await supabase.from('seo_integrations')
+      .select('property_id,config').eq('workspace_id', workspaceId)
+      .eq('provider', 'google_search_console').eq('is_connected', true).single();
+    if (readError || !saved) throw new Error('Google connection unavailable.');
+    return readSearch(workspaceId, saved, 30);
+  }
   let query = supabase
     .from('seo_gsc_data')
     .select('*')
@@ -1045,6 +1065,14 @@ export async function getGa4AnalyticsData(
     }));
   }
 
+  if (connection.config?.liveReports) {
+    if (websiteId && websiteId !== 'all' && connection.config.websiteId !== websiteId) return [];
+    const { data: saved, error: readError } = await supabase.from('seo_integrations')
+      .select('property_id,config').eq('workspace_id', workspaceId)
+      .eq('provider', 'google_analytics_4').eq('is_connected', true).single();
+    if (readError || !saved) throw new Error('Google connection unavailable.');
+    return readAnalytics(workspaceId, saved, 30);
+  }
   let query = supabase
     .from('seo_ga4_data')
     .select('*')

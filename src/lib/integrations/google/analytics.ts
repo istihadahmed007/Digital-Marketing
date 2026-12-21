@@ -21,7 +21,7 @@ export class GoogleAnalytics4Client {
   private credentials: Ga4Credentials;
 
   constructor(credentials: Ga4Credentials) {
-    this.propertyId = credentials.propertyId?.trim() || '';
+    this.propertyId = credentials.propertyId?.trim().replace(/^properties\//, '') || '';
     this.credentials = credentials;
   }
 
@@ -40,7 +40,7 @@ export class GoogleAnalytics4Client {
 
   private async getAccessToken(): Promise<string | null> {
     if (this.credentials.accessToken) return this.credentials.accessToken;
-    if (process.env.GA4_ACCESS_TOKEN) return process.env.GA4_ACCESS_TOKEN;
+    if (!this.credentials.refreshToken && process.env.GA4_ACCESS_TOKEN) return process.env.GA4_ACCESS_TOKEN;
 
     const clientId = this.credentials.clientId || process.env.GOOGLE_CLIENT_ID;
     const clientSecret = this.credentials.clientSecret || process.env.GOOGLE_CLIENT_SECRET;
@@ -128,7 +128,8 @@ export class GoogleAnalytics4Client {
 
   async fetchOrganicReport(
     startDate: string = '30daysAgo',
-    endDate: string = 'today'
+    endDate: string = 'today',
+    organicOnly = true
   ): Promise<{ success: boolean; rows: Ga4MetricRow[]; error?: string }> {
     const token = await this.getAccessToken();
     if (!token) {
@@ -148,17 +149,17 @@ export class GoogleAnalytics4Client {
           dimensions: [{ name: 'date' }],
           metrics: [
             { name: 'sessions' },
-            { name: 'conversions' },
+            { name: 'keyEvents' },
             { name: 'bounceRate' },
           ],
-          dimensionFilter: {
+          dimensionFilter: organicOnly ? {
             filter: {
               fieldName: 'sessionMedium',
               stringFilter: { matchType: 'EXACT', value: 'organic' },
             },
-          },
+          } : undefined,
           orderBys: [{ dimension: { dimensionName: 'date' }, desc: true }],
-          limit: 30,
+          limit: 100,
         }),
         timeoutMs: 12000,
       });
@@ -180,9 +181,9 @@ export class GoogleAnalytics4Client {
         return {
           date: formattedDate,
           sessions,
-          organicSessions: sessions,
+          organicSessions: organicOnly ? sessions : 0,
           conversions,
-          bounceRate,
+          bounceRate: bounceRate * 100,
         };
       });
 

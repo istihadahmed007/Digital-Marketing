@@ -11,6 +11,7 @@ export interface GscCredentials {
 }
 
 export interface GscQueryRow {
+  date?: string;
   query: string;
   page: string;
   clicks: number;
@@ -51,7 +52,7 @@ export class GoogleSearchConsoleClient {
       return this.credentials.accessToken;
     }
 
-    if (process.env.GSC_ACCESS_TOKEN) {
+    if (!this.credentials.refreshToken && process.env.GSC_ACCESS_TOKEN) {
       return process.env.GSC_ACCESS_TOKEN;
     }
 
@@ -150,7 +151,8 @@ export class GoogleSearchConsoleClient {
   async fetchSearchAnalytics(
     startDate: string,
     endDate: string,
-    rowLimit: number = 25
+    rowLimit: number = 25,
+    daily = false
   ): Promise<{ success: boolean; rows: GscQueryRow[]; error?: string }> {
     const token = await this.getAccessToken();
     if (!token) {
@@ -168,7 +170,7 @@ export class GoogleSearchConsoleClient {
         body: JSON.stringify({
           startDate,
           endDate,
-          dimensions: ['query', 'page'],
+          dimensions: daily ? ['query', 'page', 'date'] : ['query', 'page'],
           rowLimit,
         }),
         timeoutMs: 12000,
@@ -187,6 +189,7 @@ export class GoogleSearchConsoleClient {
       const rawRows = data.rows || [];
 
       const parsedRows: GscQueryRow[] = rawRows.map((r: any) => ({
+        ...(daily ? { date: r.keys?.[2] } : {}),
         query: r.keys?.[0] || 'unknown',
         page: r.keys?.[1] || this.propertyId,
         clicks: Math.round(r.clicks || 0),
