@@ -22,7 +22,7 @@ import { GoogleSearchConsoleClient } from '@/lib/integrations/google/search-cons
 import { GoogleAnalytics4Client } from '@/lib/integrations/google/analytics';
 import { SerpProviderAdapter } from '@/lib/integrations/seo/serp';
 import { revalidatePath } from 'next/cache';
-import { parseKeywords } from '@/lib/seo/reporting';
+import { parseKeywords, checkScore, addressMatches } from '@/lib/seo/reporting';
 
 // ==========================================
 // 1. SEO Websites & Strict Verification
@@ -494,12 +494,10 @@ export async function analyzeLivePageOnDemand(
     const { pageData } = parseHtmlPage(cleanUrl, html, res.status, loadTimeMs);
 
     const checks: Array<{ item: string; status: 'pass' | 'warning' | 'fail'; message: string }> = [];
-    let passedChecks = 0;
 
     // Check 1: HTTP Status
     if (res.status === 200) {
       checks.push({ item: 'HTTP Status Code', status: 'pass', message: 'Page returns 200 OK.' });
-      passedChecks++;
     } else {
       checks.push({ item: 'HTTP Status Code', status: 'fail', message: `Page returned HTTP ${res.status}.` });
     }
@@ -507,9 +505,8 @@ export async function analyzeLivePageOnDemand(
     // Check 2: Title Tag
     if (pageData.title && pageData.title_length && pageData.title_length >= 35 && pageData.title_length <= 65) {
       checks.push({ item: 'Title Tag Length', status: 'pass', message: `Optimal title length (${pageData.title_length} chars).` });
-      passedChecks++;
     } else if (pageData.title) {
-      checks.push({ item: 'Title Tag Length', status: 'warning', message: `Title is ${pageData.title_length} characters (ideal: 40-60).` });
+      checks.push({ item: 'Title Tag Length', status: 'warning', message: `Title is ${pageData.title_length} characters (ideal: 35-65).` });
     } else {
       checks.push({ item: 'Title Tag Length', status: 'fail', message: 'No title tag found.' });
     }
@@ -517,7 +514,6 @@ export async function analyzeLivePageOnDemand(
     // Check 3: Meta Description
     if (pageData.meta_description && pageData.meta_description_length && pageData.meta_description_length >= 100 && pageData.meta_description_length <= 160) {
       checks.push({ item: 'Meta Description Length', status: 'pass', message: `Optimal length (${pageData.meta_description_length} chars).` });
-      passedChecks++;
     } else if (pageData.meta_description) {
       checks.push({ item: 'Meta Description Length', status: 'warning', message: `Description is ${pageData.meta_description_length} chars.` });
     } else {
@@ -527,7 +523,6 @@ export async function analyzeLivePageOnDemand(
     // Check 4: H1 Tag
     if (pageData.h1) {
       checks.push({ item: 'H1 Heading', status: 'pass', message: `Found primary heading: "${pageData.h1.slice(0, 40)}..."` });
-      passedChecks++;
     } else {
       checks.push({ item: 'H1 Heading', status: 'fail', message: 'Missing primary <h1> heading tag.' });
     }
@@ -535,7 +530,6 @@ export async function analyzeLivePageOnDemand(
     // Check 5: Images Alt
     if (pageData.images_count === 0 || pageData.images_missing_alt === 0) {
       checks.push({ item: 'Image Alt Text', status: 'pass', message: 'All images have descriptive alt attributes.' });
-      passedChecks++;
     } else {
       checks.push({ item: 'Image Alt Text', status: 'warning', message: `${pageData.images_missing_alt} of ${pageData.images_count} images missing alt text.` });
     }
@@ -549,16 +543,14 @@ export async function analyzeLivePageOnDemand(
 
       if (inTitle && inH1) {
         checks.push({ item: 'Target Keyword Coverage', status: 'pass', message: `Keyword "${kw}" present in Title and H1.` });
-        passedChecks += 2;
       } else if (inTitle || inH1 || inDesc) {
         checks.push({ item: 'Target Keyword Coverage', status: 'warning', message: `Keyword found in some elements but missing in ${!inTitle ? 'Title' : 'H1'}.` });
-        passedChecks += 1;
       } else {
         checks.push({ item: 'Target Keyword Coverage', status: 'fail', message: `Target keyword "${kw}" was not found in Title or H1.` });
       }
     }
 
-    const keywordScore = Math.min(100, Math.round((passedChecks / (checks.length || 1)) * 100));
+    const keywordScore = checkScore(checks);
 
     return {
       success: true,
@@ -725,6 +717,8 @@ export async function runNapAudit(
     });
     const html = await safeReadText(res, 1024 * 1024);
 
+    if (!res.ok) return { success: false, error: 'Location website returned HTTP ' + res.status };
+
     // Check Name presence
     if (html.toLowerCase().includes(loc.business_name.toLowerCase())) {
       foundName = loc.business_name;
@@ -741,13 +735,13 @@ export async function runNapAudit(
     }
 
     // Check City / Zip presence
-    if (html.toLowerCase().includes(loc.address_city.toLowerCase()) || html.includes(loc.address_postal_code)) {
+    if (addressMatches(html, loc.address_city, loc.address_postal_code)) {
       foundAddress = `${loc.address_street}, ${loc.address_city}, ${loc.address_state} ${loc.address_postal_code}`;
     } else {
       discrepancies.push(`City/Postal code (${loc.address_city}, ${loc.address_postal_code}) missing on landing page.`);
     }
   } catch (err: any) {
-    discrepancies.push(`Failed to reach location website URL: ${err.message}`);
+    return { success: false, error: err.message || 'Location website unavailable' };
   }
 
   const napStatus = discrepancies.length === 0 ? 'verified' : 'inconsistent';
@@ -760,14 +754,17 @@ export async function runNapAudit(
     lastChecked: new Date().toISOString(),
   };
 
-  await supabase
+  const { error: saveError } = await supabase
     .from('seo_local_locations')
     .update({
       nap_status: napStatus,
       audit_results: auditResults,
       updated_at: new Date().toISOString(),
     })
-    .eq('id', locationId);
+    .eq('workspace_id', workspaceId)
+    .eq('id', locationId)
+    .select('id').single();
+  if (saveError) return { success: false, error: saveError.message };
 
   revalidatePath('/seo/local');
   return {
@@ -1142,6 +1139,7 @@ export async function compareCompetitorPages(
           timeoutMs: 8000,
           maxResponseBytes: 2 * 1024 * 1024,
         });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const loadTimeMs = Date.now() - start;
         const html = await safeReadText(res, 2 * 1024 * 1024);
         return parseHtmlPage(cleanMyUrl, html, res.status, loadTimeMs);
@@ -1153,6 +1151,7 @@ export async function compareCompetitorPages(
           timeoutMs: 8000,
           maxResponseBytes: 2 * 1024 * 1024,
         });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const loadTimeMs = Date.now() - start;
         const html = await safeReadText(res, 2 * 1024 * 1024);
         return parseHtmlPage(cleanCompUrl, html, res.status, loadTimeMs);
@@ -1162,8 +1161,8 @@ export async function compareCompetitorPages(
     const myPage = myRes.status === 'fulfilled' ? myRes.value.pageData : null;
     const compPage = compRes.status === 'fulfilled' ? compRes.value.pageData : null;
 
-    if (!myPage && !compPage) {
-      return { success: false, error: 'Failed to crawl both target URLs. Please verify the addresses are reachable public pages.' };
+    if (!myPage || !compPage) {
+      return { success: false, error: 'Both pages must load successfully to compare them. Please verify the addresses are reachable public pages.' };
     }
 
     const myWords = myPage?.word_count || 0;

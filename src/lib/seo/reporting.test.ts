@@ -1,6 +1,6 @@
 import { campaignLink } from './campaign-link';
 import { describe, expect, it } from 'vitest';
-import { parseKeywords, weightedAverage } from './reporting';
+import { checkScore, addressMatches, parseKeywords, weightedAverage } from './reporting';
 
 describe('Keyword imports', () => {
   it('reads exported headers, report comments, quoted terms and zero values', () => {
@@ -34,4 +34,17 @@ it('preserves query parameters and anchors while replacing UTM tags', () => {
   expect(url.searchParams.get('utm_campaign')).toBe(input.campaign);
   expect(campaignLink({ ...input, destination: 'javascript:void(0)' })).toBe('');
   expect(campaignLink({ ...input, medium: ' ' })).toBe('');
+});
+
+it('cannot award full marks while any on-page check is failing', () => {
+  expect(checkScore(['pass','pass','pass','pass','fail','pass'].map(status => ({ status })))).toBe(83);
+  expect(checkScore([{ status: 'warning' }])).toBe(0);
+  expect(checkScore([{ status: 'pass' }])).toBe(100);
+});
+
+it('does not match an empty postal code or city', () => {
+  expect(addressMatches('Dhaka', 'Sylhet', ' ')).toBe(false);
+  expect(addressMatches('Dhaka', null, '')).toBe(false);
+  expect(addressMatches('DHAKA', 'Dhaka', '')).toBe(true);
+  expect(addressMatches('Dhaka 1207', null, '1207')).toBe(true);
 });

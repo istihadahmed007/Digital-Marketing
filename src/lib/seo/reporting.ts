@@ -52,3 +52,14 @@ export function parseKeywords(csv: string) {
   if (!rows.length && !errors.length) errors.push('No keyword records found.');
   return { rows, errors };
 }
+
+export function checkScore(checks: { status: string }[]) {
+  if (!checks.length) return 0;
+  const passed = checks.filter(check => check.status === 'pass').length;
+  return Math.round(100 * passed / checks.length);
+}
+
+export function addressMatches(html: string, city?: string | null, postcode?: string | null) {
+  const text = html.toLowerCase();
+  return [city, postcode].some(value => Boolean(value?.trim() && text.includes(value.trim().toLowerCase())));
+}
