@@ -1,4 +1,5 @@
 'use client';
+import { campaignLink } from '@/lib/seo/campaign-link';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -12,20 +13,6 @@ const tools = [
   { name: 'Competitors', path: '/seo/competitors', icon: Users, detail: 'Compare websites and review competitors.' },
   { name: 'Local SEO', path: '/seo/local', icon: MapPin, detail: 'Check business names, addresses and phone numbers.' },
 ];
-
-function campaignLink(values: Record<string, string>) {
-  if (Object.values(values).some(value => !value.trim())) return '';
-  try {
-    const url = new URL(values.destination);
-    if (!['https:', 'http:'].includes(url.protocol)) return '';
-    for (const key of ['source', 'medium', 'campaign']) {
-      url.searchParams.set('utm_' + key, values[key].trim());
-    }
-    return url.href;
-  } catch {
-    return '';
-  }
-}
 
 export default function SeoHubPage() {
   const [values, setValues] = useState({ destination: '', source: '', medium: '', campaign: '' });

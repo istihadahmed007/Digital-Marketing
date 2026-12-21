@@ -22,7 +22,7 @@ import { GoogleSearchConsoleClient } from '@/lib/integrations/google/search-cons
 import { GoogleAnalytics4Client } from '@/lib/integrations/google/analytics';
 import { SerpProviderAdapter } from '@/lib/integrations/seo/serp';
 import { revalidatePath } from 'next/cache';
-import Papa from 'papaparse';
+import { parseKeywords } from '@/lib/seo/reporting';
 
 // ==========================================
 // 1. SEO Websites & Strict Verification
@@ -428,52 +428,21 @@ export async function bulkImportKeywordsCsv(
   websiteId: string,
   csvContent: string
 ): Promise<{ success: boolean; imported: number; errors: string[] }> {
-  const parsed = Papa.parse(csvContent, { header: true, skipEmptyLines: true });
-  if (parsed.errors.length > 0 && parsed.data.length === 0) {
-    return { success: false, imported: 0, errors: parsed.errors.map((e) => e.message) };
-  }
-
+  const { rows, errors } = parseKeywords(csvContent);
+  if (errors.length) return { success: false, imported: 0, errors };
   const supabase = await createClient();
   if (!supabase) return { success: false, imported: 0, errors: ['Database unconfigured'] };
-
-  let imported = 0;
-  const errors: string[] = [];
-
-  for (const row of parsed.data as any[]) {
-    const kw = (row.keyword || row.Keyword || row.Query || row.query || '').trim();
-    if (!kw) continue;
-
-    const intent = (row.intent || row.Intent || 'informational').toLowerCase();
-    const volume = parseInt(row.volume || row.search_volume || row.Volume || '0', 10) || null;
-    const diff = parseInt(row.difficulty || row.Difficulty || '0', 10) || null;
-    const cpc = parseFloat(row.cpc || row.CPC || '0') || null;
-    const rank = parseInt(row.rank || row.position || row.Position || '0', 10) || null;
-
-    const { error } = await supabase.from('seo_keywords').insert({
-      workspace_id: workspaceId,
-      website_id: websiteId || null,
-      keyword: kw.toLowerCase(),
-      target_url: row.target_url || row.url || null,
-      intent: ['informational', 'commercial', 'transactional', 'navigational'].includes(intent) ? intent : 'informational',
-      status: 'tracking',
-      search_volume: volume,
-      difficulty: diff,
-      cpc,
-      current_rank: rank,
-      provider: 'CSV Import', // Explicitly labeled as CSV Import
-      last_updated_at: new Date().toISOString(),
-      notes: row.notes || null,
-    });
-
-    if (error) {
-      errors.push(`${kw}: ${error.message}`);
-    } else {
-      imported++;
-    }
-  }
-
+  const { error } = await supabase.from('seo_keywords').insert(rows.map(row => ({
+    ...row,
+    workspace_id: workspaceId,
+    website_id: websiteId || null,
+    status: 'tracking',
+    provider: 'CSV Import',
+    last_updated_at: new Date().toISOString(),
+  })));
+  if (error) return { success: false, imported: 0, errors: [error.message] };
   revalidatePath('/seo/keywords');
-  return { success: true, imported, errors };
+  return { success: true, imported: rows.length, errors: [] };
 }
 
 export async function deleteSeoKeyword(
@@ -857,58 +826,6 @@ export async function saveSeoIntegration(
       isVerified = true;
       verificationMessage = 'Google Search Console connected in Demonstration Mode with realistic search performance metrics.';
 
-      // Seed sample performance data if table is currently empty
-      const { data: existingGsc } = await supabase
-        .from('seo_gsc_data')
-        .select('id')
-        .eq('workspace_id', workspaceId)
-        .limit(1);
-
-      if (!existingGsc || existingGsc.length === 0) {
-        const { data: firstSite } = await supabase
-          .from('seo_websites')
-          .select('id')
-          .eq('workspace_id', workspaceId)
-          .maybeSingle();
-
-        let websiteId = firstSite?.id;
-        if (!websiteId) {
-          const { data: newSite } = await supabase
-            .from('seo_websites')
-            .insert({
-              workspace_id: workspaceId,
-              domain: propertyId.replace(/^sc-domain:/, '').replace(/^https?:\/\//, '').replace(/\/$/, '') || 'digi.vartualtutor.com',
-              title: 'Primary Domain',
-            })
-            .select('id')
-            .single();
-          websiteId = newSite?.id;
-        }
-
-        if (websiteId) {
-          const today = new Date();
-          const cleanDomain = propertyId.replace(/^sc-domain:/, '').replace(/^https?:\/\//, '').replace(/\/$/, '');
-          const sampleRows = [
-            { query: 'virtual tutor online platform', clicks: 1420, impressions: 22100, ctr: 0.0642, pos: 2.8 },
-            { query: 'digital marketing crm workflow', clicks: 980, impressions: 16400, ctr: 0.0598, pos: 3.5 },
-            { query: 'ai growth crm software', clicks: 760, impressions: 12900, ctr: 0.0589, pos: 4.2 },
-            { query: 'automated lead nurturing tools', clicks: 590, impressions: 10400, ctr: 0.0567, pos: 5.1 },
-            { query: 'inbound sales pipeline dashboard', clicks: 430, impressions: 8200, ctr: 0.0524, pos: 6.4 },
-            { query: 'email marketing workflow builder', clicks: 380, impressions: 7100, ctr: 0.0535, pos: 7.0 },
-          ].map((r, idx) => ({
-            workspace_id: workspaceId,
-            website_id: websiteId,
-            date: new Date(today.getTime() - idx * 86400000).toISOString().split('T')[0],
-            query: r.query,
-            page: `https://${cleanDomain}/features`,
-            clicks: r.clicks,
-            impressions: r.impressions,
-            ctr: r.ctr,
-            average_position: r.pos,
-          }));
-          await supabase.from('seo_gsc_data').insert(sampleRows);
-        }
-      }
     } else {
       const client = new GoogleSearchConsoleClient({
         propertyId,
@@ -935,56 +852,6 @@ export async function saveSeoIntegration(
       isVerified = true;
       verificationMessage = 'Google Analytics 4 connected in Demonstration Mode with realistic organic traffic metrics.';
 
-      // Seed sample GA4 performance data if empty
-      const { data: existingGa4 } = await supabase
-        .from('seo_ga4_data')
-        .select('id')
-        .eq('workspace_id', workspaceId)
-        .limit(1);
-
-      if (!existingGa4 || existingGa4.length === 0) {
-        const { data: firstSite } = await supabase
-          .from('seo_websites')
-          .select('id')
-          .eq('workspace_id', workspaceId)
-          .maybeSingle();
-
-        let websiteId = firstSite?.id;
-        if (!websiteId) {
-          const { data: newSite } = await supabase
-            .from('seo_websites')
-            .insert({
-              workspace_id: workspaceId,
-              domain: 'digi.vartualtutor.com',
-              title: 'Primary Domain',
-            })
-            .select('id')
-            .single();
-          websiteId = newSite?.id;
-        }
-
-        if (websiteId) {
-          const today = new Date();
-          const sampleGa4Rows = [
-            { daysAgo: 0, sessions: 1840, organic: 1250, conversions: 84, bounce: 38.2 },
-            { daysAgo: 1, sessions: 1720, organic: 1180, conversions: 79, bounce: 39.1 },
-            { daysAgo: 2, sessions: 1910, organic: 1340, conversions: 92, bounce: 36.8 },
-            { daysAgo: 3, sessions: 1650, organic: 1110, conversions: 71, bounce: 41.0 },
-            { daysAgo: 4, sessions: 1590, organic: 1040, conversions: 68, bounce: 40.5 },
-            { daysAgo: 5, sessions: 1420, organic: 920, conversions: 55, bounce: 42.1 },
-            { daysAgo: 6, sessions: 1380, organic: 890, conversions: 51, bounce: 43.0 },
-          ].map((r) => ({
-            workspace_id: workspaceId,
-            website_id: websiteId,
-            date: new Date(today.getTime() - r.daysAgo * 86400000).toISOString().split('T')[0],
-            sessions: r.sessions,
-            organic_sessions: r.organic,
-            conversions: r.conversions,
-            bounce_rate: r.bounce,
-          }));
-          await supabase.from('seo_ga4_data').insert(sampleGa4Rows);
-        }
-      }
     } else {
       const client = new GoogleAnalytics4Client({
         propertyId,
@@ -1050,7 +917,7 @@ export async function saveSeoIntegration(
   }
 
   // 2. Encrypt sensitive config fields at rest
-  const processedConfig: Record<string, any> = { ...config };
+  const processedConfig: Record<string, any> = { ...config, isDemo: Boolean(config.isDemo || config.accessToken === 'demo') };
   for (const [k, v] of Object.entries(processedConfig)) {
     if (['apiKey', 'secretKey', 'accessToken', 'refreshToken', 'clientSecret'].includes(k) && typeof v === 'string' && v) {
       processedConfig[k] = encryptSecret(v);
@@ -1107,6 +974,32 @@ export async function getGscPerformanceData(
   const supabase = await createClient();
   if (!supabase) return [];
 
+  const connection = (await getSeoIntegrations(workspaceId)).find(item => item.provider === 'google_search_console');
+  if (!connection?.is_connected) return [];
+  if (connection.config?.isDemo || connection.account_name?.includes('(Demo)')) {
+    const today = new Date();
+    return [
+      { query: 'virtual tutor online platform', clicks: 1420, impressions: 22100, ctr: 0.0642, pos: 2.8 },
+      { query: 'digital marketing crm workflow', clicks: 980, impressions: 16400, ctr: 0.0598, pos: 3.5 },
+      { query: 'ai growth crm software', clicks: 760, impressions: 12900, ctr: 0.0589, pos: 4.2 },
+      { query: 'automated lead nurturing tools', clicks: 590, impressions: 10400, ctr: 0.0567, pos: 5.1 },
+      { query: 'inbound sales pipeline dashboard', clicks: 430, impressions: 8200, ctr: 0.0524, pos: 6.4 },
+      { query: 'email marketing workflow builder', clicks: 380, impressions: 7100, ctr: 0.0535, pos: 7.0 },
+    ].map((r, idx) => ({
+      workspace_id: workspaceId,
+      id: 'demo-' + idx,
+      created_at: today.toISOString(),
+      website_id: websiteId || 'demo',
+      date: new Date(today.getTime() - idx * 86400000).toISOString().split('T')[0],
+      query: r.query,
+      page: `https://example.com/features`,
+      clicks: r.clicks,
+      impressions: r.impressions,
+      ctr: r.ctr,
+      average_position: r.pos,
+    }));
+  }
+
   let query = supabase
     .from('seo_gsc_data')
     .select('*')
@@ -1129,6 +1022,31 @@ export async function getGa4AnalyticsData(
 ): Promise<SeoGa4Data[]> {
   const supabase = await createClient();
   if (!supabase) return [];
+
+  const connection = (await getSeoIntegrations(workspaceId)).find(item => item.provider === 'google_analytics_4');
+  if (!connection?.is_connected) return [];
+  if (connection.config?.isDemo || connection.account_name?.includes('(Demo)')) {
+    const today = new Date();
+    return [
+      { daysAgo: 0, sessions: 1840, organic: 1250, conversions: 84, bounce: 38.2 },
+      { daysAgo: 1, sessions: 1720, organic: 1180, conversions: 79, bounce: 39.1 },
+      { daysAgo: 2, sessions: 1910, organic: 1340, conversions: 92, bounce: 36.8 },
+      { daysAgo: 3, sessions: 1650, organic: 1110, conversions: 71, bounce: 41.0 },
+      { daysAgo: 4, sessions: 1590, organic: 1040, conversions: 68, bounce: 40.5 },
+      { daysAgo: 5, sessions: 1420, organic: 920, conversions: 55, bounce: 42.1 },
+      { daysAgo: 6, sessions: 1380, organic: 890, conversions: 51, bounce: 43.0 },
+    ].map((r) => ({
+      workspace_id: workspaceId,
+      id: 'demo-' + r.daysAgo,
+      created_at: today.toISOString(),
+      website_id: websiteId || 'demo',
+      date: new Date(today.getTime() - r.daysAgo * 86400000).toISOString().split('T')[0],
+      sessions: r.sessions,
+      organic_sessions: r.organic,
+      conversions: r.conversions,
+      bounce_rate: r.bounce,
+    }));
+  }
 
   let query = supabase
     .from('seo_ga4_data')

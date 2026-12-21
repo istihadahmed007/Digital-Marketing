@@ -1,4 +1,5 @@
 'use server';
+import { weightedAverage } from '@/lib/seo/reporting';
 
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -51,27 +52,31 @@ export async function getMarketingDashboardMetrics(
   if (supabase) {
     try {
       // Check integration configuration
-      const { data: ga4Integration } = await supabase
+      const { data: ga4Integration, error: ga4ConfigError } = await supabase
         .from('seo_integrations')
         .select('*')
         .eq('workspace_id', workspaceId)
         .eq('provider', 'google_analytics_4')
         .maybeSingle();
 
+      if (ga4ConfigError) throw ga4ConfigError;
       const isGa4Configured = Boolean(
         ga4Integration?.is_connected ||
         process.env.GA4_ACCESS_TOKEN ||
         (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_REFRESH_TOKEN)
       );
 
-      if (isGa4Configured) {
-        const { data: ga4Rows } = await supabase
+      if (ga4Integration?.config?.isDemo || ga4Integration?.account_name?.includes('(Demo)')) {
+        ga4Message = 'Demo mode. Connect a live property for marketing reports.';
+      } else if (isGa4Configured) {
+        const { data: ga4Rows, error: ga4Error } = await supabase
           .from('seo_ga4_data')
           .select('*')
           .eq('workspace_id', workspaceId)
           .gte('date', cutoffDate.split('T')[0])
           .order('date', { ascending: false });
 
+        if (ga4Error) throw ga4Error;
         if (ga4Rows && ga4Rows.length > 0) {
           ga4Status = 'connected';
           ga4Message = 'Live streaming from connected Google Analytics 4 property.';
@@ -80,8 +85,7 @@ export async function getMarketingDashboardMetrics(
           totalSessions = ga4Rows.reduce((acc, r) => acc + (r.sessions || 0), 0);
           organicSessions = ga4Rows.reduce((acc, r) => acc + (r.organic_sessions || 0), 0);
           ga4Conversions = ga4Rows.reduce((acc, r) => acc + (r.conversions || 0), 0);
-          const totalBounce = ga4Rows.reduce((acc, r) => acc + (r.bounce_rate || 0), 0);
-          bounceRate = Number((totalBounce / ga4Rows.length).toFixed(1));
+          bounceRate = Number(weightedAverage(ga4Rows, r => r.bounce_rate, r => r.sessions).toFixed(1));
 
           if (totalSessions > 0) {
             const orgPct = Math.round((organicSessions / totalSessions) * 100);
@@ -95,7 +99,8 @@ export async function getMarketingDashboardMetrics(
         }
       }
     } catch {
-      // Fallback
+      ga4Status = 'error';
+      ga4Message = 'Could not read analytics data. Try again.';
     }
   }
 
@@ -111,27 +116,31 @@ export async function getMarketingDashboardMetrics(
 
   if (supabase) {
     try {
-      const { data: gscIntegration } = await supabase
+      const { data: gscIntegration, error: gscConfigError } = await supabase
         .from('seo_integrations')
         .select('*')
         .eq('workspace_id', workspaceId)
         .eq('provider', 'google_search_console')
         .maybeSingle();
 
+      if (gscConfigError) throw gscConfigError;
       const isGscConfigured = Boolean(
         gscIntegration?.is_connected ||
         process.env.GSC_ACCESS_TOKEN ||
         (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_REFRESH_TOKEN)
       );
 
-      if (isGscConfigured) {
-        const { data: gscRows } = await supabase
+      if (gscIntegration?.config?.isDemo || gscIntegration?.account_name?.includes('(Demo)')) {
+        gscMessage = 'Demo mode. Connect a live property for marketing reports.';
+      } else if (isGscConfigured) {
+        const { data: gscRows, error: gscError } = await supabase
           .from('seo_gsc_data')
           .select('*')
           .eq('workspace_id', workspaceId)
           .gte('date', cutoffDate.split('T')[0])
           .order('clicks', { ascending: false });
 
+        if (gscError) throw gscError;
         if (gscRows && gscRows.length > 0) {
           gscStatus = 'connected';
           gscMessage = 'Direct organic search telemetry from Google Search Console.';
@@ -140,8 +149,7 @@ export async function getMarketingDashboardMetrics(
           gscClicks = gscRows.reduce((acc, r) => acc + (r.clicks || 0), 0);
           gscImpressions = gscRows.reduce((acc, r) => acc + (r.impressions || 0), 0);
           gscCtr = gscImpressions > 0 ? Number(((gscClicks / gscImpressions) * 100).toFixed(2)) : 0;
-          const posSum = gscRows.reduce((acc, r) => acc + (r.average_position || 0), 0);
-          gscAvgPosition = Number((posSum / gscRows.length).toFixed(1));
+          gscAvgPosition = Number(weightedAverage(gscRows, r => r.average_position, r => r.impressions).toFixed(1));
 
           topQueries = gscRows.slice(0, 5).map((r) => ({
             query: r.query,
@@ -155,7 +163,8 @@ export async function getMarketingDashboardMetrics(
         }
       }
     } catch {
-      // Fallback
+      gscStatus = 'error';
+      gscMessage = 'Could not read analytics data. Try again.';
     }
   }
 
